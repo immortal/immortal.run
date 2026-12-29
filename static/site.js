@@ -72,7 +72,7 @@
 
   document.querySelectorAll(".prose pre").forEach((pre) => {
     if (pre.closest(".cmd-row")) return;
-    if (pre.querySelector('code.language-text, code[data-lang="text"]')) return;
+    if (pre.querySelector('code.language-text, code[data-lang="text"], code[data-lang="plain"]')) return;
     const wrapper = document.createElement("div");
     wrapper.className = "cmd-row cmd-row-prose";
     pre.replaceWith(wrapper);

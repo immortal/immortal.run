@@ -203,34 +203,34 @@
         </div>
 
         <div class="log-router-yaml">
-          <pre data-exp-snippet="combined"><code>---
-version: 2
-command: [/usr/local/bin/api, --foreground]
-log:
-  file: /var/log/api.log
-  age: 1d
-  size: 10MiB
-  keep: 7
-  timestamp: true</code></pre>
-          <pre data-exp-snippet="split" hidden><code>---
-version: 2
-command: [/usr/local/bin/api, --foreground]
-log:
-  stdout:
-    file: /var/log/api.log
-    size: 10MiB
-    keep: 7
-  stderr:
-    file: /var/log/api.err
-    size: 10MiB
-    keep: 7</code></pre>
-          <pre data-exp-snippet="passthrough" hidden><code>---
-version: 2
-command: [/usr/local/bin/api, --foreground]
-log:
-  stdout: { file: /var/log/api.log, size: 10MiB, keep: 7 }
-  stderr: { file: /var/log/api.err, size: 10MiB, keep: 7 }
-logger: [/usr/bin/logger, -t, api]</code></pre>
+          <pre data-exp-snippet="combined"><code><span class="tok-p">---</span>
+<span class="tok-k">version</span><span class="tok-p">:</span> <span class="tok-n">2</span>
+<span class="tok-k">command</span><span class="tok-p">: [</span><span class="tok-s">/usr/local/bin/api</span><span class="tok-p">,</span> <span class="tok-s">--foreground</span><span class="tok-p">]</span>
+<span class="tok-k">log</span><span class="tok-p">:</span>
+  <span class="tok-k">file</span><span class="tok-p">:</span> <span class="tok-s">/var/log/api.log</span>
+  <span class="tok-k">age</span><span class="tok-p">:</span> <span class="tok-s">1d</span>
+  <span class="tok-k">size</span><span class="tok-p">:</span> <span class="tok-s">10MiB</span>
+  <span class="tok-k">keep</span><span class="tok-p">:</span> <span class="tok-n">7</span>
+  <span class="tok-k">timestamp</span><span class="tok-p">:</span> <span class="tok-n">true</span></code></pre>
+          <pre data-exp-snippet="split" hidden><code><span class="tok-p">---</span>
+<span class="tok-k">version</span><span class="tok-p">:</span> <span class="tok-n">2</span>
+<span class="tok-k">command</span><span class="tok-p">: [</span><span class="tok-s">/usr/local/bin/api</span><span class="tok-p">,</span> <span class="tok-s">--foreground</span><span class="tok-p">]</span>
+<span class="tok-k">log</span><span class="tok-p">:</span>
+  <span class="tok-k">stdout</span><span class="tok-p">:</span>
+    <span class="tok-k">file</span><span class="tok-p">:</span> <span class="tok-s">/var/log/api.log</span>
+    <span class="tok-k">size</span><span class="tok-p">:</span> <span class="tok-s">10MiB</span>
+    <span class="tok-k">keep</span><span class="tok-p">:</span> <span class="tok-n">7</span>
+  <span class="tok-k">stderr</span><span class="tok-p">:</span>
+    <span class="tok-k">file</span><span class="tok-p">:</span> <span class="tok-s">/var/log/api.err</span>
+    <span class="tok-k">size</span><span class="tok-p">:</span> <span class="tok-s">10MiB</span>
+    <span class="tok-k">keep</span><span class="tok-p">:</span> <span class="tok-n">7</span></code></pre>
+          <pre data-exp-snippet="passthrough" hidden><code><span class="tok-p">---</span>
+<span class="tok-k">version</span><span class="tok-p">:</span> <span class="tok-n">2</span>
+<span class="tok-k">command</span><span class="tok-p">: [</span><span class="tok-s">/usr/local/bin/api</span><span class="tok-p">,</span> <span class="tok-s">--foreground</span><span class="tok-p">]</span>
+<span class="tok-k">log</span><span class="tok-p">:</span>
+  <span class="tok-k">stdout</span><span class="tok-p">: {</span> <span class="tok-k">file</span><span class="tok-p">:</span> <span class="tok-s">/var/log/api.log</span><span class="tok-p">,</span> <span class="tok-k">size</span><span class="tok-p">:</span> <span class="tok-s">10MiB</span><span class="tok-p">,</span> <span class="tok-k">keep</span><span class="tok-p">:</span> <span class="tok-n">7</span> <span class="tok-p">}</span>
+  <span class="tok-k">stderr</span><span class="tok-p">: {</span> <span class="tok-k">file</span><span class="tok-p">:</span> <span class="tok-s">/var/log/api.err</span><span class="tok-p">,</span> <span class="tok-k">size</span><span class="tok-p">:</span> <span class="tok-s">10MiB</span><span class="tok-p">,</span> <span class="tok-k">keep</span><span class="tok-p">:</span> <span class="tok-n">7</span> <span class="tok-p">}</span>
+<span class="tok-k">logger</span><span class="tok-p">: [</span><span class="tok-s">/usr/bin/logger</span><span class="tok-p">,</span> <span class="tok-s">-t</span><span class="tok-p">,</span> <span class="tok-s">api</span><span class="tok-p">]</span></code></pre>
         </div>
       </div>
 

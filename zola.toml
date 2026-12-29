@@ -4,6 +4,10 @@ title = "immortal"
 description = "A *nix cross-platform (OS agnostic) supervisor."
 default_language = "en"
 
+[markdown.highlighting]
+style = "class"
+theme = "tokyo-night"
+
 [extra]
 # The public address, for search engines and social cards: canonical, og, and sitemap.
 site_url = "https://immortal.run"
