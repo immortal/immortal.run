@@ -5,6 +5,25 @@
 {% block og_description %}{{ section.description }}{% endblock og_description %}
 {% block head %}
   <script src="{{ get_url(path='diagrams.js', cachebust=true) }}" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "immortal",
+    "description": "A *nix cross-platform (OS agnostic) supervisor for Linux, FreeBSD, and macOS.",
+    "url": "{{ config.extra.site_url }}/",
+    "codeRepository": "{{ config.extra.github }}",
+    "license": "{{ config.extra.license }}",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Linux, FreeBSD, macOS",
+    "image": "{{ config.extra.site_url }}/og-image.png",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
 {% endblock head %}
 
 {% block content %}

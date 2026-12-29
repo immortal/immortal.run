@@ -9,6 +9,12 @@
 {% block content %}
 {% set has_section_nav = page.ancestors | length > 1 %}
 <main id="main" class="shell docs-shell">
+  <details class="docs-mobile-nav">
+    <summary>Documentation menu</summary>
+    <div class="docs-mobile-nav-body">
+      {% include "docs-sidebar.html" %}
+    </div>
+  </details>
   <div class="docs-grid{% if page.toc | length > 0 %} has-toc{% endif %}">
     <aside class="docs-left">
       {% include "docs-sidebar.html" %}
