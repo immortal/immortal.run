@@ -29,8 +29,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?h=3235b7388086bbeaa7ef">
-  <script src="/site.js?h=06bb69d4279f8528e0c9" defer></script>
+  <link rel="stylesheet" href="/giallo.css">
+  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
 <body>
@@ -384,9 +385,8 @@
 
       <p><code>immortal</code> runs a single command detached from its controlling terminal (or in the foreground with <code>-f</code>), supervises its process group through a dedicated process broker, routes logs over kernel pipes, and serves an authenticated local control socket.</p>
 <h2 id="usage">Usage</h2>
-<pre><code data-lang="sh">immortal [OPTIONS] (-n &lt;SERVICE&gt; | --control-dir &lt;DIR&gt;) &lt;COMMAND&gt; [ARGUMENTS]...
-immortal [OPTIONS] --config &lt;FILE&gt;
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortal</span><span> [OPTIONS] (</span><span class="z-25">-n</span><span class="z-15"> &lt;</span><span class="z-20">SERVIC</span><span>E</span><span class="z-15">&gt; |</span><span class="z-25"> --control-dir</span><span class="z-15"> &lt;</span><span class="z-20">DI</span><span>R</span><span class="z-15">&gt;</span><span>) </span><span class="z-15">&lt;</span><span>COMMAND</span><span class="z-15">&gt; [</span><span>ARGUMENTS</span><span class="z-15">]</span><span>...</span></span>
+<span class="giallo-l"><span class="z-25">immortal</span><span> [OPTIONS] --config </span><span class="z-15">&lt;</span><span>FILE</span><span class="z-15">&gt;</span></span></code></pre>
 <p>Place every <code>immortal</code> option before the child command. Arguments after <code>&lt;COMMAND&gt;</code> begins are always passed verbatim to the child process.</p>
 <h2 id="options">Options</h2>
 <table><thead><tr><th>Option</th><th>Value</th><th>Description</th></tr></thead><tbody>
@@ -408,21 +408,16 @@ immortal [OPTIONS] --config &lt;FILE&gt;
 </tbody></table>
 <h2 id="examples">Examples</h2>
 <p>Validate a service definition before deploying:</p>
-<pre><code data-lang="sh">immortal --config /etc/immortal/api.yml --check-config
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortal</span><span class="z-29"> --config</span><span class="z-20"> /etc/immortal/api.yml</span><span class="z-29"> --check-config</span></span></code></pre>
 <p>Supervise a service from a definition file (derives service name <code>api</code> under <code>$HOME/.immortal</code> when <code>--control-dir</code> is omitted):</p>
-<pre><code data-lang="sh">immortal --config api.yml
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortal</span><span class="z-29"> --config</span><span class="z-20"> api.yml</span></span></code></pre>
 <p>Run in the foreground with a direct command and local rotating log:</p>
-<pre><code data-lang="sh">immortal -f -n worker --logfile /var/log/worker.log -- /usr/local/bin/worker --queue default
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortal</span><span class="z-29"> -f -n</span><span class="z-20"> worker</span><span class="z-29"> --logfile</span><span class="z-20"> /var/log/worker.log</span><span class="z-29"> --</span><span class="z-20"> /usr/local/bin/worker</span><span class="z-29"> --queue</span><span class="z-20"> default</span></span></code></pre>
 <p>Combine a local rotating log with an external logger (<code>--</code> separates logger arguments from the service command):</p>
-<pre><code data-lang="sh">immortal -n api \
-  --logfile /var/log/api.log \
-  --logger /usr/bin/logger -t api \
-  -- /usr/local/bin/api --foreground
-</code></pre>
-<h2 id="precedence-and-environment-directories">Precedence and environment directories</h2>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortal</span><span class="z-29"> -n</span><span class="z-20"> api</span><span class="z-15"> \</span></span>
+<span class="giallo-l"><span class="z-29">  --logfile</span><span class="z-20"> /var/log/api.log</span><span class="z-15"> \</span></span>
+<span class="giallo-l"><span class="z-29">  --logger</span><span class="z-20"> /usr/bin/logger</span><span class="z-29"> -t</span><span class="z-20"> api</span><span class="z-15"> \</span></span>
+<span class="giallo-l"><span class="z-29">  --</span><span class="z-20"> /usr/local/bin/api</span><span class="z-29"> --foreground</span></span></code></pre><h2 id="precedence-and-environment-directories">Precedence and environment directories</h2>
 <ul>
 <li><code>--config</code> cannot be combined with direct policy options (<code>--retries</code>, <code>--user</code>, <code>--working-dir</code>, <code>--logfile</code>, <code>--logger</code>, <code>--env-dir</code>, <code>--wait</code>, <code>--name</code>, or PID-file flags); edit the definition file instead.</li>
 <li><code>--env-dir DIR</code> reads each regular file once before daemonization, using its UTF-8 filename as the variable name and its first UTF-8 line (CRLF stripped) as the value. Symlinks and non-regular entries are skipped. Limits: 4,096 entries, 256 KiB per line, 1 MiB total.</li>

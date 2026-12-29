@@ -29,8 +29,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?h=3235b7388086bbeaa7ef">
-  <script src="/site.js?h=06bb69d4279f8528e0c9" defer></script>
+  <link rel="stylesheet" href="/giallo.css">
+  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
 <body>
@@ -392,75 +393,69 @@
 </tbody></table>
 <h2 id="linux-systemd">Linux (systemd)</h2>
 <p>Install <code>/etc/systemd/system/immortaldir.service</code>:</p>
-<pre><code data-lang="ini">[Unit]
-Description=Immortal service-definition reconciler
-After=local-fs.target
-Wants=immortal-halt.service
-After=immortal-halt.service
-
-[Service]
-Type=simple
-ExecStartPre=/usr/bin/install -d -m 0755 /run/immortal
-ExecStart=/usr/local/sbin/immortaldir --runtime-dir /run/immortal --supervisor-binary /usr/local/sbin/immortal /etc/immortal
-Restart=on-failure
-RestartSec=1s
-TimeoutStopSec=30s
-KillMode=process
-
-[Install]
-WantedBy=multi-user.target
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="ini"><span class="giallo-l"><span class="z-15">[</span><span class="z-25">Unit</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-15">Description=</span><span>Immortal service-definition reconciler</span></span>
+<span class="giallo-l"><span class="z-15">After=</span><span>local-fs.target</span></span>
+<span class="giallo-l"><span class="z-15">Wants=</span><span>immortal-halt.service</span></span>
+<span class="giallo-l"><span class="z-15">After=</span><span>immortal-halt.service</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-15">[</span><span class="z-25">Service</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-15">Type=</span><span>simple</span></span>
+<span class="giallo-l"><span class="z-15">ExecStartPre=</span><span>/usr/bin/install -d -m 0755 /run/immortal</span></span>
+<span class="giallo-l"><span class="z-15">ExecStart=</span><span>/usr/local/sbin/immortaldir --runtime-dir /run/immortal --supervisor-binary /usr/local/sbin/immortal /etc/immortal</span></span>
+<span class="giallo-l"><span class="z-15">Restart=</span><span>on-failure</span></span>
+<span class="giallo-l"><span class="z-15">RestartSec=</span><span>1s</span></span>
+<span class="giallo-l"><span class="z-15">TimeoutStopSec=</span><span>30s</span></span>
+<span class="giallo-l"><span class="z-15">KillMode=</span><span>process</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-15">[</span><span class="z-25">Install</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-15">WantedBy=</span><span>multi-user.target</span></span></code></pre>
 <p><code>KillMode=process</code> is critical: restarting <code>immortaldir</code> must not terminate the supervised services in its cgroup.</p>
 <p>Install the companion <code>immortal-halt.service</code> (from <code>contrib/systemd/immortal-halt.service</code>) and enable both so system shutdown halts every service cleanly in order:</p>
-<pre><code data-lang="sh">systemctl daemon-reload
-systemctl enable --now immortal-halt.service immortaldir.service
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">systemctl</span><span class="z-20"> daemon-reload</span></span>
+<span class="giallo-l"><span class="z-25">systemctl</span><span class="z-20"> enable</span><span class="z-29"> --now</span><span class="z-20"> immortal-halt.service immortaldir.service</span></span></code></pre>
 <p>Size <code>TimeoutStopSec</code> on <code>immortal-halt.service</code> for your service count (each halted service may use up to <code>--timeout</code> plus 5 seconds for its status probe). To opt out of shutdown halting, run <code>systemctl mask immortal-halt.service</code>.</p>
 <h2 id="freebsd-rc-d">FreeBSD (rc.d)</h2>
 <p>Install <code>contrib/freebsd/immortaldir</code> as <code>/usr/local/etc/rc.d/immortaldir</code> (mode <code>0755</code>, owned by <code>root</code>) and ensure <code>/usr/local/etc/immortal</code> exists with mode <code>0755</code> or stricter:</p>
-<pre><code data-lang="sh">sysrc immortaldir_enable=YES
-sysrc immortaldir_definitions=/usr/local/etc/immortal
-sysrc immortaldir_runtime_dir=/var/run/immortal
-sysrc immortaldir_supervisor=/usr/local/sbin/immortal
-service immortaldir start
-service immortaldir status
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">sysrc</span><span class="z-20"> immortaldir_enable=YES</span></span>
+<span class="giallo-l"><span class="z-25">sysrc</span><span class="z-20"> immortaldir_definitions=/usr/local/etc/immortal</span></span>
+<span class="giallo-l"><span class="z-25">sysrc</span><span class="z-20"> immortaldir_runtime_dir=/var/run/immortal</span></span>
+<span class="giallo-l"><span class="z-25">sysrc</span><span class="z-20"> immortaldir_supervisor=/usr/local/sbin/immortal</span></span>
+<span class="giallo-l"><span class="z-25">service</span><span class="z-20"> immortaldir start</span></span>
+<span class="giallo-l"><span class="z-25">service</span><span class="z-20"> immortaldir status</span></span></code></pre>
 <p>The <code>rc.d</code> script wraps <code>immortaldir</code> with FreeBSD <code>daemon(8)</code> and recreates <code>/var/run/immortal</code> (<code>0755</code>) in <code>start_precmd</code>.</p>
 <p>Install <code>contrib/freebsd/immortal_halt</code> as <code>/usr/local/etc/rc.d/immortal_halt</code> and enable it for graceful shutdown:</p>
-<pre><code data-lang="sh">sysrc immortal_halt_enable=YES
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">sysrc</span><span class="z-20"> immortal_halt_enable=YES</span></span></code></pre>
 <p>Check <code>rcshutdown_timeout</code> in <code>rc.conf</code> (default 90 seconds) against your service count and <code>immortal_halt_timeout</code> (default 30 seconds per service).</p>
 <h2 id="macos-launchd">macOS (launchd)</h2>
 <p>Create canonical, root-owned, non-group-writable directories once (because <code>/var</code> is a symlink on macOS and launchd has no pre-start hook):</p>
-<pre><code data-lang="sh">sudo install -d -m 0755 /private/var/db/immortal/run /usr/local/etc/immortal
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">sudo</span><span class="z-20"> install</span><span class="z-29"> -d -m</span><span class="z-33"> 0755</span><span class="z-20"> /private/var/db/immortal/run /usr/local/etc/immortal</span></span></code></pre>
 <p>Install <code>contrib/launchd/run.immortal.immortaldir.plist</code> into <code>/Library/LaunchDaemons/</code>:</p>
-<pre><code data-lang="xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
-&lt;!DOCTYPE plist PUBLIC &quot;-//Apple//DTD PLIST 1.0//EN&quot; &quot;http://www.apple.com/DTDs/PropertyList-1.0.dtd&quot;&gt;
-&lt;plist version=&quot;1.0&quot;&gt;
-&lt;dict&gt;
-  &lt;key&gt;Label&lt;/key&gt;
-  &lt;string&gt;run.immortal.immortaldir&lt;/string&gt;
-  &lt;key&gt;ProgramArguments&lt;/key&gt;
-  &lt;array&gt;
-    &lt;string&gt;/usr/local/sbin/immortaldir&lt;/string&gt;
-    &lt;string&gt;--runtime-dir&lt;/string&gt;
-    &lt;string&gt;/private/var/db/immortal/run&lt;/string&gt;
-    &lt;string&gt;--supervisor-binary&lt;/string&gt;
-    &lt;string&gt;/usr/local/sbin/immortal&lt;/string&gt;
-    &lt;string&gt;/usr/local/etc/immortal&lt;/string&gt;
-  &lt;/array&gt;
-  &lt;key&gt;RunAtLoad&lt;/key&gt;
-  &lt;true/&gt;
-  &lt;key&gt;KeepAlive&lt;/key&gt;
-  &lt;true/&gt;
-  &lt;key&gt;ThrottleInterval&lt;/key&gt;
-  &lt;integer&gt;1&lt;/integer&gt;
-  &lt;key&gt;AbandonProcessGroup&lt;/key&gt;
-  &lt;true/&gt;
-&lt;/dict&gt;
-&lt;/plist&gt;
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="xml"><span class="giallo-l"><span class="z-23">&lt;?</span><span class="z-30">xml</span><span class="z-24"> version</span><span class="z-28">=</span><span class="z-15">&quot;</span><span class="z-20">1.0</span><span class="z-15">&quot;</span><span class="z-24"> encoding</span><span class="z-28">=</span><span class="z-15">&quot;</span><span class="z-20">UTF-8</span><span class="z-15">&quot;</span><span class="z-23">?&gt;</span></span>
+<span class="giallo-l"><span class="z-23">&lt;!</span><span class="z-15">DOCTYPE</span><span class="z-30"> plist</span><span class="z-28"> PUBLIC &quot;-//Apple//DTD PLIST 1.0//EN&quot; &quot;http://www.apple.com/DTDs/PropertyList-1.0.dtd&quot;</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">&lt;</span><span class="z-30">plist</span><span class="z-24"> version</span><span class="z-28">=</span><span class="z-15">&quot;</span><span class="z-20">1.0</span><span class="z-15">&quot;</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">&lt;</span><span class="z-30">dict</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">key</span><span class="z-23">&gt;</span><span>Label</span><span class="z-23">&lt;/</span><span class="z-30">key</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">string</span><span class="z-23">&gt;</span><span>run.immortal.immortaldir</span><span class="z-23">&lt;/</span><span class="z-30">string</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">key</span><span class="z-23">&gt;</span><span>ProgramArguments</span><span class="z-23">&lt;/</span><span class="z-30">key</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">array</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">    &lt;</span><span class="z-30">string</span><span class="z-23">&gt;</span><span>/usr/local/sbin/immortaldir</span><span class="z-23">&lt;/</span><span class="z-30">string</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">    &lt;</span><span class="z-30">string</span><span class="z-23">&gt;</span><span>--runtime-dir</span><span class="z-23">&lt;/</span><span class="z-30">string</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">    &lt;</span><span class="z-30">string</span><span class="z-23">&gt;</span><span>/private/var/db/immortal/run</span><span class="z-23">&lt;/</span><span class="z-30">string</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">    &lt;</span><span class="z-30">string</span><span class="z-23">&gt;</span><span>--supervisor-binary</span><span class="z-23">&lt;/</span><span class="z-30">string</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">    &lt;</span><span class="z-30">string</span><span class="z-23">&gt;</span><span>/usr/local/sbin/immortal</span><span class="z-23">&lt;/</span><span class="z-30">string</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">    &lt;</span><span class="z-30">string</span><span class="z-23">&gt;</span><span>/usr/local/etc/immortal</span><span class="z-23">&lt;/</span><span class="z-30">string</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">  &lt;/</span><span class="z-30">array</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">key</span><span class="z-23">&gt;</span><span>RunAtLoad</span><span class="z-23">&lt;/</span><span class="z-30">key</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">true</span><span class="z-23">/&gt;</span></span>
+<span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">key</span><span class="z-23">&gt;</span><span>KeepAlive</span><span class="z-23">&lt;/</span><span class="z-30">key</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">true</span><span class="z-23">/&gt;</span></span>
+<span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">key</span><span class="z-23">&gt;</span><span>ThrottleInterval</span><span class="z-23">&lt;/</span><span class="z-30">key</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">integer</span><span class="z-23">&gt;</span><span>1</span><span class="z-23">&lt;/</span><span class="z-30">integer</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">key</span><span class="z-23">&gt;</span><span>AbandonProcessGroup</span><span class="z-23">&lt;/</span><span class="z-30">key</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">true</span><span class="z-23">/&gt;</span></span>
+<span class="giallo-l"><span class="z-23">&lt;/</span><span class="z-30">dict</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">&lt;/</span><span class="z-30">plist</span><span class="z-23">&gt;</span></span></code></pre>
 <p><code>AbandonProcessGroup</code> keeps independent service supervisors alive when <code>immortaldir</code> restarts.</p>
 <h2 id="boot-and-network-ordering">Boot and network ordering</h2>
 <p>Use host init ordering only to ensure filesystems and basic networking exist, then rely on each service's <a href="/docs/guides/readiness-and-hooks/#pre-start-checks-start-condition"><code>start_condition</code></a> for the exact resource it needs (default route, DNS, remote port, or mounted share). Interfaces and routes can appear or change well after boot.</p>

@@ -29,8 +29,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?h=3235b7388086bbeaa7ef">
-  <script src="/site.js?h=06bb69d4279f8528e0c9" defer></script>
+  <link rel="stylesheet" href="/giallo.css">
+  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
 <body>
@@ -382,133 +383,124 @@
       <p>Foreground execution (<code>process_mode: foreground</code>, the default) is Immortal's native supervision model: the process broker remains direct parent and sole reaper, and every worker stays inside one fail-closed process group.</p>
 <h2 id="nginx-foreground-master-zero-downtime-reload">nginx (foreground master + zero-downtime reload)</h2>
 <p>Run <code>nginx</code> with <code>daemon off;</code> while keeping <code>master_process</code> enabled so reload signals work cleanly. Split <code>stdout</code> and <code>stderr</code> into separate rotating files:</p>
-<pre><code data-lang="yaml"># /etc/immortal/nginx.yml
----
-version: 2
-command: [/usr/sbin/nginx, -g, &quot;daemon off;&quot;]
-restart:
-  policy: always
-  limits:
-    burst:
-      starts: 5
-      window_seconds: 60
-  backoff:
-    initial_seconds: 1
-    max_seconds: 30
-    multiplier: 2
-    jitter_percent: 20
-    reset_after_seconds: 60
-log:
-  stdout:
-    file: /var/log/immortal/nginx.log
-    age: 1d
-    size: 25MiB
-    keep: 7
-  stderr:
-    file: /var/log/immortal/nginx.err
-    age: 1d
-    size: 25MiB
-    keep: 7
-    timestamp: true
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span class="z-5 z-i"># /etc/immortal/nginx.yml</span></span>
+<span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/sbin/nginx</span><span class="z-15">,</span><span class="z-20"> -g</span><span class="z-15">, &quot;</span><span class="z-20">daemon off;</span><span class="z-15">&quot;]</span></span>
+<span class="giallo-l"><span class="z-30">restart</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  policy</span><span class="z-15">:</span><span class="z-20"> always</span></span>
+<span class="giallo-l"><span class="z-30">  limits</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    burst</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">      starts</span><span class="z-15">:</span><span class="z-33"> 5</span></span>
+<span class="giallo-l"><span class="z-30">      window_seconds</span><span class="z-15">:</span><span class="z-33"> 60</span></span>
+<span class="giallo-l"><span class="z-30">  backoff</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    initial_seconds</span><span class="z-15">:</span><span class="z-33"> 1</span></span>
+<span class="giallo-l"><span class="z-30">    max_seconds</span><span class="z-15">:</span><span class="z-33"> 30</span></span>
+<span class="giallo-l"><span class="z-30">    multiplier</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">    jitter_percent</span><span class="z-15">:</span><span class="z-33"> 20</span></span>
+<span class="giallo-l"><span class="z-30">    reset_after_seconds</span><span class="z-15">:</span><span class="z-33"> 60</span></span>
+<span class="giallo-l"><span class="z-30">log</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  stdout</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    file</span><span class="z-15">:</span><span class="z-20"> /var/log/immortal/nginx.log</span></span>
+<span class="giallo-l"><span class="z-30">    age</span><span class="z-15">:</span><span class="z-20"> 1d</span></span>
+<span class="giallo-l"><span class="z-30">    size</span><span class="z-15">:</span><span class="z-20"> 25MiB</span></span>
+<span class="giallo-l"><span class="z-30">    keep</span><span class="z-15">:</span><span class="z-33"> 7</span></span>
+<span class="giallo-l"><span class="z-30">  stderr</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    file</span><span class="z-15">:</span><span class="z-20"> /var/log/immortal/nginx.err</span></span>
+<span class="giallo-l"><span class="z-30">    age</span><span class="z-15">:</span><span class="z-20"> 1d</span></span>
+<span class="giallo-l"><span class="z-30">    size</span><span class="z-15">:</span><span class="z-20"> 25MiB</span></span>
+<span class="giallo-l"><span class="z-30">    keep</span><span class="z-15">:</span><span class="z-33"> 7</span></span>
+<span class="giallo-l"><span class="z-30">    timestamp</span><span class="z-15">:</span><span class="z-33"> true</span></span></code></pre>
 <p>Test the nginx configuration and reload workers without dropping connections:</p>
-<pre><code data-lang="sh">nginx -t &amp;&amp; immortalctl signal hup nginx
-</code></pre>
-<h2 id="openssh-sshd-with-syslog-forwarding">OpenSSH (<code>sshd</code> with syslog forwarding)</h2>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">nginx</span><span class="z-29"> -t</span><span class="z-15"> &amp;&amp;</span><span class="z-25"> immortalctl</span><span class="z-20"> signal hup nginx</span></span></code></pre><h2 id="openssh-sshd-with-syslog-forwarding">OpenSSH (<code>sshd</code> with syslog forwarding)</h2>
 <p>Keep <code>sshd</code> attached with <code>-D</code> and route diagnostics to <code>stderr</code> (<code>-e</code>), forwarded directly to syslog over a broker-owned kernel pipe:</p>
-<pre><code data-lang="yaml"># /etc/immortal/sshd.yml
----
-version: 2
-command: [/usr/sbin/sshd, -D, -e]
-restart:
-  policy: always
-  backoff:
-    initial_seconds: 1
-    max_seconds: 30
-    multiplier: 2
-    jitter_percent: 20
-logger: [/usr/bin/logger, -t, sshd]
-</code></pre>
-<h2 id="redis-unprivileged-user-burst-protection">Redis (unprivileged user + burst protection)</h2>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span class="z-5 z-i"># /etc/immortal/sshd.yml</span></span>
+<span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/sbin/sshd</span><span class="z-15">,</span><span class="z-20"> -D</span><span class="z-15">,</span><span class="z-20"> -e</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">restart</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  policy</span><span class="z-15">:</span><span class="z-20"> always</span></span>
+<span class="giallo-l"><span class="z-30">  backoff</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    initial_seconds</span><span class="z-15">:</span><span class="z-33"> 1</span></span>
+<span class="giallo-l"><span class="z-30">    max_seconds</span><span class="z-15">:</span><span class="z-33"> 30</span></span>
+<span class="giallo-l"><span class="z-30">    multiplier</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">    jitter_percent</span><span class="z-15">:</span><span class="z-33"> 20</span></span>
+<span class="giallo-l"><span class="z-30">logger</span><span class="z-15">: [</span><span class="z-20">/usr/bin/logger</span><span class="z-15">,</span><span class="z-20"> -t</span><span class="z-15">,</span><span class="z-20"> sshd</span><span class="z-15">]</span></span></code></pre><h2 id="redis-unprivileged-user-burst-protection">Redis (unprivileged user + burst protection)</h2>
 <p>Pass <code>--daemonize no</code> so Redis stays under direct process-group ownership, drop privileges to the <code>redis</code> account, and protect against tight crash loops with a rolling <code>burst</code> window:</p>
-<pre><code data-lang="yaml"># /etc/immortal/redis.yml
----
-version: 2
-command: [/usr/local/bin/redis-server, /etc/redis/redis.conf, --daemonize, &quot;no&quot;]
-working_directory: /var/lib/redis
-user: redis
-restart:
-  policy: always
-  limits:
-    burst:
-      starts: 5
-      window_seconds: 60
-  backoff:
-    initial_seconds: 1
-    max_seconds: 60
-    multiplier: 2
-    jitter_percent: 20
-    reset_after_seconds: 120
-log:
-  file: /var/log/redis/immortal.log
-  age: 1d
-  size: 10MiB
-  keep: 7
-  timestamp: true
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span class="z-5 z-i"># /etc/immortal/redis.yml</span></span>
+<span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/redis-server</span><span class="z-15">,</span><span class="z-20"> /etc/redis/redis.conf</span><span class="z-15">,</span><span class="z-20"> --daemonize</span><span class="z-15">, &quot;</span><span class="z-20">no</span><span class="z-15">&quot;]</span></span>
+<span class="giallo-l"><span class="z-30">working_directory</span><span class="z-15">:</span><span class="z-20"> /var/lib/redis</span></span>
+<span class="giallo-l"><span class="z-30">user</span><span class="z-15">:</span><span class="z-20"> redis</span></span>
+<span class="giallo-l"><span class="z-30">restart</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  policy</span><span class="z-15">:</span><span class="z-20"> always</span></span>
+<span class="giallo-l"><span class="z-30">  limits</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    burst</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">      starts</span><span class="z-15">:</span><span class="z-33"> 5</span></span>
+<span class="giallo-l"><span class="z-30">      window_seconds</span><span class="z-15">:</span><span class="z-33"> 60</span></span>
+<span class="giallo-l"><span class="z-30">  backoff</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    initial_seconds</span><span class="z-15">:</span><span class="z-33"> 1</span></span>
+<span class="giallo-l"><span class="z-30">    max_seconds</span><span class="z-15">:</span><span class="z-33"> 60</span></span>
+<span class="giallo-l"><span class="z-30">    multiplier</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">    jitter_percent</span><span class="z-15">:</span><span class="z-33"> 20</span></span>
+<span class="giallo-l"><span class="z-30">    reset_after_seconds</span><span class="z-15">:</span><span class="z-33"> 120</span></span>
+<span class="giallo-l"><span class="z-30">log</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  file</span><span class="z-15">:</span><span class="z-20"> /var/log/redis/immortal.log</span></span>
+<span class="giallo-l"><span class="z-30">  age</span><span class="z-15">:</span><span class="z-20"> 1d</span></span>
+<span class="giallo-l"><span class="z-30">  size</span><span class="z-15">:</span><span class="z-20"> 10MiB</span></span>
+<span class="giallo-l"><span class="z-30">  keep</span><span class="z-15">:</span><span class="z-33"> 7</span></span>
+<span class="giallo-l"><span class="z-30">  timestamp</span><span class="z-15">:</span><span class="z-33"> true</span></span></code></pre>
 <blockquote>
 <p>Notice <code>"no"</code> is quoted in <code>command</code> because YAML booleans are not strings; <code>command</code> elements must always be strings.</p>
 </blockquote>
 <h2 id="application-server-with-cleared-environment">Application server with cleared environment</h2>
 <p>When a service should not inherit the supervisor's shell environment, set <code>environment_mode: clear</code> and supply every variable explicitly. Quote values whose exact formatting matters (such as leading zeros or port numbers):</p>
-<pre><code data-lang="yaml"># /etc/immortal/api.yml
----
-version: 2
-command: [/usr/local/bin/api, --foreground, --bind, &quot;127.0.0.1:8080&quot;]
-working_directory: /srv/api
-user: www
-environment_mode: clear
-environment:
-  PATH: /usr/local/bin:/usr/bin:/bin
-  APP_ENV: production
-  PORT: &quot;8080&quot;
-  BUILD: &quot;0010&quot;
-start_delay_seconds: 2
-restart:
-  policy: on-failure
-  success_exit_codes: [0]
-  limits:
-    burst:
-      starts: 5
-      window_seconds: 60
-  backoff:
-    initial_seconds: 1
-    max_seconds: 60
-    multiplier: 2
-    jitter_percent: 20
-    reset_after_seconds: 60
-log:
-  stdout:
-    file: /var/log/api/stdout.log
-    age: 1d
-    size: 20MiB
-    keep: 14
-    timestamp: true
-  stderr:
-    file: /var/log/api/stderr.log
-    age: 1d
-    size: 20MiB
-    keep: 14
-    timestamp: true
-pid_files:
-  supervisor: /run/api.supervisor.pid
-  main: /run/api.pid
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span class="z-5 z-i"># /etc/immortal/api.yml</span></span>
+<span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/api</span><span class="z-15">,</span><span class="z-20"> --foreground</span><span class="z-15">,</span><span class="z-20"> --bind</span><span class="z-15">, &quot;</span><span class="z-20">127.0.0.1:8080</span><span class="z-15">&quot;]</span></span>
+<span class="giallo-l"><span class="z-30">working_directory</span><span class="z-15">:</span><span class="z-20"> /srv/api</span></span>
+<span class="giallo-l"><span class="z-30">user</span><span class="z-15">:</span><span class="z-20"> www</span></span>
+<span class="giallo-l"><span class="z-30">environment_mode</span><span class="z-15">:</span><span class="z-20"> clear</span></span>
+<span class="giallo-l"><span class="z-30">environment</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  PATH</span><span class="z-15">:</span><span class="z-20"> /usr/local/bin:/usr/bin:/bin</span></span>
+<span class="giallo-l"><span class="z-30">  APP_ENV</span><span class="z-15">:</span><span class="z-20"> production</span></span>
+<span class="giallo-l"><span class="z-30">  PORT</span><span class="z-15">: &quot;</span><span class="z-20">8080</span><span class="z-15">&quot;</span></span>
+<span class="giallo-l"><span class="z-30">  BUILD</span><span class="z-15">: &quot;</span><span class="z-20">0010</span><span class="z-15">&quot;</span></span>
+<span class="giallo-l"><span class="z-30">start_delay_seconds</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">restart</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  policy</span><span class="z-15">:</span><span class="z-20"> on-failure</span></span>
+<span class="giallo-l"><span class="z-30">  success_exit_codes</span><span class="z-15">: [</span><span class="z-33">0</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">  limits</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    burst</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">      starts</span><span class="z-15">:</span><span class="z-33"> 5</span></span>
+<span class="giallo-l"><span class="z-30">      window_seconds</span><span class="z-15">:</span><span class="z-33"> 60</span></span>
+<span class="giallo-l"><span class="z-30">  backoff</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    initial_seconds</span><span class="z-15">:</span><span class="z-33"> 1</span></span>
+<span class="giallo-l"><span class="z-30">    max_seconds</span><span class="z-15">:</span><span class="z-33"> 60</span></span>
+<span class="giallo-l"><span class="z-30">    multiplier</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">    jitter_percent</span><span class="z-15">:</span><span class="z-33"> 20</span></span>
+<span class="giallo-l"><span class="z-30">    reset_after_seconds</span><span class="z-15">:</span><span class="z-33"> 60</span></span>
+<span class="giallo-l"><span class="z-30">log</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  stdout</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    file</span><span class="z-15">:</span><span class="z-20"> /var/log/api/stdout.log</span></span>
+<span class="giallo-l"><span class="z-30">    age</span><span class="z-15">:</span><span class="z-20"> 1d</span></span>
+<span class="giallo-l"><span class="z-30">    size</span><span class="z-15">:</span><span class="z-20"> 20MiB</span></span>
+<span class="giallo-l"><span class="z-30">    keep</span><span class="z-15">:</span><span class="z-33"> 14</span></span>
+<span class="giallo-l"><span class="z-30">    timestamp</span><span class="z-15">:</span><span class="z-33"> true</span></span>
+<span class="giallo-l"><span class="z-30">  stderr</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    file</span><span class="z-15">:</span><span class="z-20"> /var/log/api/stderr.log</span></span>
+<span class="giallo-l"><span class="z-30">    age</span><span class="z-15">:</span><span class="z-20"> 1d</span></span>
+<span class="giallo-l"><span class="z-30">    size</span><span class="z-15">:</span><span class="z-20"> 20MiB</span></span>
+<span class="giallo-l"><span class="z-30">    keep</span><span class="z-15">:</span><span class="z-33"> 14</span></span>
+<span class="giallo-l"><span class="z-30">    timestamp</span><span class="z-15">:</span><span class="z-33"> true</span></span>
+<span class="giallo-l"><span class="z-30">pid_files</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  supervisor</span><span class="z-15">:</span><span class="z-20"> /run/api.supervisor.pid</span></span>
+<span class="giallo-l"><span class="z-30">  main</span><span class="z-15">:</span><span class="z-20"> /run/api.pid</span></span></code></pre>
 <p>Validate the definition and inspect its live JSON status once running:</p>
-<pre><code data-lang="sh">immortal --config /etc/immortal/api.yml --check-config
-immortalctl --output json status api
-</code></pre>
-
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortal</span><span class="z-29"> --config</span><span class="z-20"> /etc/immortal/api.yml</span><span class="z-29"> --check-config</span></span>
+<span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-29"> --output</span><span class="z-20"> json status api</span></span></code></pre>
 
       <div class="contrib-edit">
         <a href="https://github.com/immortal/immortal.run/blob/main/content/examples/web-and-services.md">

@@ -29,8 +29,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?h=3235b7388086bbeaa7ef">
-  <script src="/site.js?h=06bb69d4279f8528e0c9" defer></script>
+  <link rel="stylesheet" href="/giallo.css">
+  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
 <body>
@@ -384,9 +385,7 @@
 
       <p><code>immortaldir</code> continuously reconciles a directory of YAML service definitions into supervised <code>immortal</code> instances. Your host init system (<code>systemd</code>, FreeBSD <code>rc.d</code>, or macOS <code>launchd</code>) runs <code>immortaldir</code>; <code>immortaldir</code> owns discovery, dependency ordering, configuration reloads, and confirmed deletions.</p>
 <h2 id="usage">Usage</h2>
-<pre><code data-lang="sh">immortaldir [OPTIONS] &lt;DIRECTORY&gt;
-</code></pre>
-<h2 id="options">Options</h2>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortaldir</span><span> [OPTIONS] </span><span class="z-15">&lt;</span><span>DIRECTORY</span><span class="z-15">&gt;</span></span></code></pre><h2 id="options">Options</h2>
 <table><thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>&lt;DIRECTORY&gt;</code></td><td><em>(required)</em></td><td>Directory containing <code>*.yml</code> service definitions.</td></tr>
 <tr><td><code>--runtime-dir DIR</code></td><td>Platform system root</td><td>Store and discover supervisor state under <code>DIR</code> (env: <code>IMMORTAL_SDIR</code>).</td></tr>
@@ -415,20 +414,17 @@
 </ul>
 <h2 id="resolving-requires">Resolving <code>requires</code></h2>
 <p>Service names come from top-level <code>*.yml</code> filename stems — there is no <code>name:</code> key inside a YAML file. Given two files in <code>/etc/immortal</code>:</p>
-<pre><code data-lang="yaml"># /etc/immortal/database.yml  -&gt;  service &quot;database&quot;
----
-version: 2
-command: [/usr/local/bin/postgres, -D, /var/db/pg]
-readiness:
-  mode: notify-fd
-  timeout_seconds: 30
-</code></pre>
-<pre><code data-lang="yaml"># /etc/immortal/api.yml  -&gt;  service &quot;api&quot;
----
-version: 2
-command: [/usr/local/bin/api, --foreground]
-requires: [database]
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span class="z-5 z-i"># /etc/immortal/database.yml  -&gt;  service &quot;database&quot;</span></span>
+<span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/postgres</span><span class="z-15">,</span><span class="z-20"> -D</span><span class="z-15">,</span><span class="z-20"> /var/db/pg</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">readiness</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  mode</span><span class="z-15">:</span><span class="z-20"> notify-fd</span></span>
+<span class="giallo-l"><span class="z-30">  timeout_seconds</span><span class="z-15">:</span><span class="z-33"> 30</span></span></code></pre><pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span class="z-5 z-i"># /etc/immortal/api.yml  -&gt;  service &quot;api&quot;</span></span>
+<span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/api</span><span class="z-15">,</span><span class="z-20"> --foreground</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">requires</span><span class="z-15">: [</span><span class="z-20">database</span><span class="z-15">]</span></span></code></pre>
 <ol>
 <li><code>immortaldir</code> resolves <code>database</code> to <code>database.yml</code>, schedules <code>database</code> in Wave 1 and <code>api</code> in Wave 2, and isolates any missing, disabled, invalid, or cyclic requirement without blocking unrelated services.</li>
 <li>Before starting <code>api</code>, <code>immortaldir</code> checks <code>&lt;runtime-dir&gt;/database/immortal.sock</code> over the local control protocol to verify <code>database</code> reports <code>Ready</code>.</li>
@@ -437,16 +433,13 @@ requires: [database]
 </ol>
 <h2 id="examples">Examples</h2>
 <p>Preview a directory plan without touching runtime state:</p>
-<pre><code data-lang="sh">immortaldir --once --dry-run /etc/immortal
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortaldir</span><span class="z-29"> --once --dry-run</span><span class="z-20"> /etc/immortal</span></span></code></pre>
 <p>In <code>--once</code> mode (real or dry-run), <code>immortaldir</code> exits <code>0</code> when every definition is valid and scheduled, <code>79</code> when a service could not be scheduled or applied, and <code>78</code> when an invalid definition was skipped.</p>
 <p>Run continuously against a custom runtime root:</p>
-<pre><code data-lang="sh">immortaldir \
-  --runtime-dir /run/immortal \
-  --supervisor-binary /usr/local/sbin/immortal \
-  /etc/immortal
-</code></pre>
-
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortaldir</span><span class="z-15"> \</span></span>
+<span class="giallo-l"><span class="z-29">  --runtime-dir</span><span class="z-20"> /run/immortal</span><span class="z-15"> \</span></span>
+<span class="giallo-l"><span class="z-29">  --supervisor-binary</span><span class="z-20"> /usr/local/sbin/immortal</span><span class="z-15"> \</span></span>
+<span class="giallo-l"><span class="z-20">  /etc/immortal</span></span></code></pre>
 
       <div class="contrib-edit">
         <a href="https://github.com/immortal/immortal.run/blob/main/content/docs/commands/immortaldir.md">

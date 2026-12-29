@@ -29,8 +29,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?h=3235b7388086bbeaa7ef">
-  <script src="/site.js?h=06bb69d4279f8528e0c9" defer></script>
+  <link rel="stylesheet" href="/giallo.css">
+  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
 <body>
@@ -386,14 +387,13 @@
 <p>Immortal centralizes all low-level <code>*nix</code> mechanisms inside the companion <a rel="external" href="https://github.com/immortal/fork"><code>immortal/fork</code></a> library, keeping policy in Immortal and reviewed OS primitives in <code>fork</code>.</p>
 <h2 id="single-threaded-process-broker">Single-threaded process broker</h2>
 <p>Calling <code>fork()</code> after background threads exist is inherently hazardous: a forked child inherits locks held by threads that no longer exist. Immortal therefore structures every supervisor into two roles:</p>
-<pre><code data-lang="text">invoking process
-  -&gt; checked double-fork daemonization (if not -f)
-      -&gt; supervisor (still single-threaded)
-          -&gt; restore waitable SIGCHLD policy
-          -&gt; acquire backing child-subreaper role
-          -&gt; fork one single-threaded process broker over private IPC
-          -&gt; start async supervisor event loop
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="plain"><span class="giallo-l"><span>invoking process</span></span>
+<span class="giallo-l"><span>  -&gt; checked double-fork daemonization (if not -f)</span></span>
+<span class="giallo-l"><span>      -&gt; supervisor (still single-threaded)</span></span>
+<span class="giallo-l"><span>          -&gt; restore waitable SIGCHLD policy</span></span>
+<span class="giallo-l"><span>          -&gt; acquire backing child-subreaper role</span></span>
+<span class="giallo-l"><span>          -&gt; fork one single-threaded process broker over private IPC</span></span>
+<span class="giallo-l"><span>          -&gt; start async supervisor event loop</span></span></code></pre>
 <ul>
 <li><strong>Supervisor</strong>: handles timers, restart policy, readiness transitions, and the authenticated control socket.</li>
 <li><strong>Process broker</strong>: remains strictly single-threaded, stays the direct parent and sole reaper of every managed child, owns logger pipes and group guards, and resolves every command by monotonic generation rather than by PID.</li>
@@ -402,17 +402,16 @@
 <h2 id="fail-closed-process-groups-processgroupguard">Fail-closed process groups (<code>ProcessGroupGuard</code>)</h2>
 <p>Normally, if a supervisor or broker is killed with <code>SIGKILL</code> (or by the OOM killer), destructors never run and supervised services can survive untracked. Furthermore, sending a signal to a numeric PGID is unsafe if the group emptied and the kernel reused that ID.</p>
 <p><code>fork</code>'s <code>ProcessGroupGuard</code> solves both problems in one ordered transaction:</p>
-<pre><code data-lang="text">supervisor
-   │ bounded IPC
-   ▼
-process broker ─── owner socket ─── guard helper (outside group)
-   │                                    │  │
-   │ spawns workload into PGID          │  │ unexpected EOF → SIGKILL group
-   ▼                                    │  │
-reserved process group ◄────────────────┘  │
-   ├── anchor zombie (helper&#39;s child) ◄────┘ reaped on clean disarm
-   └── supervised service process(es)
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="plain"><span class="giallo-l"><span>supervisor</span></span>
+<span class="giallo-l"><span>   │ bounded IPC</span></span>
+<span class="giallo-l"><span>   ▼</span></span>
+<span class="giallo-l"><span>process broker ─── owner socket ─── guard helper (outside group)</span></span>
+<span class="giallo-l"><span>   │                                    │  │</span></span>
+<span class="giallo-l"><span>   │ spawns workload into PGID          │  │ unexpected EOF → SIGKILL group</span></span>
+<span class="giallo-l"><span>   ▼                                    │  │</span></span>
+<span class="giallo-l"><span>reserved process group ◄────────────────┘  │</span></span>
+<span class="giallo-l"><span>   ├── anchor zombie (helper&#39;s child) ◄────┘ reaped on clean disarm</span></span>
+<span class="giallo-l"><span>   └── supervised service process(es)</span></span></code></pre>
 <ol>
 <li>An out-of-group <strong>guard helper</strong> starts holding one end of an owner-lifetime socket.</li>
 <li>The helper forks an <strong>anchor</strong> child that creates a fresh process group and exits immediately, staying an unreaped zombie so the kernel keeps that PGID reserved even after all workload members exit.</li>

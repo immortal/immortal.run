@@ -29,8 +29,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?h=3235b7388086bbeaa7ef">
-  <script src="/site.js?h=06bb69d4279f8528e0c9" defer></script>
+  <link rel="stylesheet" href="/giallo.css">
+  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
 <body>
@@ -385,84 +386,81 @@
       <p>Immortal accepts one strict configuration schema: <code>version: 2</code>. The version marker is mandatory, unknown fields fail validation, commands are explicit argv arrays, durations state their unit, and every nested policy is typed.</p>
 <h2 id="complete-schema-example">Complete schema example</h2>
 <p>Every section below except <code>version</code> and <code>command</code> has safe defaults:</p>
-<pre><code data-lang="yaml">---
-version: 2
-enabled: true
-command: [/usr/local/bin/api, --foreground]
-working_directory: /srv/api
-environment:
-  APP_ENV: production
-  BUILD: &quot;0010&quot;
-environment_mode: inherit # inherit | clear
-user: www
-start_delay_seconds: 0
-
-restart:
-  policy: on-failure       # always | on-failure | never
-  success_exit_codes: [0]
-  exit_when_done: false
-  limits:
-    max_retries: null      # restarts after the initial start
-    max_elapsed_seconds: null
-    burst:                 # null disables the rolling limit
-      starts: 5
-      window_seconds: 60
-  backoff:
-    initial_seconds: 1
-    max_seconds: 60
-    multiplier: 2
-    jitter_percent: 20
-    reset_after_seconds: 60
-
-readiness:
-  mode: immediate          # immediate | notify-fd
-  timeout_seconds: 30
-requires: [database]
-start_condition:
-  command: [/usr/bin/test, -e, /var/run/network-ready]
-  timeout_seconds: 10
-  backoff:
-    initial_seconds: 1
-    max_seconds: 30
-    multiplier: 2
-    jitter_percent: 20
-post_exit:
-  command: [/usr/local/libexec/api-cleanup]
-  timeout_seconds: 30
-
-log:
-  stdout:
-    file: /var/log/api.log
-    age: 1d
-    keep: 7
-    size: 10MiB
-    timestamp: true
-  stderr:
-    file: /var/log/api.err
-    age: 1d
-    keep: 7
-    size: 10MiB
-    timestamp: true
-logger: [/usr/bin/logger, -t, api]
-log_adapter: /usr/local/libexec/custom-immortallog
-logger_restart:
-  max_retries: null
-  backoff:
-    initial_seconds: 1
-    max_seconds: 60
-    multiplier: 2
-    jitter_percent: 20
-    reset_after_seconds: 60
-
-pid_files:
-  supervisor: /var/run/api.supervisor.pid
-  main: /var/run/api.pid
-process_mode: foreground   # foreground | descriptor-tracking
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">enabled</span><span class="z-15">:</span><span class="z-33"> true</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/api</span><span class="z-15">,</span><span class="z-20"> --foreground</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">working_directory</span><span class="z-15">:</span><span class="z-20"> /srv/api</span></span>
+<span class="giallo-l"><span class="z-30">environment</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  APP_ENV</span><span class="z-15">:</span><span class="z-20"> production</span></span>
+<span class="giallo-l"><span class="z-30">  BUILD</span><span class="z-15">: &quot;</span><span class="z-20">0010</span><span class="z-15">&quot;</span></span>
+<span class="giallo-l"><span class="z-30">environment_mode</span><span class="z-15">:</span><span class="z-20"> inherit</span><span class="z-5 z-i"> # inherit | clear</span></span>
+<span class="giallo-l"><span class="z-30">user</span><span class="z-15">:</span><span class="z-20"> www</span></span>
+<span class="giallo-l"><span class="z-30">start_delay_seconds</span><span class="z-15">:</span><span class="z-33"> 0</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-30">restart</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  policy</span><span class="z-15">:</span><span class="z-20"> on-failure</span><span class="z-5 z-i">       # always | on-failure | never</span></span>
+<span class="giallo-l"><span class="z-30">  success_exit_codes</span><span class="z-15">: [</span><span class="z-33">0</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">  exit_when_done</span><span class="z-15">:</span><span class="z-33"> false</span></span>
+<span class="giallo-l"><span class="z-30">  limits</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    max_retries</span><span class="z-15">:</span><span class="z-33"> null</span><span class="z-5 z-i">      # restarts after the initial start</span></span>
+<span class="giallo-l"><span class="z-30">    max_elapsed_seconds</span><span class="z-15">:</span><span class="z-33"> null</span></span>
+<span class="giallo-l"><span class="z-30">    burst</span><span class="z-15">:</span><span class="z-5 z-i">                 # null disables the rolling limit</span></span>
+<span class="giallo-l"><span class="z-30">      starts</span><span class="z-15">:</span><span class="z-33"> 5</span></span>
+<span class="giallo-l"><span class="z-30">      window_seconds</span><span class="z-15">:</span><span class="z-33"> 60</span></span>
+<span class="giallo-l"><span class="z-30">  backoff</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    initial_seconds</span><span class="z-15">:</span><span class="z-33"> 1</span></span>
+<span class="giallo-l"><span class="z-30">    max_seconds</span><span class="z-15">:</span><span class="z-33"> 60</span></span>
+<span class="giallo-l"><span class="z-30">    multiplier</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">    jitter_percent</span><span class="z-15">:</span><span class="z-33"> 20</span></span>
+<span class="giallo-l"><span class="z-30">    reset_after_seconds</span><span class="z-15">:</span><span class="z-33"> 60</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-30">readiness</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  mode</span><span class="z-15">:</span><span class="z-20"> immediate</span><span class="z-5 z-i">          # immediate | notify-fd</span></span>
+<span class="giallo-l"><span class="z-30">  timeout_seconds</span><span class="z-15">:</span><span class="z-33"> 30</span></span>
+<span class="giallo-l"><span class="z-30">requires</span><span class="z-15">: [</span><span class="z-20">database</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">start_condition</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  command</span><span class="z-15">: [</span><span class="z-20">/usr/bin/test</span><span class="z-15">,</span><span class="z-20"> -e</span><span class="z-15">,</span><span class="z-20"> /var/run/network-ready</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">  timeout_seconds</span><span class="z-15">:</span><span class="z-33"> 10</span></span>
+<span class="giallo-l"><span class="z-30">  backoff</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    initial_seconds</span><span class="z-15">:</span><span class="z-33"> 1</span></span>
+<span class="giallo-l"><span class="z-30">    max_seconds</span><span class="z-15">:</span><span class="z-33"> 30</span></span>
+<span class="giallo-l"><span class="z-30">    multiplier</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">    jitter_percent</span><span class="z-15">:</span><span class="z-33"> 20</span></span>
+<span class="giallo-l"><span class="z-30">post_exit</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  command</span><span class="z-15">: [</span><span class="z-20">/usr/local/libexec/api-cleanup</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">  timeout_seconds</span><span class="z-15">:</span><span class="z-33"> 30</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-30">log</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  stdout</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    file</span><span class="z-15">:</span><span class="z-20"> /var/log/api.log</span></span>
+<span class="giallo-l"><span class="z-30">    age</span><span class="z-15">:</span><span class="z-20"> 1d</span></span>
+<span class="giallo-l"><span class="z-30">    keep</span><span class="z-15">:</span><span class="z-33"> 7</span></span>
+<span class="giallo-l"><span class="z-30">    size</span><span class="z-15">:</span><span class="z-20"> 10MiB</span></span>
+<span class="giallo-l"><span class="z-30">    timestamp</span><span class="z-15">:</span><span class="z-33"> true</span></span>
+<span class="giallo-l"><span class="z-30">  stderr</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    file</span><span class="z-15">:</span><span class="z-20"> /var/log/api.err</span></span>
+<span class="giallo-l"><span class="z-30">    age</span><span class="z-15">:</span><span class="z-20"> 1d</span></span>
+<span class="giallo-l"><span class="z-30">    keep</span><span class="z-15">:</span><span class="z-33"> 7</span></span>
+<span class="giallo-l"><span class="z-30">    size</span><span class="z-15">:</span><span class="z-20"> 10MiB</span></span>
+<span class="giallo-l"><span class="z-30">    timestamp</span><span class="z-15">:</span><span class="z-33"> true</span></span>
+<span class="giallo-l"><span class="z-30">logger</span><span class="z-15">: [</span><span class="z-20">/usr/bin/logger</span><span class="z-15">,</span><span class="z-20"> -t</span><span class="z-15">,</span><span class="z-20"> api</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">log_adapter</span><span class="z-15">:</span><span class="z-20"> /usr/local/libexec/custom-immortallog</span></span>
+<span class="giallo-l"><span class="z-30">logger_restart</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  max_retries</span><span class="z-15">:</span><span class="z-33"> null</span></span>
+<span class="giallo-l"><span class="z-30">  backoff</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    initial_seconds</span><span class="z-15">:</span><span class="z-33"> 1</span></span>
+<span class="giallo-l"><span class="z-30">    max_seconds</span><span class="z-15">:</span><span class="z-33"> 60</span></span>
+<span class="giallo-l"><span class="z-30">    multiplier</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">    jitter_percent</span><span class="z-15">:</span><span class="z-33"> 20</span></span>
+<span class="giallo-l"><span class="z-30">    reset_after_seconds</span><span class="z-15">:</span><span class="z-33"> 60</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-30">pid_files</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  supervisor</span><span class="z-15">:</span><span class="z-20"> /var/run/api.supervisor.pid</span></span>
+<span class="giallo-l"><span class="z-30">  main</span><span class="z-15">:</span><span class="z-20"> /var/run/api.pid</span></span>
+<span class="giallo-l"><span class="z-30">process_mode</span><span class="z-15">:</span><span class="z-20"> foreground</span><span class="z-5 z-i">   # foreground | descriptor-tracking</span></span></code></pre>
 <p>Validate any definition and print its canonical form without touching live state:</p>
-<pre><code data-lang="sh">immortal --config api.yml --check-config
-</code></pre>
-<h2 id="typing-and-quoting-rules">Typing and quoting rules</h2>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortal</span><span class="z-29"> --config</span><span class="z-20"> api.yml</span><span class="z-29"> --check-config</span></span></code></pre><h2 id="typing-and-quoting-rules">Typing and quoting rules</h2>
 <ul>
 <li><strong>Typed fields must not be quoted</strong>: Write <code>start_delay_seconds: 5</code> and <code>enabled: true</code> without quotes. Quoted values like <code>"5"</code> or <code>"true"</code> are strings and are rejected with the line and column of the error.</li>
 <li><strong>Quote exact environment values</strong>: In <code>environment</code>, strings, numbers, and booleans are normalized to text (unquoted integers past 64 bits are rejected, and <code>null</code> or nested structures are rejected). Quote values whose exact formatting matters, such as <code>BUILD: "0010"</code>.</li>

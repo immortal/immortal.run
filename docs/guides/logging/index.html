@@ -29,8 +29,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?h=3235b7388086bbeaa7ef">
-  <script src="/site.js?h=06bb69d4279f8528e0c9" defer></script>
+  <link rel="stylesheet" href="/giallo.css">
+  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
 <body>
@@ -385,38 +386,33 @@
       <p>Immortal separates local rotating files (<code>log</code>) from centralized forwarding (<code>logger</code>). Both run as broker-owned child processes connected by kernel pipes, so log I/O never blocks or enters the supervisor event loop.</p>
 <h2 id="combined-local-file">Combined local file</h2>
 <p>Flat <code>log</code> writes both <code>stdout</code> and <code>stderr</code> through one <code>immortallog</code> process:</p>
-<pre><code data-lang="yaml">---
-version: 2
-command: [/usr/local/bin/api, --foreground]
-log:
-  file: /var/log/api.log
-  age: 1d
-  keep: 7
-  size: 10MiB
-  timestamp: true
-</code></pre>
-<h2 id="split-stdout-and-stderr">Split <code>stdout</code> and <code>stderr</code></h2>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/api</span><span class="z-15">,</span><span class="z-20"> --foreground</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">log</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  file</span><span class="z-15">:</span><span class="z-20"> /var/log/api.log</span></span>
+<span class="giallo-l"><span class="z-30">  age</span><span class="z-15">:</span><span class="z-20"> 1d</span></span>
+<span class="giallo-l"><span class="z-30">  keep</span><span class="z-15">:</span><span class="z-33"> 7</span></span>
+<span class="giallo-l"><span class="z-30">  size</span><span class="z-15">:</span><span class="z-20"> 10MiB</span></span>
+<span class="giallo-l"><span class="z-30">  timestamp</span><span class="z-15">:</span><span class="z-33"> true</span></span></code></pre><h2 id="split-stdout-and-stderr">Split <code>stdout</code> and <code>stderr</code></h2>
 <p>Nested <code>log.stdout</code> and <code>log.stderr</code> are strict stream selections. Defining only <code>log.stderr</code> records only <code>stderr</code> and never silently redirects <code>stdout</code>. Defining both creates two independent adapter processes and files:</p>
-<pre><code data-lang="yaml">---
-version: 2
-command: [/usr/local/bin/api, --foreground]
-log:
-  stdout:
-    file: /var/log/api.log
-    size: 10MiB
-    keep: 7
-  stderr:
-    file: /var/log/api.err
-    size: 10MiB
-    keep: 7
-</code></pre>
-<h2 id="external-logger-and-passthrough">External <code>logger</code> and passthrough</h2>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/api</span><span class="z-15">,</span><span class="z-20"> --foreground</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">log</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  stdout</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    file</span><span class="z-15">:</span><span class="z-20"> /var/log/api.log</span></span>
+<span class="giallo-l"><span class="z-30">    size</span><span class="z-15">:</span><span class="z-20"> 10MiB</span></span>
+<span class="giallo-l"><span class="z-30">    keep</span><span class="z-15">:</span><span class="z-33"> 7</span></span>
+<span class="giallo-l"><span class="z-30">  stderr</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    file</span><span class="z-15">:</span><span class="z-20"> /var/log/api.err</span></span>
+<span class="giallo-l"><span class="z-30">    size</span><span class="z-15">:</span><span class="z-20"> 10MiB</span></span>
+<span class="giallo-l"><span class="z-30">    keep</span><span class="z-15">:</span><span class="z-33"> 7</span></span></code></pre><h2 id="external-logger-and-passthrough">External <code>logger</code> and passthrough</h2>
 <p>Top-level <code>logger</code> specifies one exact argv that always receives combined <code>stdout</code> and <code>stderr</code>:</p>
-<pre><code data-lang="yaml">---
-version: 2
-command: [/usr/local/bin/api, --foreground]
-logger: [/usr/bin/logger, -t, api]
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/api</span><span class="z-15">,</span><span class="z-20"> --foreground</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">logger</span><span class="z-15">: [</span><span class="z-20">/usr/bin/logger</span><span class="z-15">,</span><span class="z-20"> -t</span><span class="z-15">,</span><span class="z-20"> api</span><span class="z-15">]</span></span></code></pre>
 <p><code>log</code> and <code>logger</code> can be used together:</p>
 <ul>
 <li>With flat <code>log.file</code>, Immortal builds <code>(stdout + stderr) -&gt; immortallog --passthrough -&gt; logger</code>.</li>
@@ -439,9 +435,8 @@ logger: [/usr/bin/logger, -t, api]
 </ol>
 <h2 id="custom-log-adapter">Custom <code>log_adapter</code></h2>
 <p>Set <code>log_adapter: /path/to/adapter</code> to replace <code>immortallog</code> for local file routes. A custom adapter must implement:</p>
-<pre><code data-lang="text">ADAPTER [--max-age SECONDS] [--keep COUNT] [--max-bytes BYTES]
-        [--max-total-bytes BYTES] [--timestamp] [--passthrough] FILE
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="plain"><span class="giallo-l"><span>ADAPTER [--max-age SECONDS] [--keep COUNT] [--max-bytes BYTES]</span></span>
+<span class="giallo-l"><span>        [--max-total-bytes BYTES] [--timestamp] [--passthrough] FILE</span></span></code></pre>
 <p>It must read stdin until EOF, exit nonzero on write or rotation errors, and forward every original byte unmodified to stdout when <code>--passthrough</code> is present.</p>
 
 

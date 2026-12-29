@@ -29,8 +29,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?h=3235b7388086bbeaa7ef">
-  <script src="/site.js?h=06bb69d4279f8528e0c9" defer></script>
+  <link rel="stylesheet" href="/giallo.css">
+  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
 <body>
@@ -397,20 +398,18 @@
 </ul>
 <h2 id="configuration-contract">Configuration contract</h2>
 <p>Descriptor tracking requires bounded <code>stop</code> and <code>reload</code> hooks alongside <code>lifetime_timeout_seconds</code>:</p>
-<pre><code data-lang="yaml">---
-version: 2
-command: [/usr/local/sbin/legacy-daemon]
-process_mode: descriptor-tracking
-descriptor_tracking:
-  stop:
-    command: [/usr/local/sbin/legacy-daemonctl, stop]
-    timeout_seconds: 30
-  reload:
-    command: [/usr/local/sbin/legacy-daemonctl, reload]
-    timeout_seconds: 30
-  lifetime_timeout_seconds: 30
-</code></pre>
-<h2 id="how-the-lifetime-descriptor-works">How the lifetime descriptor works</h2>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/sbin/legacy-daemon</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">process_mode</span><span class="z-15">:</span><span class="z-20"> descriptor-tracking</span></span>
+<span class="giallo-l"><span class="z-30">descriptor_tracking</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  stop</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    command</span><span class="z-15">: [</span><span class="z-20">/usr/local/sbin/legacy-daemonctl</span><span class="z-15">,</span><span class="z-20"> stop</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">    timeout_seconds</span><span class="z-15">:</span><span class="z-33"> 30</span></span>
+<span class="giallo-l"><span class="z-30">  reload</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    command</span><span class="z-15">: [</span><span class="z-20">/usr/local/sbin/legacy-daemonctl</span><span class="z-15">,</span><span class="z-20"> reload</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">    timeout_seconds</span><span class="z-15">:</span><span class="z-33"> 30</span></span>
+<span class="giallo-l"><span class="z-30">  lifetime_timeout_seconds</span><span class="z-15">:</span><span class="z-33"> 30</span></span></code></pre><h2 id="how-the-lifetime-descriptor-works">How the lifetime descriptor works</h2>
 <ol>
 <li>Before spawning, the broker creates a <code>CLOEXEC</code> socket pair, maps only the service endpoint to descriptor <code>4</code>, and exports <code>IMMORTAL_LIFETIME_FD=4</code>.</li>
 <li>The application keeps fd <code>4</code> open across its own fork and closes it only when the self-daemonized generation ends. Writing bytes to fd <code>4</code> is treated as a protocol failure (<code>LifetimeFailed</code>).</li>

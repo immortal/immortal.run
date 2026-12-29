@@ -29,8 +29,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?h=3235b7388086bbeaa7ef">
-  <script src="/site.js?h=06bb69d4279f8528e0c9" defer></script>
+  <link rel="stylesheet" href="/giallo.css">
+  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
 <body>
@@ -382,123 +383,112 @@
       <p>Every logging route in Immortal runs as a broker-owned child process connected over lossless kernel pipes. Service restarts inherit the same pipe endpoints so buffered bytes are never dropped.</p>
 <h2 id="combined-local-rotating-log-log-file">Combined local rotating log (<code>log.file</code>)</h2>
 <p>Write both <code>stdout</code> and <code>stderr</code> to one local file rotated daily or at <code>10MiB</code>, keeping 7 rotated archives beside the live file:</p>
-<pre><code data-lang="yaml"># /etc/immortal/app.yml
----
-version: 2
-command: [/usr/local/bin/app, --foreground]
-log:
-  file: /var/log/app/app.log
-  age: 1d
-  size: 10MiB
-  keep: 7
-  timestamp: true
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span class="z-5 z-i"># /etc/immortal/app.yml</span></span>
+<span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/app</span><span class="z-15">,</span><span class="z-20"> --foreground</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">log</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  file</span><span class="z-15">:</span><span class="z-20"> /var/log/app/app.log</span></span>
+<span class="giallo-l"><span class="z-30">  age</span><span class="z-15">:</span><span class="z-20"> 1d</span></span>
+<span class="giallo-l"><span class="z-30">  size</span><span class="z-15">:</span><span class="z-20"> 10MiB</span></span>
+<span class="giallo-l"><span class="z-30">  keep</span><span class="z-15">:</span><span class="z-33"> 7</span></span>
+<span class="giallo-l"><span class="z-30">  timestamp</span><span class="z-15">:</span><span class="z-33"> true</span></span></code></pre>
 <p>Inspect rotated archives in chronological order (table or machine-readable JSON):</p>
-<pre><code data-lang="sh">immortallog archives /var/log/app/app.log
-immortallog archives --output json /var/log/app/app.log
-</code></pre>
-<h2 id="split-stdout-and-stderr-and-stderr-only">Split <code>stdout</code> and <code>stderr</code> (and stderr-only)</h2>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortallog</span><span class="z-20"> archives /var/log/app/app.log</span></span>
+<span class="giallo-l"><span class="z-25">immortallog</span><span class="z-20"> archives</span><span class="z-29"> --output</span><span class="z-20"> json /var/log/app/app.log</span></span></code></pre><h2 id="split-stdout-and-stderr-and-stderr-only">Split <code>stdout</code> and <code>stderr</code> (and stderr-only)</h2>
 <p>Nested <code>log.stdout</code> and <code>log.stderr</code> create independent <code>immortallog</code> processes with separate rotation policies:</p>
-<pre><code data-lang="yaml"># /etc/immortal/api-split.yml
----
-version: 2
-command: [/usr/local/bin/api, --foreground]
-log:
-  stdout:
-    file: /var/log/api/access.log
-    age: 1d
-    size: 50MiB
-    keep: 14
-  stderr:
-    file: /var/log/api/error.log
-    age: 7d
-    size: 10MiB
-    keep: 14
-    timestamp: true
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span class="z-5 z-i"># /etc/immortal/api-split.yml</span></span>
+<span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/api</span><span class="z-15">,</span><span class="z-20"> --foreground</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">log</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  stdout</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    file</span><span class="z-15">:</span><span class="z-20"> /var/log/api/access.log</span></span>
+<span class="giallo-l"><span class="z-30">    age</span><span class="z-15">:</span><span class="z-20"> 1d</span></span>
+<span class="giallo-l"><span class="z-30">    size</span><span class="z-15">:</span><span class="z-20"> 50MiB</span></span>
+<span class="giallo-l"><span class="z-30">    keep</span><span class="z-15">:</span><span class="z-33"> 14</span></span>
+<span class="giallo-l"><span class="z-30">  stderr</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    file</span><span class="z-15">:</span><span class="z-20"> /var/log/api/error.log</span></span>
+<span class="giallo-l"><span class="z-30">    age</span><span class="z-15">:</span><span class="z-20"> 7d</span></span>
+<span class="giallo-l"><span class="z-30">    size</span><span class="z-15">:</span><span class="z-20"> 10MiB</span></span>
+<span class="giallo-l"><span class="z-30">    keep</span><span class="z-15">:</span><span class="z-33"> 14</span></span>
+<span class="giallo-l"><span class="z-30">    timestamp</span><span class="z-15">:</span><span class="z-33"> true</span></span></code></pre>
 <p>Stream selection is strict. Defining only <code>log.stderr</code> records only <code>stderr</code> without touching <code>stdout</code>:</p>
-<pre><code data-lang="yaml"># /etc/immortal/errors-only.yml
----
-version: 2
-command: [/usr/local/bin/batch-worker]
-log:
-  stderr:
-    file: /var/log/batch/error.log
-    size: 5MiB
-    keep: 7
-    timestamp: true
-</code></pre>
-<h2 id="local-rotation-centralized-syslog-passthrough">Local rotation + centralized syslog (<code>--passthrough</code>)</h2>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span class="z-5 z-i"># /etc/immortal/errors-only.yml</span></span>
+<span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/batch-worker</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">log</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  stderr</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    file</span><span class="z-15">:</span><span class="z-20"> /var/log/batch/error.log</span></span>
+<span class="giallo-l"><span class="z-30">    size</span><span class="z-15">:</span><span class="z-20"> 5MiB</span></span>
+<span class="giallo-l"><span class="z-30">    keep</span><span class="z-15">:</span><span class="z-33"> 7</span></span>
+<span class="giallo-l"><span class="z-30">    timestamp</span><span class="z-15">:</span><span class="z-33"> true</span></span></code></pre><h2 id="local-rotation-centralized-syslog-passthrough">Local rotation + centralized syslog (<code>--passthrough</code>)</h2>
 <p>Combine <code>log</code> and <code>logger</code> to keep local rotated files on disk <strong>and</strong> forward the raw, unmodified byte stream into syslog (or any log shipper reading stdin). Local <code>timestamp: true</code> never alters bytes forwarded over <code>--passthrough</code>:</p>
-<pre><code data-lang="yaml"># /etc/immortal/api-syslog.yml
----
-version: 2
-command: [/usr/local/bin/api, --foreground]
-log:
-  stdout:
-    file: /var/log/api/stdout.log
-    age: 1d
-    size: 20MiB
-    keep: 7
-    timestamp: true
-  stderr:
-    file: /var/log/api/stderr.log
-    age: 1d
-    size: 20MiB
-    keep: 7
-    timestamp: true
-logger: [/usr/bin/logger, -t, api]
-logger_restart:
-  max_retries: 10
-  backoff:
-    initial_seconds: 1
-    max_seconds: 30
-    multiplier: 2
-    jitter_percent: 20
-    reset_after_seconds: 120
-</code></pre>
-<h2 id="custom-log-adapter">Custom <code>log_adapter</code></h2>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span class="z-5 z-i"># /etc/immortal/api-syslog.yml</span></span>
+<span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/api</span><span class="z-15">,</span><span class="z-20"> --foreground</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">log</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  stdout</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    file</span><span class="z-15">:</span><span class="z-20"> /var/log/api/stdout.log</span></span>
+<span class="giallo-l"><span class="z-30">    age</span><span class="z-15">:</span><span class="z-20"> 1d</span></span>
+<span class="giallo-l"><span class="z-30">    size</span><span class="z-15">:</span><span class="z-20"> 20MiB</span></span>
+<span class="giallo-l"><span class="z-30">    keep</span><span class="z-15">:</span><span class="z-33"> 7</span></span>
+<span class="giallo-l"><span class="z-30">    timestamp</span><span class="z-15">:</span><span class="z-33"> true</span></span>
+<span class="giallo-l"><span class="z-30">  stderr</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    file</span><span class="z-15">:</span><span class="z-20"> /var/log/api/stderr.log</span></span>
+<span class="giallo-l"><span class="z-30">    age</span><span class="z-15">:</span><span class="z-20"> 1d</span></span>
+<span class="giallo-l"><span class="z-30">    size</span><span class="z-15">:</span><span class="z-20"> 20MiB</span></span>
+<span class="giallo-l"><span class="z-30">    keep</span><span class="z-15">:</span><span class="z-33"> 7</span></span>
+<span class="giallo-l"><span class="z-30">    timestamp</span><span class="z-15">:</span><span class="z-33"> true</span></span>
+<span class="giallo-l"><span class="z-30">logger</span><span class="z-15">: [</span><span class="z-20">/usr/bin/logger</span><span class="z-15">,</span><span class="z-20"> -t</span><span class="z-15">,</span><span class="z-20"> api</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">logger_restart</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  max_retries</span><span class="z-15">:</span><span class="z-33"> 10</span></span>
+<span class="giallo-l"><span class="z-30">  backoff</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    initial_seconds</span><span class="z-15">:</span><span class="z-33"> 1</span></span>
+<span class="giallo-l"><span class="z-30">    max_seconds</span><span class="z-15">:</span><span class="z-33"> 30</span></span>
+<span class="giallo-l"><span class="z-30">    multiplier</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">    jitter_percent</span><span class="z-15">:</span><span class="z-33"> 20</span></span>
+<span class="giallo-l"><span class="z-30">    reset_after_seconds</span><span class="z-15">:</span><span class="z-33"> 120</span></span></code></pre><h2 id="custom-log-adapter">Custom <code>log_adapter</code></h2>
 <p>Set <code>log_adapter</code> to replace <code>immortallog</code> for local file routes while keeping Immortal's broker-owned pipes and passthrough wiring:</p>
-<pre><code data-lang="yaml"># /etc/immortal/custom-log.yml
----
-version: 2
-command: [/usr/local/bin/api, --foreground]
-log:
-  file: /var/log/api/custom.log
-  size: 10MiB
-  keep: 5
-log_adapter: /usr/local/libexec/simple-log-adapter
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span class="z-5 z-i"># /etc/immortal/custom-log.yml</span></span>
+<span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/api</span><span class="z-15">,</span><span class="z-20"> --foreground</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">log</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  file</span><span class="z-15">:</span><span class="z-20"> /var/log/api/custom.log</span></span>
+<span class="giallo-l"><span class="z-30">  size</span><span class="z-15">:</span><span class="z-20"> 10MiB</span></span>
+<span class="giallo-l"><span class="z-30">  keep</span><span class="z-15">:</span><span class="z-33"> 5</span></span>
+<span class="giallo-l"><span class="z-30">log_adapter</span><span class="z-15">:</span><span class="z-20"> /usr/local/libexec/simple-log-adapter</span></span></code></pre>
 <p>A custom adapter must accept <code>immortallog</code>'s write-mode flags (<code>--max-age</code>, <code>--keep</code>, <code>--max-bytes</code>, <code>--max-total-bytes</code>, <code>--timestamp</code>, <code>--passthrough</code>, and the trailing <code>FILE</code>), read stdin until EOF, exit nonzero on error, and copy unmodified stdin bytes to stdout whenever <code>--passthrough</code> is passed:</p>
-<pre><code data-lang="sh">#!/bin/sh
-set -eu
-
-passthrough=0
-while [ &quot;$#&quot; -gt 1 ]; do
-  case &quot;$1&quot; in
-    --max-age|--keep|--max-bytes|--max-total-bytes)
-      shift 2
-      ;;
-    --timestamp)
-      shift
-      ;;
-    --passthrough)
-      passthrough=1
-      shift
-      ;;
-    *)
-      shift
-      ;;
-  esac
-done
-
-target=&quot;$1&quot;
-if [ &quot;$passthrough&quot; -eq 1 ]; then
-  exec tee -a &quot;$target&quot;
-fi
-exec cat &gt;&gt; &quot;$target&quot;
-</code></pre>
-
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-5 z-i">#!/bin/sh</span></span>
+<span class="giallo-l"><span class="z-1">set</span><span class="z-29"> -eu</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-25">passthrough</span><span class="z-15">=</span><span class="z-20">0</span></span>
+<span class="giallo-l"><span class="z-24">while</span><span class="z-15"> [ &quot;</span><span class="z-30">$#</span><span class="z-15">&quot;</span><span class="z-24"> -gt</span><span class="z-33"> 1</span><span class="z-15"> ];</span><span class="z-24"> do</span></span>
+<span class="giallo-l"><span class="z-24">  case</span><span class="z-15"> &quot;</span><span class="z-29">$1</span><span class="z-15">&quot;</span><span class="z-24"> in</span></span>
+<span class="giallo-l"><span class="z-22">    --max-age</span><span class="z-15">|</span><span class="z-22">--keep</span><span class="z-15">|</span><span class="z-22">--max-bytes</span><span class="z-15">|</span><span class="z-22">--max-total-bytes</span><span class="z-15">)</span></span>
+<span class="giallo-l"><span class="z-1">      shift</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-15">      ;;</span></span>
+<span class="giallo-l"><span class="z-22">    --timestamp</span><span class="z-15">)</span></span>
+<span class="giallo-l"><span class="z-1">      shift</span></span>
+<span class="giallo-l"><span class="z-15">      ;;</span></span>
+<span class="giallo-l"><span class="z-22">    --passthrough</span><span class="z-15">)</span></span>
+<span class="giallo-l"><span class="z-25">      passthrough</span><span class="z-15">=</span><span class="z-20">1</span></span>
+<span class="giallo-l"><span class="z-1">      shift</span></span>
+<span class="giallo-l"><span class="z-15">      ;;</span></span>
+<span class="giallo-l"><span class="z-15">    *)</span></span>
+<span class="giallo-l"><span class="z-1">      shift</span></span>
+<span class="giallo-l"><span class="z-15">      ;;</span></span>
+<span class="giallo-l"><span class="z-24">  esac</span></span>
+<span class="giallo-l"><span class="z-24">done</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-25">target</span><span class="z-15">=&quot;</span><span class="z-29">$1</span><span class="z-15">&quot;</span></span>
+<span class="giallo-l"><span class="z-24">if</span><span class="z-15"> [ &quot;</span><span class="z-25">$passthrough</span><span class="z-15">&quot;</span><span class="z-24"> -eq</span><span class="z-33"> 1</span><span class="z-15"> ];</span><span class="z-24"> then</span></span>
+<span class="giallo-l"><span class="z-1">  exec</span><span class="z-20"> tee</span><span class="z-29"> -a</span><span class="z-15"> &quot;</span><span class="z-25">$target</span><span class="z-15">&quot;</span></span>
+<span class="giallo-l"><span class="z-24">fi</span></span>
+<span class="giallo-l"><span class="z-1">exec</span><span class="z-20"> cat</span><span class="z-15"> &gt;&gt; &quot;</span><span class="z-25">$target</span><span class="z-15">&quot;</span></span></code></pre>
 
       <div class="contrib-edit">
         <a href="https://github.com/immortal/immortal.run/blob/main/content/examples/logging-pipelines.md">

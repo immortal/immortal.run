@@ -29,8 +29,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?h=3235b7388086bbeaa7ef">
-  <script src="/site.js?h=06bb69d4279f8528e0c9" defer></script>
+  <link rel="stylesheet" href="/giallo.css">
+  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
 <body>
@@ -385,21 +386,20 @@
       <p>Immortal models startup preconditions, application readiness, and exit cleanup as distinct, timeout-bounded contracts.</p>
 <h2 id="pre-start-checks-start-condition">Pre-start checks (<code>start_condition</code>)</h2>
 <p>Use <code>start_condition</code> when a service depends on an external resource — a default network route, a mounted volume, a reachable TCP endpoint, or a fetched secret — before starting:</p>
-<pre><code data-lang="yaml">---
-version: 2
-command: [/usr/local/bin/worker, --foreground]
-start_condition:
-  command:
-    - /bin/sh
-    - -c
-    - ip -4 route show default 2&gt;/dev/null | grep -q . || route -n get default &gt; /dev/null 2&gt;&amp;1
-  timeout_seconds: 10
-  backoff:
-    initial_seconds: 1
-    max_seconds: 30
-    multiplier: 2
-    jitter_percent: 20
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/worker</span><span class="z-15">,</span><span class="z-20"> --foreground</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">start_condition</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  command</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-18">    -</span><span class="z-20"> /bin/sh</span></span>
+<span class="giallo-l"><span class="z-18">    -</span><span class="z-20"> -c</span></span>
+<span class="giallo-l"><span class="z-18">    -</span><span class="z-20"> ip -4 route show default 2&gt;/dev/null | grep -q . || route -n get default &gt; /dev/null 2&gt;&amp;1</span></span>
+<span class="giallo-l"><span class="z-30">  timeout_seconds</span><span class="z-15">:</span><span class="z-33"> 10</span></span>
+<span class="giallo-l"><span class="z-30">  backoff</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    initial_seconds</span><span class="z-15">:</span><span class="z-33"> 1</span></span>
+<span class="giallo-l"><span class="z-30">    max_seconds</span><span class="z-15">:</span><span class="z-33"> 30</span></span>
+<span class="giallo-l"><span class="z-30">    multiplier</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">    jitter_percent</span><span class="z-15">:</span><span class="z-33"> 20</span></span></code></pre>
 <ul>
 <li>Runs through the single-threaded process broker using the service's resolved working directory, environment, and credentials.</li>
 <li>Exit status <code>0</code> allows one service generation to start. Nonzero exit, signal termination, spawn failure, or timeout retries using the condition's own backoff.</li>
@@ -407,13 +407,12 @@ start_condition:
 </ul>
 <h2 id="explicit-readiness-notify-fd">Explicit readiness (<code>notify-fd</code>)</h2>
 <p>By default (<code>readiness.mode: immediate</code>), a generation becomes <code>Ready</code> as soon as <code>execve</code> succeeds. For daemons that need to finish loading configuration or binding sockets before dependents start, use <code>notify-fd</code>:</p>
-<pre><code data-lang="yaml">---
-version: 2
-command: [/usr/local/bin/api, --foreground]
-readiness:
-  mode: notify-fd
-  timeout_seconds: 30
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/api</span><span class="z-15">,</span><span class="z-20"> --foreground</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">readiness</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  mode</span><span class="z-15">:</span><span class="z-20"> notify-fd</span></span>
+<span class="giallo-l"><span class="z-30">  timeout_seconds</span><span class="z-15">:</span><span class="z-33"> 30</span></span></code></pre>
 <ul>
 <li>The broker creates a <code>CLOEXEC</code> pipe before spawning, maps only the child write endpoint to fd <code>3</code>, and sets <code>IMMORTAL_READY_FD=3</code>.</li>
 <li>The child writes the exact 6-byte token <code>READY\n</code> before <code>timeout_seconds</code> elapses (fragmented writes are accepted).</li>
@@ -423,26 +422,24 @@ readiness:
 <p>In <code>immortaldir</code>, services listing <code>requires: [api]</code> wait until <code>api</code> reports <code>Ready</code> before launching.</p>
 <h2 id="retry-until-success-jobs">Retry-until-success jobs</h2>
 <p>To run a task that should retry on failure and exit cleanly once it succeeds, combine <code>policy: on-failure</code> with <code>exit_when_done: true</code>:</p>
-<pre><code data-lang="yaml">---
-version: 2
-command: [/usr/local/bin/migrate-db]
-restart:
-  policy: on-failure
-  success_exit_codes: [0]
-  exit_when_done: true
-  limits:
-    max_retries: 5
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/migrate-db</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">restart</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  policy</span><span class="z-15">:</span><span class="z-20"> on-failure</span></span>
+<span class="giallo-l"><span class="z-30">  success_exit_codes</span><span class="z-15">: [</span><span class="z-33">0</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">  exit_when_done</span><span class="z-15">:</span><span class="z-33"> true</span></span>
+<span class="giallo-l"><span class="z-30">  limits</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    max_retries</span><span class="z-15">:</span><span class="z-33"> 5</span></span></code></pre>
 <p>If <code>migrate-db</code> exits <code>0</code>, or exhausts <code>max_retries</code>, the supervisor drains its logging pipeline and exits cleanly with the preserved status instead of staying resident in <code>Down</code> or <code>Failed</code>.</p>
 <h2 id="post-exit-hooks-post-exit">Post-exit hooks (<code>post_exit</code>)</h2>
 <p><code>post_exit</code> runs after a service generation ends and before the supervisor publishes its next <code>Backoff</code>, <code>Down</code>, <code>Failed</code>, or <code>Exited</code> state:</p>
-<pre><code data-lang="yaml">---
-version: 2
-command: [/usr/local/bin/api, --foreground]
-post_exit:
-  command: [/usr/local/libexec/api-cleanup]
-  timeout_seconds: 30
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/api</span><span class="z-15">,</span><span class="z-20"> --foreground</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">post_exit</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  command</span><span class="z-15">: [</span><span class="z-20">/usr/local/libexec/api-cleanup</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">  timeout_seconds</span><span class="z-15">:</span><span class="z-33"> 30</span></span></code></pre>
 <p>The hook executes in its own isolated process group with the service's resolved environment plus five metadata variables describing the finished generation:</p>
 <table><thead><tr><th>Variable</th><th>Meaning</th></tr></thead><tbody>
 <tr><td><code>IMMORTAL_EXIT_KIND</code></td><td><code>exit</code>, <code>signal</code>, <code>lifetime</code>, or <code>lifetime-failed</code></td></tr>

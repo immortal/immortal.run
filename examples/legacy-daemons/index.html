@@ -29,8 +29,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?h=3235b7388086bbeaa7ef">
-  <script src="/site.js?h=06bb69d4279f8528e0c9" defer></script>
+  <link rel="stylesheet" href="/giallo.css">
+  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
 <body>
@@ -382,35 +383,33 @@
       <p>Whenever a program offers a foreground switch (<code>nginx -g 'daemon off;'</code>, <code>sshd -D -e</code>, <code>redis-server --daemonize no</code>), use <code>process_mode: foreground</code>. For legacy software that always forks into the background, Immortal replaces fragile PID-file adoption with <code>process_mode: descriptor-tracking</code>.</p>
 <h2 id="complete-descriptor-tracking-definition">Complete descriptor-tracking definition</h2>
 <p>Descriptor tracking requires bounded <code>stop</code> and <code>reload</code> command hooks plus <code>lifetime_timeout_seconds</code>:</p>
-<pre><code data-lang="yaml"># /etc/immortal/legacy-daemon.yml
----
-version: 2
-command: [/usr/local/sbin/legacy-daemon-wrapper]
-working_directory: /var/lib/legacy
-user: legacy
-process_mode: descriptor-tracking
-descriptor_tracking:
-  stop:
-    command: [/usr/local/sbin/legacy-daemonctl, stop]
-    timeout_seconds: 30
-  reload:
-    command: [/usr/local/sbin/legacy-daemonctl, reload]
-    timeout_seconds: 15
-  lifetime_timeout_seconds: 30
-restart:
-  policy: on-failure
-  backoff:
-    initial_seconds: 2
-    max_seconds: 60
-    multiplier: 2
-    jitter_percent: 20
-log:
-  file: /var/log/immortal/legacy-daemon.log
-  size: 10MiB
-  keep: 7
-  timestamp: true
-</code></pre>
-<h2 id="preserving-immortal-lifetime-fd-4-across-fork">Preserving <code>IMMORTAL_LIFETIME_FD=4</code> across fork</h2>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span class="z-5 z-i"># /etc/immortal/legacy-daemon.yml</span></span>
+<span class="giallo-l"><span>---</span></span>
+<span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/sbin/legacy-daemon-wrapper</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">working_directory</span><span class="z-15">:</span><span class="z-20"> /var/lib/legacy</span></span>
+<span class="giallo-l"><span class="z-30">user</span><span class="z-15">:</span><span class="z-20"> legacy</span></span>
+<span class="giallo-l"><span class="z-30">process_mode</span><span class="z-15">:</span><span class="z-20"> descriptor-tracking</span></span>
+<span class="giallo-l"><span class="z-30">descriptor_tracking</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  stop</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    command</span><span class="z-15">: [</span><span class="z-20">/usr/local/sbin/legacy-daemonctl</span><span class="z-15">,</span><span class="z-20"> stop</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">    timeout_seconds</span><span class="z-15">:</span><span class="z-33"> 30</span></span>
+<span class="giallo-l"><span class="z-30">  reload</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    command</span><span class="z-15">: [</span><span class="z-20">/usr/local/sbin/legacy-daemonctl</span><span class="z-15">,</span><span class="z-20"> reload</span><span class="z-15">]</span></span>
+<span class="giallo-l"><span class="z-30">    timeout_seconds</span><span class="z-15">:</span><span class="z-33"> 15</span></span>
+<span class="giallo-l"><span class="z-30">  lifetime_timeout_seconds</span><span class="z-15">:</span><span class="z-33"> 30</span></span>
+<span class="giallo-l"><span class="z-30">restart</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  policy</span><span class="z-15">:</span><span class="z-20"> on-failure</span></span>
+<span class="giallo-l"><span class="z-30">  backoff</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    initial_seconds</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">    max_seconds</span><span class="z-15">:</span><span class="z-33"> 60</span></span>
+<span class="giallo-l"><span class="z-30">    multiplier</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
+<span class="giallo-l"><span class="z-30">    jitter_percent</span><span class="z-15">:</span><span class="z-33"> 20</span></span>
+<span class="giallo-l"><span class="z-30">log</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">  file</span><span class="z-15">:</span><span class="z-20"> /var/log/immortal/legacy-daemon.log</span></span>
+<span class="giallo-l"><span class="z-30">  size</span><span class="z-15">:</span><span class="z-20"> 10MiB</span></span>
+<span class="giallo-l"><span class="z-30">  keep</span><span class="z-15">:</span><span class="z-33"> 7</span></span>
+<span class="giallo-l"><span class="z-30">  timestamp</span><span class="z-15">:</span><span class="z-33"> true</span></span></code></pre><h2 id="preserving-immortal-lifetime-fd-4-across-fork">Preserving <code>IMMORTAL_LIFETIME_FD=4</code> across fork</h2>
 <p>Before spawning, the process broker maps one end of a <code>CLOEXEC</code> socket pair to fd <code>4</code> and exports <code>IMMORTAL_LIFETIME_FD=4</code>:</p>
 <ul>
 <li>The self-daemonizing process must <strong>keep fd <code>4</code> open</strong> for the entire lifetime of that generation and <strong>never write bytes</strong> to fd <code>4</code> (writing bytes fails the generation as a protocol error).</li>
@@ -418,33 +417,30 @@ log:
 <li>Closing fd <code>4</code> (explicitly or when the background daemon exits) signals end of generation.</li>
 </ul>
 <p>Minimal POSIX wrapper illustrating how a self-daemonizing helper preserves the inherited lifetime descriptor across backgrounding:</p>
-<pre><code data-lang="sh">#!/bin/sh
-set -eu
-
-# Verify Immortal exported the lifetime descriptor (fd 4).
-: &quot;${IMMORTAL_LIFETIME_FD:?must run under process_mode: descriptor-tracking}&quot;
-
-# Fork the background worker so it inherits fd 4 untouched (do not write to fd 4).
-(
-  # Detach stdio only; leave fd 4 open for the lifetime of the daemon.
-  exec /usr/local/sbin/legacy-daemon-worker &lt;/dev/null
-) &amp;
-
-# Launcher exits immediately; Immortal tracks the generation via fd 4 until EOF.
-exit 0
-</code></pre>
-<h2 id="operational-behavior-with-immortalctl">Operational behavior with <code>immortalctl</code></h2>
-<pre><code data-lang="sh"># Validate the strict contract offline
-immortal --config /etc/immortal/legacy-daemon.yml --check-config
-
-# Reload runs descriptor_tracking.reload
-immortalctl signal hup legacy-daemon
-
-# Stop / restart / halt run descriptor_tracking.stop and wait up to lifetime_timeout_seconds for fd 4 EOF
-immortalctl stop legacy-daemon
-immortalctl restart legacy-daemon
-immortalctl halt legacy-daemon
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-5 z-i">#!/bin/sh</span></span>
+<span class="giallo-l"><span class="z-1">set</span><span class="z-29"> -eu</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-5 z-i"># Verify Immortal exported the lifetime descriptor (fd 4).</span></span>
+<span class="giallo-l"><span class="z-1">:</span><span class="z-15"> &quot;${</span><span class="z-25">IMMORTAL_LIFETIME_FD</span><span class="z-15">:?</span><span class="z-25">must run under process_mode</span><span class="z-15">:</span><span class="z-25"> descriptor-tracking</span><span class="z-15">}&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-5 z-i"># Fork the background worker so it inherits fd 4 untouched (do not write to fd 4).</span></span>
+<span class="giallo-l"><span class="z-18">(</span></span>
+<span class="giallo-l"><span class="z-5 z-i">  # Detach stdio only; leave fd 4 open for the lifetime of the daemon.</span></span>
+<span class="giallo-l"><span class="z-1">  exec</span><span class="z-20"> /usr/local/sbin/legacy-daemon-worker</span><span class="z-15"> &lt;</span><span class="z-20">/dev/null</span></span>
+<span class="giallo-l"><span class="z-18">)</span><span class="z-15"> &amp;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-5 z-i"># Launcher exits immediately; Immortal tracks the generation via fd 4 until EOF.</span></span>
+<span class="giallo-l"><span class="z-1">exit</span><span class="z-33"> 0</span></span></code></pre><h2 id="operational-behavior-with-immortalctl">Operational behavior with <code>immortalctl</code></h2>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-5 z-i"># Validate the strict contract offline</span></span>
+<span class="giallo-l"><span class="z-25">immortal</span><span class="z-29"> --config</span><span class="z-20"> /etc/immortal/legacy-daemon.yml</span><span class="z-29"> --check-config</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-5 z-i"># Reload runs descriptor_tracking.reload</span></span>
+<span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-20"> signal hup legacy-daemon</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-5 z-i"># Stop / restart / halt run descriptor_tracking.stop and wait up to lifetime_timeout_seconds for fd 4 EOF</span></span>
+<span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-20"> stop legacy-daemon</span></span>
+<span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-20"> restart legacy-daemon</span></span>
+<span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-20"> halt legacy-daemon</span></span></code></pre>
 <p>Because no numeric PID file is adopted:</p>
 <ul>
 <li>Arbitrary raw signals (other than <code>hup</code>, which runs <code>descriptor_tracking.reload</code>) and live <code>immortalctl exit</code> detach are rejected.</li>

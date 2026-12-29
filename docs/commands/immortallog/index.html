@@ -29,8 +29,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?h=3235b7388086bbeaa7ef">
-  <script src="/site.js?h=06bb69d4279f8528e0c9" defer></script>
+  <link rel="stylesheet" href="/giallo.css">
+  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
 <body>
@@ -386,11 +387,9 @@
 <p>Because <code>immortallog</code> runs as an independent supervised child process rather than inside the supervisor event loop, a slow disk never stalls service supervision — and you can substitute any custom <code>log_adapter</code> that implements the same CLI contract.</p>
 <h2 id="usage">Usage</h2>
 <p>Write mode (append stdin to <code>FILE</code>):</p>
-<pre><code data-lang="sh">immortallog [OPTIONS] &lt;FILE&gt;
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortallog</span><span> [OPTIONS] </span><span class="z-15">&lt;</span><span>FILE</span><span class="z-15">&gt;</span></span></code></pre>
 <p>Inspect rotated archives for a live file:</p>
-<pre><code data-lang="sh">immortallog archives [--output table|json] &lt;FILE&gt;
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortallog</span><span class="z-20"> archives</span><span> [--output</span><span class="z-20"> table</span><span class="z-15">|</span><span class="z-25">json]</span><span class="z-15"> &lt;</span><span class="z-20">FIL</span><span>E</span><span class="z-15">&gt;</span></span></code></pre>
 <blockquote>
 <p><code>archives</code> is reserved as the first positional token. To write to a relative file literally named <code>archives</code>, pass <code>./archives</code>.</p>
 </blockquote>
@@ -405,11 +404,9 @@
 </tbody></table>
 <h2 id="archive-naming">Archive naming</h2>
 <p>Rotated files are created beside the live file using this sibling namespace:</p>
-<pre><code data-lang="text">&lt;live-file&gt;.@&lt;epoch-nanoseconds&gt;.&lt;immortallog-pid&gt;.&lt;sequence&gt;
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="plain"><span class="giallo-l"><span>&lt;live-file&gt;.@&lt;epoch-nanoseconds&gt;.&lt;immortallog-pid&gt;.&lt;sequence&gt;</span></span></code></pre>
 <p>For example:</p>
-<pre><code data-lang="text">/var/log/api.log.@1784103427741753038.297839.1
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="plain"><span class="giallo-l"><span>/var/log/api.log.@1784103427741753038.297839.1</span></span></code></pre>
 <ul>
 <li>Rotation time is recorded in epoch nanoseconds, followed by the adapter PID and a per-adapter sequence number to prevent collisions.</li>
 <li><code>age</code> tracks the live file's creation time, so restarting an adapter does not reset the rotation clock and continuously written files still rotate on schedule.</li>
@@ -417,9 +414,8 @@
 </ul>
 <h2 id="inspecting-archives">Inspecting archives</h2>
 <p>List archives in chronological order (the live file itself does not need to exist):</p>
-<pre><code data-lang="sh">immortallog archives /var/log/api.log
-immortallog archives --output json /var/log/api.log
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortallog</span><span class="z-20"> archives /var/log/api.log</span></span>
+<span class="giallo-l"><span class="z-25">immortallog</span><span class="z-20"> archives</span><span class="z-29"> --output</span><span class="z-20"> json /var/log/api.log</span></span></code></pre>
 <p>Table output displays path, UTC timestamp, size in bytes, and adapter PID. JSON output preserves the exact epoch-nanosecond timestamp as a string alongside the sequence number. Malformed names, directories, symlinks, and unrelated files are ignored.</p>
 
 

@@ -1673,6 +1673,32 @@ code, pre {
   background: transparent;
 }
 
+/* Syntax highlighting (Giallo Tokyo Night + matching template tokens on --code-bg) */
+.prose pre.z-code {
+  background-color: var(--code-bg);
+  color: var(--code-ink);
+}
+
+.prose .cmd-row-prose pre.z-code {
+  background-color: transparent;
+}
+
+.giallo-l {
+  display: inline;
+}
+
+.z-code .z-5 {
+  color: #8b95bb;
+}
+
+.tok-k   { color: #f7768e; }
+.tok-p   { color: #89ddff; }
+.tok-s   { color: #9ece6a; }
+.tok-n   { color: #ff9e64; }
+.tok-c   { color: #8b95bb; font-style: italic; }
+.tok-f   { color: #e0af68; }
+.tok-cmd { color: #c0caf5; }
+
 /* Docs Index Cards & Contributor Edit Bar */
 .prose .docs-list {
   list-style: none;

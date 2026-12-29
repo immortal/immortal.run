@@ -29,8 +29,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?h=3235b7388086bbeaa7ef">
-  <script src="/site.js?h=06bb69d4279f8528e0c9" defer></script>
+  <link rel="stylesheet" href="/giallo.css">
+  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
 <body>
@@ -370,9 +371,8 @@
       </header>
       <p>Every YAML example in this section follows Immortal's strict <code>version: 2</code> schema: explicit <code>---</code> document markers, exact <code>command</code> argv arrays without implicit shell parsing, typed numeric and boolean fields, and explicit rotation units.</p>
 <p>Validate any definition offline before deploying it, or preview an entire directory plan without touching runtime state:</p>
-<pre><code data-lang="sh">immortal --config /etc/immortal/api.yml --check-config
-immortaldir --once --dry-run /etc/immortal
-</code></pre>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortal</span><span class="z-29"> --config</span><span class="z-20"> /etc/immortal/api.yml</span><span class="z-29"> --check-config</span></span>
+<span class="giallo-l"><span class="z-25">immortaldir</span><span class="z-29"> --once --dry-run</span><span class="z-20"> /etc/immortal</span></span></code></pre>
 <p>Every example page here is plain Markdown — if you have a production-tested definition or recipe to share, pull requests to <a rel="external" href="https://github.com/immortal/immortal.run">immortal.run</a> are welcome.</p>
 
       

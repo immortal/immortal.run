@@ -29,8 +29,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?h=3235b7388086bbeaa7ef">
-  <script src="/site.js?h=06bb69d4279f8528e0c9" defer></script>
+  <link rel="stylesheet" href="/giallo.css">
+  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
   <script src="/diagrams.js?h=68d178b338a5c87ed69f" defer></script>
   <script type="application/ld+json">
@@ -399,18 +400,18 @@
             </div>
             <p>Validate a strict <code>version: 2</code> definition before launch, or supervise a direct command with checked double-fork daemonization and local rotating logs.</p>
             <div class="cmd-row">
-              <pre class="cmd-line"><span class="prompt" aria-hidden="true">$ </span><code>immortal --config /etc/immortal/api.yml --check-config</code></pre>
+              <pre class="cmd-line"><span class="prompt" aria-hidden="true">$ </span><code><span class="tok-cmd">immortal</span> <span class="tok-f">--config</span> <span class="tok-s">/etc/immortal/api.yml</span> <span class="tok-f">--check-config</span></code></pre>
               <button type="button" class="copy-btn" data-copy="immortal --config /etc/immortal/api.yml --check-config" aria-label="Copy immortal command" hidden>
                 <svg class="icon icon-sm icon-copy" aria-hidden="true" focusable="false"><use href="#icon-copy" /></svg>
                 <svg class="icon icon-sm icon-copied" aria-hidden="true" focusable="false"><use href="#icon-check" /></svg>
                 <span data-copy-label>Copy</span>
               </button>
             </div>
-            <pre class="cmd-out"># Direct ad-hoc launch with rotating log and external logger:
-$ immortal -n api \
-    --logfile /var/log/api.log \
-    --logger /usr/bin/logger -t api \
-    -- /usr/local/bin/api --foreground</pre>
+            <pre class="cmd-out"><span class="tok-c"># Direct ad-hoc launch with rotating log and external logger:</span>
+<span class="prompt" aria-hidden="true">$ </span><span class="tok-cmd">immortal</span> <span class="tok-f">-n</span> <span class="tok-s">api</span> <span class="tok-p">\</span>
+    <span class="tok-f">--logfile</span> <span class="tok-s">/var/log/api.log</span> <span class="tok-p">\</span>
+    <span class="tok-f">--logger</span> <span class="tok-s">/usr/bin/logger</span> <span class="tok-f">-t</span> <span class="tok-s">api</span> <span class="tok-p">\</span>
+    <span class="tok-p">--</span> <span class="tok-s">/usr/local/bin/api</span> <span class="tok-f">--foreground</span></pre>
           </div>
 
           <div class="wb-panel" data-wb-panel="1">
@@ -420,7 +421,7 @@ $ immortal -n api \
             </div>
             <p>Combines native watch hints (<code>inotify</code>, <code>kqueue</code>, <code>FSEvents</code>) with authoritative 30-second scans, dependency waves, operator-stopped preservation, and two-scan confirmed deletions.</p>
             <div class="cmd-row">
-              <pre class="cmd-line"><span class="prompt" aria-hidden="true">$ </span><code>immortaldir --once --dry-run /etc/immortal</code></pre>
+              <pre class="cmd-line"><span class="prompt" aria-hidden="true">$ </span><code><span class="tok-cmd">immortaldir</span> <span class="tok-f">--once</span> <span class="tok-f">--dry-run</span> <span class="tok-s">/etc/immortal</span></code></pre>
               <button type="button" class="copy-btn" data-copy="immortaldir --once --dry-run /etc/immortal" aria-label="Copy immortaldir command" hidden>
                 <svg class="icon icon-sm icon-copy" aria-hidden="true" focusable="false"><use href="#icon-copy" /></svg>
                 <svg class="icon icon-sm icon-copied" aria-hidden="true" focusable="false"><use href="#icon-check" /></svg>
@@ -439,7 +440,7 @@ START worker (wave 2, requires: database)</pre>
             </div>
             <p>Automatically discovers both system and user runtime roots, verifies kernel peer credentials over <code>0600</code> local sockets, and guards every mutation against generation races.</p>
             <div class="cmd-row">
-              <pre class="cmd-line"><span class="prompt" aria-hidden="true">$ </span><code>immortalctl status</code></pre>
+              <pre class="cmd-line"><span class="prompt" aria-hidden="true">$ </span><code><span class="tok-cmd">immortalctl</span> <span class="tok-s">status</span></code></pre>
               <button type="button" class="copy-btn" data-copy="immortalctl status" aria-label="Copy immortalctl command" hidden>
                 <svg class="icon icon-sm icon-copy" aria-hidden="true" focusable="false"><use href="#icon-copy" /></svg>
                 <svg class="icon icon-sm icon-copied" aria-hidden="true" focusable="false"><use href="#icon-check" /></svg>
@@ -459,7 +460,7 @@ user    worker    8821        8840   running  yes    19m04s  1       -     /usr/
             </div>
             <p>Streams stdin to disk in bounded memory with age/size rotation, forwards unmodified bytes via <code>--passthrough</code> to an external logger, and lists rotated archives cleanly.</p>
             <div class="cmd-row">
-              <pre class="cmd-line"><span class="prompt" aria-hidden="true">$ </span><code>immortallog archives --output table /var/log/api.log</code></pre>
+              <pre class="cmd-line"><span class="prompt" aria-hidden="true">$ </span><code><span class="tok-cmd">immortallog</span> <span class="tok-s">archives</span> <span class="tok-f">--output</span> <span class="tok-s">table</span> <span class="tok-s">/var/log/api.log</span></code></pre>
               <button type="button" class="copy-btn" data-copy="immortallog archives --output table /var/log/api.log" aria-label="Copy immortallog command" hidden>
                 <svg class="icon icon-sm icon-copy" aria-hidden="true" focusable="false"><use href="#icon-copy" /></svg>
                 <svg class="icon icon-sm icon-copied" aria-hidden="true" focusable="false"><use href="#icon-check" /></svg>
@@ -669,34 +670,34 @@ logger: [/usr/bin/logger, -t, api]" aria-label="Copy api.yml example" hidden>
               <span data-copy-label>Copy</span>
             </button>
           </div>
-          <pre class="yaml-code"><code>---
-version: 2
-command: [/usr/local/bin/api, --foreground]
-working_directory: /srv/api
-user: www
-environment:
-  APP_ENV: production
-environment_mode: inherit
-requires: [database] # database.yml in immortaldir
-start_condition:
-  command: [/usr/bin/test, -e, /var/run/network-ready]
-  timeout_seconds: 10
-readiness:
-  mode: notify-fd
-  timeout_seconds: 30
-restart:
-  policy: on-failure
-  limits:
-    burst: { starts: 5, window_seconds: 60 }
-  backoff:
-    initial_seconds: 1
-    max_seconds: 60
-    multiplier: 2
-    jitter_percent: 20
-log:
-  stdout: { file: /var/log/api.log, age: 1d, size: 10MiB, keep: 7 }
-  stderr: { file: /var/log/api.err, age: 1d, size: 10MiB, keep: 7 }
-logger: [/usr/bin/logger, -t, api]</code></pre>
+          <pre class="yaml-code"><code><span class="tok-p">---</span>
+<span class="tok-k">version</span><span class="tok-p">:</span> <span class="tok-n">2</span>
+<span class="tok-k">command</span><span class="tok-p">: [</span><span class="tok-s">/usr/local/bin/api</span><span class="tok-p">,</span> <span class="tok-s">--foreground</span><span class="tok-p">]</span>
+<span class="tok-k">working_directory</span><span class="tok-p">:</span> <span class="tok-s">/srv/api</span>
+<span class="tok-k">user</span><span class="tok-p">:</span> <span class="tok-s">www</span>
+<span class="tok-k">environment</span><span class="tok-p">:</span>
+  <span class="tok-k">APP_ENV</span><span class="tok-p">:</span> <span class="tok-s">production</span>
+<span class="tok-k">environment_mode</span><span class="tok-p">:</span> <span class="tok-s">inherit</span>
+<span class="tok-k">requires</span><span class="tok-p">: [</span><span class="tok-s">database</span><span class="tok-p">]</span> <span class="tok-c"># database.yml in immortaldir</span>
+<span class="tok-k">start_condition</span><span class="tok-p">:</span>
+  <span class="tok-k">command</span><span class="tok-p">: [</span><span class="tok-s">/usr/bin/test</span><span class="tok-p">,</span> <span class="tok-s">-e</span><span class="tok-p">,</span> <span class="tok-s">/var/run/network-ready</span><span class="tok-p">]</span>
+  <span class="tok-k">timeout_seconds</span><span class="tok-p">:</span> <span class="tok-n">10</span>
+<span class="tok-k">readiness</span><span class="tok-p">:</span>
+  <span class="tok-k">mode</span><span class="tok-p">:</span> <span class="tok-s">notify-fd</span>
+  <span class="tok-k">timeout_seconds</span><span class="tok-p">:</span> <span class="tok-n">30</span>
+<span class="tok-k">restart</span><span class="tok-p">:</span>
+  <span class="tok-k">policy</span><span class="tok-p">:</span> <span class="tok-s">on-failure</span>
+  <span class="tok-k">limits</span><span class="tok-p">:</span>
+    <span class="tok-k">burst</span><span class="tok-p">: {</span> <span class="tok-k">starts</span><span class="tok-p">:</span> <span class="tok-n">5</span><span class="tok-p">,</span> <span class="tok-k">window_seconds</span><span class="tok-p">:</span> <span class="tok-n">60</span> <span class="tok-p">}</span>
+  <span class="tok-k">backoff</span><span class="tok-p">:</span>
+    <span class="tok-k">initial_seconds</span><span class="tok-p">:</span> <span class="tok-n">1</span>
+    <span class="tok-k">max_seconds</span><span class="tok-p">:</span> <span class="tok-n">60</span>
+    <span class="tok-k">multiplier</span><span class="tok-p">:</span> <span class="tok-n">2</span>
+    <span class="tok-k">jitter_percent</span><span class="tok-p">:</span> <span class="tok-n">20</span>
+<span class="tok-k">log</span><span class="tok-p">:</span>
+  <span class="tok-k">stdout</span><span class="tok-p">: {</span> <span class="tok-k">file</span><span class="tok-p">:</span> <span class="tok-s">/var/log/api.log</span><span class="tok-p">,</span> <span class="tok-k">age</span><span class="tok-p">:</span> <span class="tok-s">1d</span><span class="tok-p">,</span> <span class="tok-k">size</span><span class="tok-p">:</span> <span class="tok-s">10MiB</span><span class="tok-p">,</span> <span class="tok-k">keep</span><span class="tok-p">:</span> <span class="tok-n">7</span> <span class="tok-p">}</span>
+  <span class="tok-k">stderr</span><span class="tok-p">: {</span> <span class="tok-k">file</span><span class="tok-p">:</span> <span class="tok-s">/var/log/api.err</span><span class="tok-p">,</span> <span class="tok-k">age</span><span class="tok-p">:</span> <span class="tok-s">1d</span><span class="tok-p">,</span> <span class="tok-k">size</span><span class="tok-p">:</span> <span class="tok-s">10MiB</span><span class="tok-p">,</span> <span class="tok-k">keep</span><span class="tok-p">:</span> <span class="tok-n">7</span> <span class="tok-p">}</span>
+<span class="tok-k">logger</span><span class="tok-p">: [</span><span class="tok-s">/usr/bin/logger</span><span class="tok-p">,</span> <span class="tok-s">-t</span><span class="tok-p">,</span> <span class="tok-s">api</span><span class="tok-p">]</span></code></pre>
         </div>
 
         <ol class="yaml-notes">

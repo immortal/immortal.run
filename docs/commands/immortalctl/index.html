@@ -29,8 +29,9 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?h=3235b7388086bbeaa7ef">
-  <script src="/site.js?h=06bb69d4279f8528e0c9" defer></script>
+  <link rel="stylesheet" href="/giallo.css">
+  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
 <body>
@@ -385,9 +386,7 @@
       <p><code>immortalctl</code> discovers running supervisors over authenticated local domain sockets, formats status tables or JSON, executes generation-guarded lifecycle transitions, and sends POSIX signals.</p>
 <p>Running <code>immortalctl</code> with no subcommand shows the status of all safely discoverable system and user services.</p>
 <h2 id="usage">Usage</h2>
-<pre><code data-lang="sh">immortalctl [GLOBAL OPTIONS] [SUBCOMMAND] [ARGS]...
-</code></pre>
-<h2 id="subcommands">Subcommands</h2>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortalctl</span><span> [GLOBAL</span><span class="z-20"> OPTIONS]</span><span> [SUBCOMMAND] </span><span class="z-15">[</span><span>ARGS</span><span class="z-15">]</span><span>...</span></span></code></pre><h2 id="subcommands">Subcommands</h2>
 <table><thead><tr><th>Subcommand</th><th>Target</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>status</code></td><td><code>[SERVICE | --all]</code></td><td>Show status for one service or all discovered services (default when omitted).</td></tr>
 <tr><td><code>start</code></td><td><code>SERVICE | --all</code></td><td>Start a stopped or failed service; waits for <code>Ready</code>.</td></tr>
@@ -435,14 +434,12 @@
 <p><code>-h</code> and <code>--help</code> always display help. To send <code>SIGHUP</code>, use <code>immortalctl signal hup SERVICE</code>.</p>
 </blockquote>
 <h2 id="examples">Examples</h2>
-<pre><code data-lang="sh">immortalctl
-immortalctl --output json status api
-immortalctl --runtime-scope user restart worker
-immortalctl signal hup nginx
-immortalctl signal kill --scope group runaway
-immortalctl halt --all
-</code></pre>
-
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortalctl</span></span>
+<span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-29"> --output</span><span class="z-20"> json status api</span></span>
+<span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-29"> --runtime-scope</span><span class="z-20"> user restart worker</span></span>
+<span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-20"> signal hup nginx</span></span>
+<span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-20"> signal kill</span><span class="z-29"> --scope</span><span class="z-20"> group runaway</span></span>
+<span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-20"> halt</span><span class="z-29"> --all</span></span></code></pre>
 
       <div class="contrib-edit">
         <a href="https://github.com/immortal/immortal.run/blob/main/content/docs/commands/immortalctl.md">
