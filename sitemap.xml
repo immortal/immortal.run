@@ -49,6 +49,27 @@
         <loc>https://immortal.run/docs/guides/upgrading/</loc>
     </url>
     <url>
+        <loc>https://immortal.run/examples/</loc>
+    </url>
+    <url>
+        <loc>https://immortal.run/examples/conditions-and-jobs/</loc>
+    </url>
+    <url>
+        <loc>https://immortal.run/examples/dependencies-and-readiness/</loc>
+    </url>
+    <url>
+        <loc>https://immortal.run/examples/direct-cli-and-envdir/</loc>
+    </url>
+    <url>
+        <loc>https://immortal.run/examples/legacy-daemons/</loc>
+    </url>
+    <url>
+        <loc>https://immortal.run/examples/logging-pipelines/</loc>
+    </url>
+    <url>
+        <loc>https://immortal.run/examples/web-and-services/</loc>
+    </url>
+    <url>
         <loc>https://immortal.run/install/</loc>
     </url>
     <url>

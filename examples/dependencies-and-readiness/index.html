@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0a0c">
+  <meta name="format-detection" content="telephone=no">
+  <script src="/theme.js?h=20117aee74ac58ce2112"></script>
+  <title>Dependencies &amp; readiness · immortal</title>
+  <meta name="description" content="Order multi-service stacks with requires, signal true readiness over IMMORTAL_READY_FD, and dry-run waves with immortaldir.">
+  <link rel="canonical" href="https://immortal.run/examples/dependencies-and-readiness/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="immortal">
+  <meta property="og:title" content="Dependencies &amp; readiness · immortal">
+  <meta property="og:description" content="Order multi-service stacks with requires, signal true readiness over IMMORTAL_READY_FD, and dry-run waves with immortaldir.">
+  <meta property="og:url" content="https://immortal.run/examples/dependencies-and-readiness/">
+  <meta property="og:image" content="https://immortal.run/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="immortal — Processes fail. Services endure. Cross-platform *nix process supervision.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://immortal.run/og-image.png">
+  <meta name="twitter:image:alt" content="immortal — Processes fail. Services endure. Cross-platform *nix process supervision.">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#ff473e">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css?h=3235b7388086bbeaa7ef">
+  <script src="/site.js?h=06bb69d4279f8528e0c9" defer></script>
+  
+</head>
+<body>
+  <!-- Lucide icons (ISC/MIT: /lucide-license.txt), immortal ⭕ mark, and GitHub mark -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" class="icon-sprite">
+  <defs>
+    <symbol id="icon-immortal" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="50" fill="none" stroke="#ff473e" stroke-width="16" />
+    </symbol>
+    <symbol id="icon-immortal-wordmark" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="50.5" fill="none" stroke="#ff473e" stroke-width="19" />
+    </symbol>
+    <symbol id="icon-terminal" viewBox="0 0 24 24">
+      <path d="M12 19h8" />
+      <path d="m4 17 6-6-6-6" />
+    </symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+      <path d="M5 12h14" />
+      <path d="m12 5 7 7-7 7" />
+    </symbol>
+    <symbol id="icon-arrow-left" viewBox="0 0 24 24">
+      <path d="m12 19-7-7 7-7" />
+      <path d="M19 12H5" />
+    </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24">
+      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24">
+      <path d="M20 6 9 17l-5-5" />
+    </symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24">
+      <rect x="14" y="3" width="5" height="18" rx="1" />
+      <rect x="5" y="3" width="5" height="18" rx="1" />
+    </symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24">
+      <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+    </symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2" /><path d="M12 20v2" />
+      <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+      <path d="M2 12h2" /><path d="M20 12h2" />
+      <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24">
+      <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
+    </symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24">
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+      <path d="m9 12 2 2 4-4" />
+    </symbol>
+    <symbol id="icon-cpu" viewBox="0 0 24 24">
+      <rect width="16" height="16" x="4" y="4" rx="2" />
+      <rect width="6" height="6" x="9" y="9" rx="1" />
+      <path d="M15 2v2" /><path d="M15 20v2" />
+      <path d="M2 15h2" /><path d="M2 9h2" />
+      <path d="M20 15h2" /><path d="M20 9h2" />
+      <path d="M9 2v2" /><path d="M9 20v2" />
+    </symbol>
+    <symbol id="icon-activity" viewBox="0 0 24 24">
+      <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
+    </symbol>
+    <symbol id="icon-scroll-text" viewBox="0 0 24 24">
+      <path d="M15 12h-5" />
+      <path d="M15 8h-5" />
+      <path d="M19 17V5a2 2 0 0 0-2-2H4" />
+      <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" />
+    </symbol>
+    <symbol id="icon-folder-sync" viewBox="0 0 24 24">
+      <path d="M9 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v.5" />
+      <path d="M12 10v4h4" />
+      <path d="m12 14 1.535-1.605a5 5 0 0 1 8 1.5" />
+      <path d="M22 22v-4h-4" />
+      <path d="m22 18-1.535 1.605a5 5 0 0 1-8-1.5" />
+    </symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24">
+      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </symbol>
+    <symbol id="icon-git-fork" viewBox="0 0 24 24">
+      <circle cx="12" cy="18" r="3" />
+      <circle cx="6" cy="6" r="3" />
+      <circle cx="18" cy="6" r="3" />
+      <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" />
+      <path d="M12 12v3" />
+    </symbol>
+    <symbol id="icon-cable" viewBox="0 0 24 24">
+      <path d="M17 21v-2a1 1 0 0 1-1-1v-1a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1" />
+      <path d="M19 15V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V9" />
+      <path d="M21 21v-2h-4" />
+      <path d="M3 5h4V3" />
+      <path d="M7 5a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1V3" />
+    </symbol>
+    <symbol id="icon-server" viewBox="0 0 24 24">
+      <rect width="20" height="8" x="2" y="2" rx="2" ry="2" />
+      <rect width="20" height="8" x="2" y="14" rx="2" ry="2" />
+      <line x1="6" x2="6.01" y1="6" y2="6" />
+      <line x1="6" x2="6.01" y1="18" y2="18" />
+    </symbol>
+    <symbol id="icon-folder" viewBox="0 0 24 24">
+      <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+    </symbol>
+    <symbol id="icon-file-text" viewBox="0 0 24 24">
+      <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+      <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+      <path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" />
+    </symbol>
+    <symbol id="icon-pen-line" viewBox="0 0 24 24">
+      <path d="M12 20h9" />
+      <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z" />
+    </symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24">
+      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+    </symbol>
+    <symbol id="icon-github" viewBox="0 0 24 24">
+      <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z" />
+    </symbol>
+    <symbol id="icon-linux" viewBox="0 0 24 24">
+      <path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z" />
+    </symbol>
+    <symbol id="icon-freebsd" viewBox="0 0 24 24">
+      <path d="M21.851 1.49c1.172 1.171-2.077 6.319-2.626 6.869-.549.548-1.944.044-3.115-1.128-1.172-1.171-1.676-2.566-1.127-3.115.549-.55 5.697-3.798 6.868-2.626zM1.652 6.61C.626 4.818-.544 2.215.276 1.395c.81-.81 3.355.319 5.144 1.334A11.003 11.003 0 0 0 1.652 6.61zm18.95.418a10.584 10.584 0 0 1 1.368 5.218c0 5.874-4.762 10.636-10.637 10.636C5.459 22.882.697 18.12.697 12.246.697 6.371 5.459 1.61 11.333 1.61c1.771 0 3.441.433 4.909 1.199-.361.201-.69.398-.969.574-.428-.077-.778-.017-.998.202-.402.402-.269 1.245.263 2.2.273.539.701 1.124 1.25 1.674.103.104.208.202.315.297 1.519 1.446 3.205 2.111 3.829 1.486.267-.267.297-.728.132-1.287.167-.27.35-.584.538-.927z" />
+    </symbol>
+    <symbol id="icon-macos" viewBox="0 0 24 24">
+      <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
+    </symbol>
+  </defs>
+</svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/" aria-label="immortal">
+        <svg class="wordmark-ring" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#icon-immortal-wordmark" /></svg>
+        <span class="wordmark" aria-hidden="true"><span class="wm-i">i</span><span class="wm-m1">m</span><span class="wm-m2">m</span><span class="wm-o">o</span><span class="wm-r">r</span><span class="wm-t">t</span><span class="wm-a">a</span><span>l</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/architecture/">Architecture</a>
+        <a href="/install/">Install</a>
+        <a href="/examples/" aria-current="page">Examples</a>
+        <a href="/docs/">Docs</a>
+        <a href="/security/">Security</a>
+        <a href="https://github.com/sponsors/immortal" class="nav-sponsor">
+          <svg class="icon icon-xs" aria-hidden="true" focusable="false"><use href="#icon-heart" /></svg>
+          <span>Sponsor</span>
+        </a>
+        <a href="https://github.com/immortal/immortal" class="nav-github">
+          <svg class="icon-fill icon-sm" aria-hidden="true" focusable="false"><use href="#icon-github" /></svg>
+          <span>GitHub</span>
+        </a>
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle hidden>
+        <svg class="icon icon-md icon-to-light" aria-hidden="true" focusable="false"><use href="#icon-sun" /></svg>
+        <svg class="icon icon-md icon-to-dark" aria-hidden="true" focusable="false"><use href="#icon-moon" /></svg>
+      </button>
+    </div>
+  </header>
+
+  
+
+<main id="main" class="shell docs-shell">
+  <details class="docs-mobile-nav">
+    <summary>Documentation menu</summary>
+    <div class="docs-mobile-nav-body">
+      
+
+
+
+
+
+<nav class="docs-tree" aria-label="Documentation">
+  <div class="tree-group">
+    <p class="tree-title">Start</p>
+    <ul>
+      <li><a href="/install/">Install &amp; quick start</a></li>
+      <li><a href="/architecture/">Architecture &amp; diagrams</a></li>
+      <li><a href="/examples/">Examples overview</a></li>
+      <li><a href="/docs/">Docs overview</a></li>
+    </ul>
+  </div>
+
+  <div class="tree-group">
+    <p class="tree-title">Examples</p>
+    <ul>
+      
+      <li><a href="/examples/web-and-services/">Web servers &amp; foreground services</a></li>
+      
+      <li><a href="/examples/dependencies-and-readiness/" aria-current="page">Dependencies &amp; readiness</a></li>
+      
+      <li><a href="/examples/conditions-and-jobs/">Start conditions, jobs &amp; hooks</a></li>
+      
+      <li><a href="/examples/logging-pipelines/">Logging pipelines</a></li>
+      
+      <li><a href="/examples/direct-cli-and-envdir/">Direct CLI &amp; envdir workflows</a></li>
+      
+      <li><a href="/examples/legacy-daemons/">Self-daemonizing services</a></li>
+      
+    </ul>
+  </div>
+
+  <div class="tree-group">
+    <p class="tree-title">Commands</p>
+    <ul>
+      
+      <li><a href="/docs/commands/immortal/"><code>immortal</code></a></li>
+      
+      <li><a href="/docs/commands/immortalctl/"><code>immortalctl</code></a></li>
+      
+      <li><a href="/docs/commands/immortaldir/"><code>immortaldir</code></a></li>
+      
+      <li><a href="/docs/commands/immortallog/"><code>immortallog</code></a></li>
+      
+    </ul>
+  </div>
+
+  <div class="tree-group">
+    <p class="tree-title">Guides</p>
+    <ul>
+      
+      <li><a href="/docs/guides/configuration/">Configuration (version 2)</a></li>
+      
+      <li><a href="/docs/guides/logging/">Logging &amp; rotation</a></li>
+      
+      <li><a href="/docs/guides/readiness-and-hooks/">Readiness, conditions &amp; hooks</a></li>
+      
+      <li><a href="/docs/guides/descriptor-tracking/">Descriptor tracking</a></li>
+      
+      <li><a href="/docs/guides/init-integration/">Init-system integration</a></li>
+      
+      <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
+      
+      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      
+    </ul>
+  </div>
+
+  <div class="tree-group">
+    <p class="tree-title">Safety</p>
+    <ul>
+      <li><a href="/security/">Security &amp; trust model</a></li>
+    </ul>
+  </div>
+</nav>
+
+    </div>
+  </details>
+  <div class="docs-grid has-toc">
+    <aside class="docs-left">
+      
+
+
+
+
+
+<nav class="docs-tree" aria-label="Documentation">
+  <div class="tree-group">
+    <p class="tree-title">Start</p>
+    <ul>
+      <li><a href="/install/">Install &amp; quick start</a></li>
+      <li><a href="/architecture/">Architecture &amp; diagrams</a></li>
+      <li><a href="/examples/">Examples overview</a></li>
+      <li><a href="/docs/">Docs overview</a></li>
+    </ul>
+  </div>
+
+  <div class="tree-group">
+    <p class="tree-title">Examples</p>
+    <ul>
+      
+      <li><a href="/examples/web-and-services/">Web servers &amp; foreground services</a></li>
+      
+      <li><a href="/examples/dependencies-and-readiness/" aria-current="page">Dependencies &amp; readiness</a></li>
+      
+      <li><a href="/examples/conditions-and-jobs/">Start conditions, jobs &amp; hooks</a></li>
+      
+      <li><a href="/examples/logging-pipelines/">Logging pipelines</a></li>
+      
+      <li><a href="/examples/direct-cli-and-envdir/">Direct CLI &amp; envdir workflows</a></li>
+      
+      <li><a href="/examples/legacy-daemons/">Self-daemonizing services</a></li>
+      
+    </ul>
+  </div>
+
+  <div class="tree-group">
+    <p class="tree-title">Commands</p>
+    <ul>
+      
+      <li><a href="/docs/commands/immortal/"><code>immortal</code></a></li>
+      
+      <li><a href="/docs/commands/immortalctl/"><code>immortalctl</code></a></li>
+      
+      <li><a href="/docs/commands/immortaldir/"><code>immortaldir</code></a></li>
+      
+      <li><a href="/docs/commands/immortallog/"><code>immortallog</code></a></li>
+      
+    </ul>
+  </div>
+
+  <div class="tree-group">
+    <p class="tree-title">Guides</p>
+    <ul>
+      
+      <li><a href="/docs/guides/configuration/">Configuration (version 2)</a></li>
+      
+      <li><a href="/docs/guides/logging/">Logging &amp; rotation</a></li>
+      
+      <li><a href="/docs/guides/readiness-and-hooks/">Readiness, conditions &amp; hooks</a></li>
+      
+      <li><a href="/docs/guides/descriptor-tracking/">Descriptor tracking</a></li>
+      
+      <li><a href="/docs/guides/init-integration/">Init-system integration</a></li>
+      
+      <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
+      
+      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      
+    </ul>
+  </div>
+
+  <div class="tree-group">
+    <p class="tree-title">Safety</p>
+    <ul>
+      <li><a href="/security/">Security &amp; trust model</a></li>
+    </ul>
+  </div>
+</nav>
+
+    </aside>
+
+    <article class="prose docs-main" aria-labelledby="page-title">
+      
+      <nav class="crumbs" aria-label="Breadcrumb">
+        
+        
+        <a href="/examples/">Examples</a>
+        
+      </nav>
+      
+
+      <header class="page-header">
+        <p class="eyebrow">Examples</p>
+        <h1 id="page-title">Dependencies &amp; readiness</h1>
+        <p class="page-lead">Order multi-service stacks with requires, signal true readiness over IMMORTAL_READY_FD, and dry-run waves with immortaldir.</p>
+      </header>
+
+      <p>Service names in <code>immortaldir</code> come directly from top-level <code>.yml</code> filename stems — there is no <code>name:</code> key inside a YAML file. Combining <code>requires</code> with <code>readiness.mode: notify-fd</code> ensures downstream services start only after upstream dependencies have actually bound sockets or finished warming up.</p>
+<h2 id="three-tier-stack-under-etc-immortal">Three-tier stack under <code>/etc/immortal</code></h2>
+<p>Place three definitions in one owner-only definitions directory (<code>/etc/immortal</code>):</p>
+<pre><code data-lang="text">/etc/immortal/
+├── database.yml   -&gt; service &quot;database&quot; (Wave 1)
+├── api.yml        -&gt; service &quot;api&quot;      (Wave 2, requires database)
+└── worker.yml     -&gt; service &quot;worker&quot;   (Wave 3, requires database &amp; api)
+</code></pre>
+<h3 id="1-wave-1-database-yml-notify-fd">1. Wave 1 — <code>database.yml</code> (<code>notify-fd</code>)</h3>
+<pre><code data-lang="yaml"># /etc/immortal/database.yml
+---
+version: 2
+command: [/usr/local/libexec/db-launcher]
+working_directory: /var/db/app
+user: postgres
+readiness:
+  mode: notify-fd
+  timeout_seconds: 30
+restart:
+  policy: always
+  backoff:
+    initial_seconds: 2
+    max_seconds: 60
+    multiplier: 2
+    jitter_percent: 20
+log:
+  file: /var/log/immortal/database.log
+  age: 1d
+  size: 20MiB
+  keep: 7
+  timestamp: true
+</code></pre>
+<h3 id="2-wave-2-api-yml-requires-database">2. Wave 2 — <code>api.yml</code> (<code>requires: [database]</code>)</h3>
+<pre><code data-lang="yaml"># /etc/immortal/api.yml
+---
+version: 2
+command: [/usr/local/bin/api, --foreground]
+working_directory: /srv/api
+user: www
+requires: [database]
+readiness:
+  mode: notify-fd
+  timeout_seconds: 20
+restart:
+  policy: on-failure
+  limits:
+    burst:
+      starts: 5
+      window_seconds: 60
+log:
+  file: /var/log/immortal/api.log
+  age: 1d
+  size: 20MiB
+  keep: 7
+  timestamp: true
+</code></pre>
+<h3 id="3-wave-3-worker-yml-requires-database-api">3. Wave 3 — <code>worker.yml</code> (<code>requires: [database, api]</code>)</h3>
+<pre><code data-lang="yaml"># /etc/immortal/worker.yml
+---
+version: 2
+command: [/usr/local/bin/worker, --queues, default]
+working_directory: /srv/api
+user: www
+requires: [database, api]
+restart:
+  policy: always
+  backoff:
+    initial_seconds: 1
+    max_seconds: 60
+    multiplier: 2
+    jitter_percent: 20
+log:
+  file: /var/log/immortal/worker.log
+  age: 1d
+  size: 20MiB
+  keep: 7
+  timestamp: true
+</code></pre>
+<h2 id="signaling-ready-n-over-immortal-ready-fd">Signaling <code>READY\n</code> over <code>IMMORTAL_READY_FD</code></h2>
+<p>When <code>readiness.mode: notify-fd</code> is set, the process broker maps a <code>CLOEXEC</code> pipe write endpoint to fd <code>3</code> and exports <code>IMMORTAL_READY_FD=3</code>. The service writes the exact 6-byte token <code>READY\n</code> before <code>timeout_seconds</code> expires.</p>
+<h3 id="posix-shell-wrapper">POSIX shell wrapper</h3>
+<pre><code data-lang="sh">#!/bin/sh
+set -eu
+
+# Run initialization checks or warm up before accepting traffic.
+/usr/local/bin/api --preflight
+
+# Notify immortal that this generation is Ready.
+if [ -n &quot;${IMMORTAL_READY_FD:-}&quot; ]; then
+  printf &#39;READY\n&#39; &gt;&amp;&quot;$IMMORTAL_READY_FD&quot;
+fi
+
+exec /usr/local/bin/api --foreground
+</code></pre>
+<h3 id="python-application-snippet">Python application snippet</h3>
+<pre><code data-lang="python">import os
+
+def signal_ready() -&gt; None:
+    fd_str = os.environ.get(&quot;IMMORTAL_READY_FD&quot;)
+    if not fd_str:
+        return
+    fd = int(fd_str)
+    os.write(fd, b&quot;READY\n&quot;)
+    os.close(fd)
+</code></pre>
+<p>Call <code>signal_ready()</code> immediately after your listening socket is bound and ready to accept connections. Invalid bytes, premature EOF, or exceeding <code>timeout_seconds</code> fail that generation and trigger the configured restart policy.</p>
+<h2 id="validating-and-dry-running-the-directory">Validating and dry-running the directory</h2>
+<p><code>immortaldir</code> refuses a group- or world-writable definitions directory, so enforce explicit permissions first, validate every file, and preview the topological plan without touching runtime state:</p>
+<pre><code data-lang="sh">chmod 0755 /etc/immortal
+for def in /etc/immortal/*.yml; do
+  immortal --config &quot;$def&quot; --check-config &gt; /dev/null
+done
+immortaldir --once --dry-run /etc/immortal
+</code></pre>
+<p>Key operational guarantees:</p>
+<ul>
+<li>Standalone <code>immortal --config /etc/immortal/api.yml</code> rejects non-empty <code>requires</code> because a single supervisor does not coordinate sibling services (<code>--check-config</code> still validates the file offline). <code>immortaldir</code> queries <code>&lt;runtime-dir&gt;/database/immortal.sock</code> for <code>Ready</code> and strips <code>requires</code> from the launched snapshot.</li>
+<li>If <code>database.yml</code> is invalid, missing, or <code>enabled: false</code>, only <code>api</code> and <code>worker</code> are withheld; unrelated services in <code>/etc/immortal</code> still reconcile normally.</li>
+<li><code>requires</code> gates initial starts only — once <code>api</code> is running, a later restart of <code>database</code> does not cascade-stop <code>api</code>.</li>
+</ul>
+
+
+      <div class="contrib-edit">
+        <a href="https://github.com/immortal/immortal.run/blob/main/content/examples/dependencies-and-readiness.md">
+          <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#icon-pen-line" /></svg>
+          <span>Edit this page on GitHub</span>
+        </a>
+      </div>
+
+      
+      <nav class="docs-pager" aria-label="More pages">
+        <a href="/examples/web-and-services/"><span>Previous</span><strong>Web servers &amp; foreground services</strong></a>
+        <a class="docs-pager-next" href="/examples/conditions-and-jobs/"><span>Next</span><strong>Start conditions, jobs &amp; hooks</strong></a>
+      </nav>
+      
+    </article>
+
+    
+    <aside class="docs-right">
+      <nav class="side-toc" aria-label="On this page">
+        <p class="tree-title">On this page</p>
+        <ol>
+          
+          <li>
+            <a href="#three-tier-stack-under-etc-immortal">Three-tier stack under /etc/immortal</a>
+            
+            <ol>
+              
+              <li><a href="#1-wave-1-database-yml-notify-fd">1. Wave 1 — database.yml (notify-fd)</a></li>
+              
+              <li><a href="#2-wave-2-api-yml-requires-database">2. Wave 2 — api.yml (requires: [database])</a></li>
+              
+              <li><a href="#3-wave-3-worker-yml-requires-database-api">3. Wave 3 — worker.yml (requires: [database, api])</a></li>
+              
+            </ol>
+            
+          </li>
+          
+          <li>
+            <a href="#signaling-ready-n-over-immortal-ready-fd">Signaling READY\n over IMMORTAL_READY_FD</a>
+            
+            <ol>
+              
+              <li><a href="#posix-shell-wrapper">POSIX shell wrapper</a></li>
+              
+              <li><a href="#python-application-snippet">Python application snippet</a></li>
+              
+            </ol>
+            
+          </li>
+          
+          <li>
+            <a href="#validating-and-dry-running-the-directory">Validating and dry-running the directory</a>
+            
+          </li>
+          
+        </ol>
+      </nav>
+    </aside>
+    
+  </div>
+</main>
+
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div class="footer-id">
+        <a class="footer-brand" href="/" aria-label="immortal">
+          <svg class="wordmark-ring" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#icon-immortal-wordmark" /></svg>
+          <span class="wordmark" aria-hidden="true"><span class="wm-i">i</span><span class="wm-m1">m</span><span class="wm-m2">m</span><span class="wm-o">o</span><span class="wm-r">r</span><span class="wm-t">t</span><span class="wm-a">a</span><span>l</span></span>
+        </a>
+        <span class="footer-tagline">A *nix cross-platform (OS agnostic) supervisor</span>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="/architecture/">Architecture</a>
+        <a href="/install/">Install</a>
+        <a href="/examples/">Examples</a>
+        <a href="/docs/">Docs</a>
+        <a href="/security/">Security</a>
+        <a href="https://github.com/immortal/fork">fork</a>
+        <a href="https://github.com/immortal/immortal.run">Edit on GitHub</a>
+        <a href="https://github.com/immortal/immortal/blob/main/LICENSE">BSD-3-Clause</a>
+      </nav>
+    </div>
+  </footer>
+
+  <div class="visually-hidden" role="status" aria-live="polite" data-live-status></div>
+</body>
+</html>

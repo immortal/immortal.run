@@ -10,8 +10,6 @@
 /intro/* /docs/ 301
 /about /architecture/ 301
 /about/* /architecture/ 301
-/examples /docs/guides/configuration/ 301
-/examples/* /docs/guides/configuration/ 301
 /post/* /docs/ 301
 /immortal /docs/commands/immortal/ 301
 /immortal/* /docs/commands/immortal/ 301
