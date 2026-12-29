@@ -1,0 +1,40 @@
+{% set cmds = get_section(path="docs/commands/_index.md") %}
+{% set guides = get_section(path="docs/guides/_index.md") %}
+{% set cur = "" %}
+{% if page is defined %}{% set_global cur = page.permalink %}{% elif section is defined %}{% set_global cur = section.permalink %}{% endif %}
+
+<nav class="docs-tree" aria-label="Documentation">
+  <div class="tree-group">
+    <p class="tree-title">Start</p>
+    <ul>
+      <li><a href="/install/"{% if cur == config.base_url ~ "/install/" %} aria-current="page"{% endif %}>Install &amp; quick start</a></li>
+      <li><a href="/architecture/"{% if cur == config.base_url ~ "/architecture/" %} aria-current="page"{% endif %}>Architecture &amp; diagrams</a></li>
+      <li><a href="/docs/"{% if cur == config.base_url ~ "/docs/" %} aria-current="page"{% endif %}>Docs overview</a></li>
+    </ul>
+  </div>
+
+  <div class="tree-group">
+    <p class="tree-title">{{ cmds.title }}</p>
+    <ul>
+      {% for item in cmds.pages %}
+      <li><a href="{{ item.permalink }}"{% if cur == item.permalink %} aria-current="page"{% endif %}><code>{{ item.title }}</code></a></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="tree-group">
+    <p class="tree-title">{{ guides.title }}</p>
+    <ul>
+      {% for item in guides.pages %}
+      <li><a href="{{ item.permalink }}"{% if cur == item.permalink %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="tree-group">
+    <p class="tree-title">Safety</p>
+    <ul>
+      <li><a href="/security/"{% if cur == config.base_url ~ "/security/" %} aria-current="page"{% endif %}>Security &amp; trust model</a></li>
+    </ul>
+  </div>
+</nav>

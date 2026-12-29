@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0a0a0c">
+  <script src="/theme.js"></script>
+  <title>{% block title %}{{ config.title }}{% endblock title %}</title>
+  <meta name="description" content="{% block description %}{{ config.description }}{% endblock description %}">
+  {% block canonical %}<link rel="canonical" href="{{ config.base_url }}/">{% endblock canonical %}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ config.title }}">
+  <meta property="og:title" content="{% block og_title %}{{ config.title }}{% endblock og_title %}">
+  <meta property="og:description" content="{% block og_description %}{{ config.description }}{% endblock og_description %}">
+  {% block og_url %}<meta property="og:url" content="{{ config.base_url }}/">{% endblock og_url %}
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="shortcut icon" href="/images/favicon.ico">
+  <link rel="stylesheet" href="/site.css">
+  <script src="/site.js" defer></script>
+  {% block head %}{% endblock head %}
+</head>
+<body>
+  {% include "icons.html" %}
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/">
+        <svg class="brand-ring" width="24" height="24" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#icon-immortal" /></svg>
+        <span class="brand-word">immortal</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/architecture/"{% if page is defined %}{% if page.relative_path == "architecture.md" %} aria-current="page"{% endif %}{% endif %}>Architecture</a>
+        <a href="/install/"{% if page is defined %}{% if page.relative_path == "install.md" %} aria-current="page"{% endif %}{% endif %}>Install</a>
+        <a href="/docs/"{% if page is defined %}{% for ancestor in page.ancestors %}{% if ancestor == "docs/_index.md" %} aria-current="page"{% endif %}{% endfor %}{% endif %}{% if section is defined %}{% if section.relative_path == "docs/_index.md" or section.relative_path == "docs/commands/_index.md" or section.relative_path == "docs/guides/_index.md" %} aria-current="page"{% endif %}{% endif %}>Docs</a>
+        <a href="/security/"{% if page is defined %}{% if page.relative_path == "security.md" %} aria-current="page"{% endif %}{% endif %}>Security</a>
+        <a href="{{ config.extra.sponsors }}" class="nav-sponsor">
+          <svg class="icon icon-xs" aria-hidden="true" focusable="false"><use href="#icon-heart" /></svg>
+          <span>Sponsor</span>
+        </a>
+        <a href="{{ config.extra.github }}" class="nav-github">
+          <svg class="icon-fill icon-sm" aria-hidden="true" focusable="false"><use href="#icon-github" /></svg>
+          <span>GitHub</span>
+        </a>
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle hidden>
+        <svg class="icon icon-md icon-to-light" aria-hidden="true" focusable="false"><use href="#icon-sun" /></svg>
+        <svg class="icon icon-md icon-to-dark" aria-hidden="true" focusable="false"><use href="#icon-moon" /></svg>
+      </button>
+    </div>
+  </header>
+
+  {% block content %}{% endblock content %}
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div class="footer-id">
+        <a class="footer-brand" href="/">
+          <svg class="brand-ring" width="18" height="18" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#icon-immortal" /></svg>
+          <span>immortal</span>
+        </a>
+        <span class="footer-tagline">A *nix cross-platform (OS agnostic) supervisor</span>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="/architecture/">Architecture</a>
+        <a href="/install/">Install</a>
+        <a href="/docs/">Docs</a>
+        <a href="/security/">Security</a>
+        <a href="{{ config.extra.fork_github }}">fork</a>
+        <a href="{{ config.extra.site_github }}">Edit on GitHub</a>
+        <a href="{{ config.extra.license }}">BSD-3-Clause</a>
+      </nav>
+    </div>
+  </footer>
+
+  <div class="visually-hidden" role="status" aria-live="polite" data-live-status></div>
+</body>
+</html>

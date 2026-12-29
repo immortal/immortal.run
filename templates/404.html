@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Page not found · {{ config.title }}{% endblock title %}
+{% block description %}That page does not exist on immortal.run.{% endblock description %}
+{% block canonical %}{% endblock canonical %}
+{% block og_title %}Page not found · {{ config.title }}{% endblock og_title %}
+{% block og_description %}That page does not exist on immortal.run.{% endblock og_description %}
+{% block og_url %}{% endblock og_url %}
+{% block head %}<meta name="robots" content="noindex">{% endblock head %}
+
+{% block content %}
+<main id="main" class="shell error-page">
+  <svg class="brand-ring" width="52" height="52" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#icon-immortal" /></svg>
+  <p class="eyebrow">404</p>
+  <h1>Page not found.</h1>
+  <p class="page-lead">No supervised route exists at this address.</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="/install/">
+      <span>Install &amp; quick start</span>
+      <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#icon-arrow-right" /></svg>
+    </a>
+    <a class="btn btn-secondary" href="/docs/">
+      <span>Browse docs</span>
+    </a>
+  </div>
+</main>
+{% endblock content %}

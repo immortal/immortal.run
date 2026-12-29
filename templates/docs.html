@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ section.title }} · {{ config.title }}{% endblock title %}
+{% block description %}{{ section.description }}{% endblock description %}
+{% block canonical %}<link rel="canonical" href="{{ section.permalink }}">{% endblock canonical %}
+{% block og_title %}{{ section.title }} · {{ config.title }}{% endblock og_title %}
+{% block og_description %}{{ section.description }}{% endblock og_description %}
+{% block og_url %}<meta property="og:url" content="{{ section.permalink }}">{% endblock og_url %}
+
+{% block content %}
+<main id="main" class="shell docs-shell">
+  <div class="docs-grid">
+    <aside class="docs-left">
+      {% include "docs-sidebar.html" %}
+    </aside>
+
+    <article class="prose docs-main" aria-labelledby="page-title">
+      <header class="page-header">
+        <p class="eyebrow">Documentation</p>
+        <h1 id="page-title">{{ section.title }}</h1>
+        {% if section.description %}<p class="page-lead">{{ section.description }}</p>{% endif %}
+      </header>
+      {{ section.content | safe }}
+      {% for path in section.subsections %}
+      {% set part = get_section(path=path) %}
+      <h2 id="{{ part.title | slugify }}">{{ part.title }}</h2>
+      <ul class="docs-list">
+        {% for item in part.pages %}
+        <li><a href="{{ item.permalink }}"><strong>{{ item.title }}</strong><span>{{ item.description }}</span></a></li>
+        {% endfor %}
+      </ul>
+      {% endfor %}
+      {% if section.pages | length > 0 %}
+      <ul class="docs-list">
+        {% for item in section.pages %}
+        <li><a href="{{ item.permalink }}"><strong>{{ item.title }}</strong><span>{{ item.description }}</span></a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </article>
+  </div>
+</main>
+{% endblock content %}

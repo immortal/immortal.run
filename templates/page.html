@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} · {{ config.title }}{% endblock title %}
+{% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
+{% block canonical %}<link rel="canonical" href="{{ page.permalink }}">{% endblock canonical %}
+{% block og_title %}{{ page.title }} · {{ config.title }}{% endblock og_title %}
+{% block og_description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock og_description %}
+{% block og_url %}<meta property="og:url" content="{{ page.permalink }}">{% endblock og_url %}
+
+{% block content %}
+{% set has_section_nav = page.ancestors | length > 1 %}
+<main id="main" class="shell docs-shell">
+  <div class="docs-grid{% if page.toc | length > 0 %} has-toc{% endif %}">
+    <aside class="docs-left">
+      {% include "docs-sidebar.html" %}
+    </aside>
+
+    <article class="prose docs-main" aria-labelledby="page-title">
+      {% if has_section_nav %}
+      <nav class="crumbs" aria-label="Breadcrumb">
+        {% for path in page.ancestors %}{% if not loop.first %}
+        {% set step = get_section(path=path) %}
+        <a href="{{ step.permalink }}">{% if loop.index == 2 %}Docs{% else %}{{ step.title }}{% endif %}</a>{% if not loop.last %} <span aria-hidden="true">/</span>{% endif %}
+        {% endif %}{% endfor %}
+      </nav>
+      {% endif %}
+
+      <header class="page-header">
+        {% if page.extra.eyebrow is defined %}<p class="eyebrow">{{ page.extra.eyebrow }}</p>{% endif %}
+        <h1 id="page-title">{{ page.title }}</h1>
+        {% if page.description %}<p class="page-lead">{{ page.description }}</p>{% endif %}
+      </header>
+
+      {{ page.content | safe }}
+
+      <div class="contrib-edit">
+        <a href="{{ config.extra.site_github }}/blob/main/content/{{ page.relative_path }}">
+          <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#icon-pen-line" /></svg>
+          <span>Edit this page on GitHub</span>
+        </a>
+      </div>
+
+      {% if has_section_nav %}
+      <nav class="docs-pager" aria-label="More pages">
+        {% if page.lower %}<a href="{{ page.lower.permalink }}"><span>Previous</span><strong>{{ page.lower.title }}</strong></a>{% else %}<span></span>{% endif %}
+        {% if page.higher %}<a class="docs-pager-next" href="{{ page.higher.permalink }}"><span>Next</span><strong>{{ page.higher.title }}</strong></a>{% endif %}
+      </nav>
+      {% endif %}
+    </article>
+
+    {% if page.toc | length > 0 %}
+    <aside class="docs-right">
+      <nav class="side-toc" aria-label="On this page">
+        <p class="tree-title">On this page</p>
+        <ol>
+          {% for heading in page.toc %}
+          <li>
+            <a href="#{{ heading.id }}">{{ heading.title }}</a>
+            {% if heading.children | length > 0 %}
+            <ol>
+              {% for child in heading.children %}
+              <li><a href="#{{ child.id }}">{{ child.title }}</a></li>
+              {% endfor %}
+            </ol>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+      </nav>
+    </aside>
+    {% endif %}
+  </div>
+</main>
+{% endblock content %}

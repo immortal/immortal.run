@@ -1,0 +1,65 @@
++++
+title = "immortaldir"
+description = "Watch and reconcile a directory of version 2 service definitions into running supervisors."
+weight = 3
+[extra]
+eyebrow = "Command Reference"
++++
+
+`immortaldir` continuously reconciles a directory of YAML service definitions into supervised `immortal` instances. Your host init system (`systemd`, FreeBSD `rc.d`, or macOS `launchd`) runs `immortaldir`; `immortaldir` owns discovery, dependency ordering, configuration reloads, and confirmed deletions.
+
+## Usage
+
+```sh
+immortaldir [OPTIONS] <DIRECTORY>
+```
+
+## Options
+
+| Option | Default | Description |
+|---|---|---|
+| `<DIRECTORY>` | *(required)* | Directory containing `*.yml` service definitions. |
+| `--runtime-dir DIR` | Platform system root | Store and discover supervisor state under `DIR` (env: `IMMORTAL_SDIR`). |
+| `--scan-interval SECONDS` | `30` | Maximum delay between authoritative full reconciliation scans. |
+| `--max-concurrent-starts COUNT` | Core default | Maximum supervisors launched concurrently within one dependency wave (`1..64`; env: `IMMORTAL_MAX_CONCURRENT_STARTS`). |
+| `--supervisor-binary PATH` | `immortal` | Executable used to launch new supervisors (env: `IMMORTAL_BIN`). Set explicitly in init units. |
+| `--once` | `false` | Run a single reconciliation pass and exit. |
+| `--dry-run` | `false` | Plan actions without opening a launcher broker or changing live supervisors. |
+
+## Directory trust boundary
+
+Before scanning any file, `immortaldir` verifies that `<DIRECTORY>` is:
+
+- a real directory (not a symlink),
+- owned by `root` or the effective user, and
+- neither group- nor world-writable (mode `0755` or stricter).
+
+If a directory fails any of these checks, `immortaldir` refuses to start rather than treating it as a per-file warning.
+
+## Reconciliation semantics
+
+- **Hints plus full scans**: Native filesystem watchers (`inotify` on Linux and FreeBSD 14.5+, `kqueue` on older FreeBSD, `FSEvents` on macOS) trigger a scan after a 250 ms debounce. Full scans still run on startup and every `--scan-interval` seconds so dropped events never cause drift.
+- **Dependency waves**: `requires: [database]` gates initial starts on the dependency reaching `Ready`. Missing, disabled, or cyclic dependencies isolate only the affected subtree; unrelated services reconcile normally.
+- **Operator intent preserved**: Stopping a service via `immortalctl stop` keeps it `Down` across scans. Pending configuration edits apply once the service runs again or after its supervisor is halted.
+- **Invalid edits are safe**: Replacing a valid definition with malformed YAML reports the error and leaves the existing running supervisor intact.
+- **Two-scan confirmed deletion**: A removed definition must stay missing across two complete scans (persisted in an owner-only ledger) before its supervisor is halted.
+- **Independent supervisors**: Stopping or restarting `immortaldir` shuts down only its own launcher broker; running service supervisors keep running uninterrupted.
+
+## Examples
+
+Preview a directory plan without touching runtime state:
+
+```sh
+immortaldir --once --dry-run /etc/immortal
+```
+
+In `--once` mode (real or dry-run), `immortaldir` exits `0` when every definition is valid and scheduled, `79` when a service could not be scheduled or applied, and `78` when an invalid definition was skipped.
+
+Run continuously against a custom runtime root:
+
+```sh
+immortaldir \
+  --runtime-dir /run/immortal \
+  --supervisor-binary /usr/local/sbin/immortal \
+  /etc/immortal
+```

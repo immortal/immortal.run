@@ -1,0 +1,48 @@
+# immortal
+
+> A *nix cross-platform (OS agnostic) supervisor. Runs below your host init system on Linux, FreeBSD, and macOS, reconciles YAML service definitions, owns guarded process groups through a dedicated process broker, streams lossless logs over kernel pipes, and exposes authenticated local control.
+
+- Site: https://immortal.run/
+- Install & quick start: https://immortal.run/install/
+- Visual architecture: https://immortal.run/architecture/
+- Documentation: https://immortal.run/docs/
+- Source: https://github.com/immortal/immortal
+- Process library (`fork`): https://github.com/immortal/fork
+- Releases: https://github.com/immortal/immortal/releases/latest
+- License: BSD-3-Clause
+
+## Four executables
+
+- `immortal`: daemonizes and supervises one service from a `version: 2` YAML definition or a direct command.
+- `immortalctl`: inspects running supervisors (`table` or `json`), changes desired state (`start`, `stop`, `restart`, `once`, `exit`, `halt`), and delivers POSIX signals (`signal`).
+- `immortaldir`: reconciles a directory of service definitions using native filesystem notifications as hints and periodic full scans as authority.
+- `immortallog`: replaceable stdin-to-file log writer and rotator with `--passthrough` support and `archives` inspection.
+
+## Important rules when configuring or operating immortal
+
+- Service definitions must declare `version: 2` and use exact argv arrays (`command: [/path/to/bin, --arg]`). Unknown fields are rejected.
+- Write numbers and booleans without quotes in typed fields (`start_delay_seconds: 5`, `enabled: true`). Quote `environment` values whose exact string representation must be preserved.
+- Validate any definition before deploying: `immortal --config service.yml --check-config`.
+- Preview a directory plan without mutating runtime state: `immortaldir --once --dry-run /etc/immortal`.
+- Install `immortallog` alongside `immortal` unless every definition specifies a custom `log_adapter`.
+- Prefer foreground execution (`process_mode: foreground`). For software that cannot stay in the foreground, use `process_mode: descriptor-tracking` (`IMMORTAL_LIFETIME_FD=4`) with bounded `stop` and `reload` hooks; numeric PID adoption (`pid.follow`) is not supported.
+- System runtime roots: `/run/immortal` (Linux), `/var/run/immortal` (FreeBSD), `/private/var/db/immortal/run` (macOS). User runtime root: `$HOME/.immortal` (mode `0700`).
+- Control sockets authorize only `root` or the socket owner via kernel peer credentials.
+- Use `immortalctl signal hup SERVICE` to send `SIGHUP`; `-h` displays help.
+
+## Documentation
+
+- [Install & quick start](https://immortal.run/install/)
+- [Architecture & interactive diagrams](https://immortal.run/architecture/)
+- [immortal command](https://immortal.run/docs/commands/immortal/)
+- [immortalctl command](https://immortal.run/docs/commands/immortalctl/)
+- [immortaldir command](https://immortal.run/docs/commands/immortaldir/)
+- [immortallog command](https://immortal.run/docs/commands/immortallog/)
+- [Configuration reference (version 2)](https://immortal.run/docs/guides/configuration/)
+- [Logging and rotation](https://immortal.run/docs/guides/logging/)
+- [Readiness, conditions, and hooks](https://immortal.run/docs/guides/readiness-and-hooks/)
+- [Descriptor tracking](https://immortal.run/docs/guides/descriptor-tracking/)
+- [Init-system integration](https://immortal.run/docs/guides/init-integration/)
+- [Process safety and fork](https://immortal.run/docs/guides/process-safety/)
+- [Upgrading definitions](https://immortal.run/docs/guides/upgrading/)
+- [Security & trust model](https://immortal.run/security/)

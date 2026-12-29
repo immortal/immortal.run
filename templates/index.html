@@ -1,0 +1,582 @@
+{% extends "base.html" %}
+{% block title %}immortal · A *nix cross-platform (OS agnostic) supervisor{% endblock title %}
+{% block description %}{{ section.description }}{% endblock description %}
+{% block og_title %}immortal · A *nix cross-platform (OS agnostic) supervisor{% endblock og_title %}
+{% block og_description %}{{ section.description }}{% endblock og_description %}
+{% block head %}
+  <script src="/diagrams.js" defer></script>
+{% endblock head %}
+
+{% block content %}
+<main id="main">
+  <!-- Asymmetric Split Hero + Live Fault-Injection Supervision Ring -->
+  <section class="hero-split" aria-labelledby="hero-title">
+    <div class="shell hero-grid">
+      <div class="hero-copy">
+        <div class="hero-mark-row">
+          <svg class="hero-ring" width="46" height="46" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#icon-immortal" /></svg>
+          <h1 id="hero-title">immortal</h1>
+        </div>
+        <p class="hero-tagline">A *nix cross-platform (OS agnostic) supervisor</p>
+        <p class="hero-desc">
+          Runs applications as supervised services below your host init on Linux, FreeBSD, and macOS.
+          Reconciles strict <code>version: 2</code> YAML definitions, isolates workloads inside fail-closed process groups via <a href="{{ config.extra.fork_github }}"><code>immortal/fork</code></a>, streams logs over lossless kernel pipes, and exposes authenticated local control.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/install/">
+            <span>Install &amp; quick start</span>
+            <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#icon-arrow-right" /></svg>
+          </a>
+          <a class="btn btn-secondary" href="/architecture/">
+            <span>Architecture &amp; diagrams</span>
+          </a>
+          <a class="btn btn-ghost" href="{{ config.extra.github }}">
+            <svg class="icon-fill icon-sm" aria-hidden="true" focusable="false"><use href="#icon-github" /></svg>
+            <span>GitHub</span>
+          </a>
+        </div>
+        <ul class="os-strip" aria-label="Supported platforms">
+          <li><span class="os-dot" aria-hidden="true"></span>Linux <span>x86_64 · aarch64</span></li>
+          <li><span class="os-dot" aria-hidden="true"></span>FreeBSD 14.5+ <span>x86_64 · aarch64</span></li>
+          <li><span class="os-dot" aria-hidden="true"></span>macOS <span>Apple silicon</span></li>
+        </ul>
+      </div>
+
+      <div class="sim-card" data-supervisor-sim data-mode="healthy">
+        <div class="sim-header">
+          <span class="sim-title">
+            <svg width="14" height="14" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#icon-immortal" /></svg>
+            <span>Live supervision loop</span>
+          </span>
+          <button type="button" class="sim-pause-btn" data-sim-toggle hidden>
+            <svg class="icon icon-xs icon-pause" aria-hidden="true" focusable="false"><use href="#icon-pause" /></svg>
+            <svg class="icon icon-xs icon-play" aria-hidden="true" focusable="false"><use href="#icon-play" /></svg>
+            <span data-sim-toggle-label>Pause</span>
+          </button>
+        </div>
+
+        <div class="sim-canvas" aria-hidden="true">
+          <svg class="sim-svg" viewBox="0 0 520 310" role="img" aria-label="Interactive supervision loop diagram">
+            <!-- Connecting wires -->
+            <path class="svg-wire wire-dir" d="M 140 58 L 208 58" />
+            <path class="svg-wire wire-ipc" d="M 278 96 L 278 134" />
+            <path class="svg-wire wire-guard" d="M 212 164 L 146 164" />
+            <path class="svg-wire wire-spawn" d="M 344 164 L 380 164" />
+            <path class="svg-wire wire-eof" d="M 90 198 L 90 256 L 380 256" />
+            <path class="svg-wire wire-pipe" d="M 446 198 L 446 232" />
+
+            <!-- Orbiting immortal ring halo around supervisor -->
+            <circle class="svg-ring-halo" cx="278" cy="58" r="46" fill="none" />
+
+            <!-- Node: immortaldir -->
+            <g class="svg-node node-dir">
+              <rect x="14" y="28" width="126" height="60" rx="10" />
+              <text x="26" y="51" class="svg-lbl">immortaldir</text>
+              <text x="26" y="70" class="svg-sub">/etc/immortal/*.yml</text>
+            </g>
+
+            <!-- Node: immortal supervisor -->
+            <g class="svg-node node-sup">
+              <rect x="208" y="20" width="140" height="76" rx="12" />
+              <circle cx="228" cy="44" r="8" fill="none" stroke="#ff473e" stroke-width="3" />
+              <text x="244" y="49" class="svg-lbl">immortal</text>
+              <text x="220" y="69" class="svg-sub">policy · sock 0600</text>
+              <text x="220" y="84" class="svg-sub">backing subreaper</text>
+            </g>
+
+            <!-- Node: immortalctl -->
+            <g class="svg-node node-ctl">
+              <rect x="380" y="28" width="126" height="60" rx="10" />
+              <text x="392" y="51" class="svg-lbl">immortalctl</text>
+              <text x="392" y="70" class="svg-sub">peer UID · gen auth</text>
+            </g>
+            <path class="svg-wire wire-ctl" d="M 380 58 L 348 58" />
+
+            <!-- Node: guard helper -->
+            <g class="svg-node node-guard">
+              <rect x="14" y="134" width="132" height="64" rx="10" />
+              <text x="26" y="157" class="svg-lbl">guard helper</text>
+              <text x="26" y="175" class="svg-sub">outside group (fork)</text>
+              <text x="26" y="190" class="svg-sub">anchor pins PGID</text>
+            </g>
+
+            <!-- Node: process broker -->
+            <g class="svg-node node-broker">
+              <rect x="212" y="134" width="132" height="64" rx="10" />
+              <text x="224" y="157" class="svg-lbl">process broker</text>
+              <text x="224" y="175" class="svg-sub">single-threaded</text>
+              <text x="224" y="190" class="svg-sub">direct parent/reaper</text>
+            </g>
+
+            <!-- Node: service group -->
+            <g class="svg-node node-svc">
+              <rect x="380" y="134" width="126" height="64" rx="10" />
+              <text x="392" y="157" class="svg-lbl">api (PGID 4820)</text>
+              <text x="392" y="175" class="svg-sub">READY\n on fd 3</text>
+              <text x="392" y="190" class="svg-sub">anchor + workload</text>
+            </g>
+
+            <!-- Node: immortallog -->
+            <g class="svg-node node-log">
+              <rect x="380" y="232" width="126" height="58" rx="10" />
+              <text x="392" y="255" class="svg-lbl">immortallog</text>
+              <text x="392" y="274" class="svg-sub">kernel pipe → api.log</text>
+            </g>
+
+            <!-- Wire captions -->
+            <text x="150" y="49" class="svg-tag">wave</text>
+            <text x="286" y="120" class="svg-tag">IPC</text>
+            <text x="152" y="155" class="svg-tag">sock</text>
+            <text x="194" y="248" class="svg-tag tag-eof">EOF → SIGKILL PGID</text>
+            <text x="454" y="220" class="svg-tag">fd 1/2</text>
+          </svg>
+        </div>
+
+        <div class="sim-console">
+          <div class="sim-status-row">
+            <span class="sim-cell"><small>SCOPE</small><strong data-s-scope>system</strong></span>
+            <span class="sim-cell"><small>SERVICE</small><strong data-s-service>api</strong></span>
+            <span class="sim-cell"><small>STATE</small><strong class="sim-state st-ok" data-s-state>running</strong></span>
+            <span class="sim-cell"><small>READY</small><strong data-s-ready>yes</strong></span>
+            <span class="sim-cell"><small>GEN</small><strong data-s-gen>gen 1</strong></span>
+            <span class="sim-cell"><small>STARTS</small><strong data-s-starts>1</strong></span>
+          </div>
+          <p class="sim-note" data-s-note>READY\n received on fd 3; logs stream over kernel pipes to immortallog.</p>
+        </div>
+
+        <div class="sim-controls" role="group" aria-label="Simulate supervision scenarios">
+          <button type="button" class="sim-btn is-active" data-sim-mode="healthy" aria-pressed="true">Healthy (Ready)</button>
+          <button type="button" class="sim-btn" data-sim-mode="crash" aria-pressed="false">Crash &amp; backoff</button>
+          <button type="button" class="sim-btn" data-sim-mode="sigkill" aria-pressed="false">Broker SIGKILL</button>
+          <button type="button" class="sim-btn" data-sim-mode="wave" aria-pressed="false">Dependency wave</button>
+        </div>
+        <div class="visually-hidden" role="status" aria-live="polite" data-sim-live></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Four Executables Workbench -->
+  <section id="tools" class="section" aria-labelledby="tools-heading">
+    <div class="shell">
+      <div class="section-intro">
+        <p class="eyebrow">Four focused binaries</p>
+        <h2 id="tools-heading">One clean tool per layer</h2>
+        <p class="section-sub">Install all four executables together. Use <code>immortal</code> standalone or let <code>immortaldir</code> reconcile an entire directory at boot.</p>
+      </div>
+
+      <div class="workbench" data-workbench>
+        <div class="wb-rail" role="tablist" aria-label="Immortal executables" data-wb-rail hidden>
+          <button type="button" class="wb-tab" role="tab" aria-selected="true" data-wb-tab="0">
+            <code>immortal</code>
+            <span>Supervise one command or YAML file</span>
+          </button>
+          <button type="button" class="wb-tab" role="tab" aria-selected="false" data-wb-tab="1">
+            <code>immortaldir</code>
+            <span>Reconcile a directory of *.yml definitions</span>
+          </button>
+          <button type="button" class="wb-tab" role="tab" aria-selected="false" data-wb-tab="2">
+            <code>immortalctl</code>
+            <span>Query status, mutate state, send signals</span>
+          </button>
+          <button type="button" class="wb-tab" role="tab" aria-selected="false" data-wb-tab="3">
+            <code>immortallog</code>
+            <span>Rotate local logs &amp; inspect archives</span>
+          </button>
+        </div>
+
+        <div class="wb-stage">
+          <div class="wb-panel" data-wb-panel="0">
+            <div class="wb-panel-head">
+              <h3><code>immortal</code> — single-service supervisor</h3>
+              <a href="/docs/commands/immortal/">Command reference →</a>
+            </div>
+            <p>Validate a strict <code>version: 2</code> definition before launch, or supervise a direct command with checked double-fork daemonization and local rotating logs.</p>
+            <div class="cmd-row">
+              <pre class="cmd-line"><span class="prompt" aria-hidden="true">$ </span><code>immortal --config /etc/immortal/api.yml --check-config</code></pre>
+              <button type="button" class="copy-btn" data-copy="immortal --config /etc/immortal/api.yml --check-config" aria-label="Copy immortal command" hidden>
+                <svg class="icon icon-sm icon-copy" aria-hidden="true" focusable="false"><use href="#icon-copy" /></svg>
+                <svg class="icon icon-sm icon-copied" aria-hidden="true" focusable="false"><use href="#icon-check" /></svg>
+                <span data-copy-label>Copy</span>
+              </button>
+            </div>
+            <pre class="cmd-out"># Direct ad-hoc launch with rotating log and external logger:
+$ immortal -n api \
+    --logfile /var/log/api.log \
+    --logger /usr/bin/logger -t api \
+    -- /usr/local/bin/api --foreground</pre>
+          </div>
+
+          <div class="wb-panel" data-wb-panel="1">
+            <div class="wb-panel-head">
+              <h3><code>immortaldir</code> — directory reconciler</h3>
+              <a href="/docs/commands/immortaldir/">Command reference →</a>
+            </div>
+            <p>Combines native watch hints (<code>inotify</code>, <code>kqueue</code>, <code>FSEvents</code>) with authoritative 30-second scans, dependency waves, operator-stopped preservation, and two-scan confirmed deletions.</p>
+            <div class="cmd-row">
+              <pre class="cmd-line"><span class="prompt" aria-hidden="true">$ </span><code>immortaldir --once --dry-run /etc/immortal</code></pre>
+              <button type="button" class="copy-btn" data-copy="immortaldir --once --dry-run /etc/immortal" aria-label="Copy immortaldir command" hidden>
+                <svg class="icon icon-sm icon-copy" aria-hidden="true" focusable="false"><use href="#icon-copy" /></svg>
+                <svg class="icon icon-sm icon-copied" aria-hidden="true" focusable="false"><use href="#icon-check" /></svg>
+                <span data-copy-label>Copy</span>
+              </button>
+            </div>
+            <pre class="cmd-out">START database (wave 1)
+START api (wave 2, requires: database)
+START worker (wave 2, requires: database)</pre>
+          </div>
+
+          <div class="wb-panel" data-wb-panel="2">
+            <div class="wb-panel-head">
+              <h3><code>immortalctl</code> — authenticated control CLI</h3>
+              <a href="/docs/commands/immortalctl/">Command reference →</a>
+            </div>
+            <p>Automatically discovers both system and user runtime roots, verifies kernel peer credentials over <code>0600</code> local sockets, and guards every mutation against generation races.</p>
+            <div class="cmd-row">
+              <pre class="cmd-line"><span class="prompt" aria-hidden="true">$ </span><code>immortalctl status</code></pre>
+              <button type="button" class="copy-btn" data-copy="immortalctl status" aria-label="Copy immortalctl command" hidden>
+                <svg class="icon icon-sm icon-copy" aria-hidden="true" focusable="false"><use href="#icon-copy" /></svg>
+                <svg class="icon icon-sm icon-copied" aria-hidden="true" focusable="false"><use href="#icon-check" /></svg>
+                <span data-copy-label>Copy</span>
+              </button>
+            </div>
+            <pre class="cmd-out">SCOPE   SERVICE   SUPERVISOR  MAIN   STATE    READY  UPTIME  STARTS  LAST  COMMAND
+system  database  4102        4118   running  yes    4h12m   1       -     /usr/local/bin/postgres -D /var/db/pg
+system  api       4155        4179   running  yes    4h11m   1       -     /usr/local/bin/api --foreground
+user    worker    8821        8840   running  yes    19m04s  1       -     /usr/local/bin/worker --queue default</pre>
+          </div>
+
+          <div class="wb-panel" data-wb-panel="3">
+            <div class="wb-panel-head">
+              <h3><code>immortallog</code> — replaceable file adapter</h3>
+              <a href="/docs/commands/immortallog/">Command reference →</a>
+            </div>
+            <p>Streams stdin to disk in bounded memory with age/size rotation, forwards unmodified bytes via <code>--passthrough</code> to an external logger, and lists rotated archives cleanly.</p>
+            <div class="cmd-row">
+              <pre class="cmd-line"><span class="prompt" aria-hidden="true">$ </span><code>immortallog archives --output table /var/log/api.log</code></pre>
+              <button type="button" class="copy-btn" data-copy="immortallog archives --output table /var/log/api.log" aria-label="Copy immortallog command" hidden>
+                <svg class="icon icon-sm icon-copy" aria-hidden="true" focusable="false"><use href="#icon-copy" /></svg>
+                <svg class="icon icon-sm icon-copied" aria-hidden="true" focusable="false"><use href="#icon-check" /></svg>
+                <span data-copy-label>Copy</span>
+              </button>
+            </div>
+            <pre class="cmd-out">/var/log/api.log.@1784103427741753038.297839.1  2026-07-16T08:17:07Z  10485620  297839
+/var/log/api.log.@1784189827912440102.297839.2  2026-07-17T08:17:07Z  10485712  297839</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Two Bespoke Animated Vector SVG Blueprints -->
+  <section id="blueprints" class="section" aria-labelledby="bp-heading">
+    <div class="shell">
+      <div class="section-intro">
+        <p class="eyebrow">Engineered for reliability</p>
+        <h2 id="bp-heading">Process isolation &amp; lossless log pipelines</h2>
+        <p class="section-sub">Two design choices separate Immortal from ad-hoc wrappers: fail-closed process groups built on <a href="{{ config.extra.fork_github }}"><code>immortal/fork</code></a>, and kernel-pipe logging completely outside the supervisor loop.</p>
+      </div>
+
+      <div class="blueprint-stack">
+        <!-- Blueprint 1: ProcessGroupGuard -->
+        <figure class="blueprint-card">
+          <div class="bp-head">
+            <div>
+              <h3>Fail-closed process groups (<code>immortal/fork</code>)</h3>
+              <p>A single-threaded broker forks before async threads exist. An out-of-group guard helper holds an unreaped anchor zombie that pins the PGID — even if the broker receives <code>SIGKILL</code>.</p>
+            </div>
+            <a class="bp-link" href="/docs/guides/process-safety/">Process safety guide →</a>
+          </div>
+          <div class="bp-svg-wrap">
+            <svg class="bp-svg" viewBox="0 0 880 220" role="img" aria-label="Fail-closed process group guard architecture diagram">
+              <defs>
+                <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-arrow-fill" />
+                </marker>
+                <marker id="arr-ring" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-arrow-ring" />
+                </marker>
+              </defs>
+
+              <!-- Connectors -->
+              <path class="bp-wire wire-live" d="M 190 88 L 246 88" marker-end="url(#arr-muted)" />
+              <path class="bp-wire wire-pipe-flow" d="M 426 88 L 484 88" marker-end="url(#arr-muted)" />
+              <path class="bp-wire wire-live" d="M 336 130 L 336 176 L 680 176" marker-end="url(#arr-muted)" />
+              <path class="bp-wire wire-ring-flow" d="M 650 88 L 690 88" marker-end="url(#arr-ring)" />
+
+              <!-- Supervisor -->
+              <g class="bp-box">
+                <rect x="14" y="42" width="176" height="92" rx="11" />
+                <circle cx="34" cy="66" r="7" fill="none" stroke="#ff473e" stroke-width="2.6" />
+                <text x="48" y="71" class="bp-title">Supervisor</text>
+                <text x="26" y="94" class="bp-sub">Claims subreaper first</text>
+                <text x="26" y="112" class="bp-sub">Policy &amp; control socket</text>
+              </g>
+
+              <!-- Broker -->
+              <g class="bp-box bp-box-accent">
+                <rect x="246" y="42" width="180" height="92" rx="11" />
+                <text x="260" y="71" class="bp-title">Process broker</text>
+                <text x="260" y="94" class="bp-sub">Single-threaded fork/exec</text>
+                <text x="260" y="112" class="bp-sub">Direct parent &amp; reaper</text>
+              </g>
+
+              <!-- Guard Helper -->
+              <g class="bp-box bp-box-ring">
+                <rect x="484" y="42" width="166" height="92" rx="11" />
+                <text x="498" y="71" class="bp-title">Guard helper</text>
+                <text x="498" y="94" class="bp-sub">Outside workload PGID</text>
+                <text x="498" y="112" class="bp-sub">EOF → SIGKILL group</text>
+              </g>
+
+              <!-- Reserved Group -->
+              <g class="bp-box bp-box-group">
+                <rect x="690" y="24" width="176" height="172" rx="12" />
+                <text x="704" y="49" class="bp-title">Reserved PGID</text>
+                <rect x="704" y="64" width="148" height="46" rx="8" class="bp-inner bp-inner-warn" />
+                <text x="714" y="84" class="bp-inner-title">Anchor zombie</text>
+                <text x="714" y="100" class="bp-inner-sub">pins PGID until disarm</text>
+                <rect x="704" y="122" width="148" height="58" rx="8" class="bp-inner bp-inner-ok" />
+                <text x="714" y="144" class="bp-inner-title">Service process</text>
+                <text x="714" y="162" class="bp-inner-sub">joins reserved group</text>
+              </g>
+
+              <!-- Labels -->
+              <text x="196" y="78" class="bp-tag">IPC</text>
+              <text x="431" y="78" class="bp-tag">sock</text>
+              <text x="455" y="167" class="bp-tag">spawn into reserved PGID</text>
+              <text x="653" y="78" class="bp-tag bp-tag-ring">pin</text>
+            </svg>
+          </div>
+        </figure>
+
+        <!-- Blueprint 2: Lossless Logging Graph -->
+        <figure class="blueprint-card">
+          <div class="bp-head">
+            <div>
+              <h3>Out-of-supervisor lossless logging</h3>
+              <p>Bytes travel over broker-owned <code>CLOEXEC</code> kernel pipes directly to <code>immortallog</code> and any external <code>logger</code>. A slow destination exerts kernel backpressure without stalling supervision.</p>
+            </div>
+            <a class="bp-link" href="/docs/guides/logging/">Logging guide →</a>
+          </div>
+          <div class="bp-svg-wrap">
+            <svg class="bp-svg" viewBox="0 0 880 220" role="img" aria-label="Out-of-supervisor lossless kernel pipe logging diagram">
+              <!-- Isolated supervisor pill -->
+              <g class="bp-box bp-box-dim">
+                <rect x="290" y="12" width="300" height="40" rx="20" />
+                <text x="440" y="37" text-anchor="middle" class="bp-sub">Supervisor event loop — 0 log bytes copied here</text>
+              </g>
+
+              <!-- Pipes -->
+              <path class="bp-wire wire-pipe-flow" d="M 192 118 L 266 118" marker-end="url(#arr-muted)" />
+              <path class="bp-wire wire-pipe-flow" d="M 192 162 L 266 162" marker-end="url(#arr-muted)" />
+              <path class="bp-wire wire-live" d="M 484 140 L 552 140" marker-end="url(#arr-muted)" />
+              <path class="bp-wire wire-pipe-flow" d="M 656 140 L 700 140" marker-end="url(#arr-muted)" />
+
+              <!-- Service -->
+              <g class="bp-box bp-box-accent">
+                <rect x="14" y="84" width="178" height="108" rx="11" />
+                <text x="28" y="110" class="bp-title">Service</text>
+                <text x="28" y="132" class="bp-sub">stdout → fd 1 pipe</text>
+                <text x="28" y="154" class="bp-sub">stderr → fd 2 pipe</text>
+                <text x="28" y="176" class="bp-sub">endpoints survive restart</text>
+              </g>
+
+              <!-- immortallog adapters -->
+              <g class="bp-box">
+                <rect x="266" y="76" width="218" height="124" rx="11" />
+                <text x="280" y="102" class="bp-title">immortallog adapter(s)</text>
+                <text x="280" y="124" class="bp-sub">Combined or split files</text>
+                <text x="280" y="144" class="bp-sub">Rotates: .@&lt;ns&gt;.&lt;pid&gt;.&lt;seq&gt;</text>
+                <text x="280" y="164" class="bp-sub">Local timestamps optional</text>
+                <text x="280" y="184" class="bp-sub bp-hi">--passthrough (raw bytes)</text>
+              </g>
+
+              <!-- Shared kernel pipe -->
+              <g class="bp-box bp-box-pipe">
+                <rect x="552" y="104" width="104" height="72" rx="10" />
+                <text x="604" y="134" text-anchor="middle" class="bp-title">Shared</text>
+                <text x="604" y="154" text-anchor="middle" class="bp-sub">kernel pipe</text>
+              </g>
+
+              <!-- External logger -->
+              <g class="bp-box">
+                <rect x="700" y="84" width="166" height="108" rx="11" />
+                <text x="714" y="110" class="bp-title">External logger</text>
+                <text x="714" y="132" class="bp-sub">Starts first, drains last</text>
+                <text x="714" y="152" class="bp-sub">e.g. /usr/bin/logger</text>
+                <text x="714" y="172" class="bp-sub">lossless backpressure</text>
+              </g>
+
+              <text x="210" y="109" class="bp-tag">fd 1</text>
+              <text x="210" y="153" class="bp-tag">fd 2</text>
+              <text x="492" y="130" class="bp-tag">raw stdout</text>
+            </svg>
+          </div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Annotated version: 2 YAML Blueprint -->
+  <section id="config-blueprint" class="section" aria-labelledby="cfg-heading">
+    <div class="shell">
+      <div class="section-intro">
+        <p class="eyebrow">Declarative version: 2 schema</p>
+        <h2 id="cfg-heading">Explicit YAML, checked before launch</h2>
+      </div>
+
+      <div class="yaml-anatomy">
+        <div class="yaml-pane">
+          <div class="yaml-bar">
+            <span>/etc/immortal/api.yml</span>
+            <button type="button" class="copy-btn" data-copy="---
+version: 2
+command: [/usr/local/bin/api, --foreground]
+working_directory: /srv/api
+user: www
+environment:
+  APP_ENV: production
+environment_mode: inherit
+requires: [database]
+start_condition:
+  command: [/usr/bin/test, -e, /var/run/network-ready]
+  timeout_seconds: 10
+readiness:
+  mode: notify-fd
+  timeout_seconds: 30
+restart:
+  policy: on-failure
+  limits:
+    burst: { starts: 5, window_seconds: 60 }
+  backoff:
+    initial_seconds: 1
+    max_seconds: 60
+    multiplier: 2
+    jitter_percent: 20
+log:
+  stdout: { file: /var/log/api.log, age: 1d, size: 10MiB, keep: 7 }
+  stderr: { file: /var/log/api.err, age: 1d, size: 10MiB, keep: 7 }
+logger: [/usr/bin/logger, -t, api]" aria-label="Copy api.yml example" hidden>
+              <svg class="icon icon-sm icon-copy" aria-hidden="true" focusable="false"><use href="#icon-copy" /></svg>
+              <svg class="icon icon-sm icon-copied" aria-hidden="true" focusable="false"><use href="#icon-check" /></svg>
+              <span data-copy-label>Copy</span>
+            </button>
+          </div>
+          <pre class="yaml-code"><code>---
+version: 2
+command: [/usr/local/bin/api, --foreground]
+working_directory: /srv/api
+user: www
+environment:
+  APP_ENV: production
+environment_mode: inherit
+requires: [database]
+start_condition:
+  command: [/usr/bin/test, -e, /var/run/network-ready]
+  timeout_seconds: 10
+readiness:
+  mode: notify-fd
+  timeout_seconds: 30
+restart:
+  policy: on-failure
+  limits:
+    burst: { starts: 5, window_seconds: 60 }
+  backoff:
+    initial_seconds: 1
+    max_seconds: 60
+    multiplier: 2
+    jitter_percent: 20
+log:
+  stdout: { file: /var/log/api.log, age: 1d, size: 10MiB, keep: 7 }
+  stderr: { file: /var/log/api.err, age: 1d, size: 10MiB, keep: 7 }
+logger: [/usr/bin/logger, -t, api]</code></pre>
+        </div>
+
+        <ol class="yaml-notes">
+          <li>
+            <strong>Explicit argv, strict types</strong>
+            <p>No silent shell interpolation and no unknown fields. Validate offline with <code>immortal --config api.yml --check-config</code>. <a href="/docs/guides/configuration/">Schema reference →</a></p>
+          </li>
+          <li>
+            <strong>Pre-start checks separate from crash limits</strong>
+            <p><code>start_condition</code> retries with its own backoff without consuming your service's retry or burst budget. <a href="/docs/guides/readiness-and-hooks/">Conditions &amp; hooks →</a></p>
+          </li>
+          <li>
+            <strong>True readiness over <code>IMMORTAL_READY_FD=3</code></strong>
+            <p>Services signal <code>READY\n</code> once ports and state are ready, releasing dependents in <code>immortaldir</code>.</p>
+          </li>
+          <li>
+            <strong>No fragile PID-file adoption</strong>
+            <p>Foreground supervision is default; self-daemonizing legacy apps use inherited <code>IMMORTAL_LIFETIME_FD=4</code> with bounded hooks. <a href="/docs/guides/descriptor-tracking/">Descriptor tracking →</a></p>
+          </li>
+          <li>
+            <strong>Combined or split files + external logger</strong>
+            <p>Local <code>immortallog</code> rotates by age/size and passes raw bytes downstream when <code>logger</code> is configured. <a href="/docs/guides/logging/">Logging guide →</a></p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cross-Platform *nix Native Matrix -->
+  <section id="platforms" class="section" aria-labelledby="plat-heading">
+    <div class="shell">
+      <div class="section-intro">
+        <p class="eyebrow">OS agnostic across *nix</p>
+        <h2 id="plat-heading">Native runtime roots &amp; init integration</h2>
+        <p class="section-sub">Your host init starts <code>immortaldir</code>; Immortal manages your services consistently across operating systems. <a href="/docs/guides/init-integration/">Init integration guide →</a></p>
+      </div>
+
+      <div class="platform-strip">
+        <article class="plat-card">
+          <h3>Linux</h3>
+          <dl>
+            <div><dt>Init</dt><dd><code>systemd</code> + <code>immortal-halt.service</code></dd></div>
+            <div><dt>System root</dt><dd><code>/run/immortal</code></dd></div>
+            <div><dt>User root</dt><dd><code>$HOME/.immortal</code></dd></div>
+            <div><dt>Watch / Reap</dt><dd><code>inotify</code> · <code>prctl</code> subreaper</dd></div>
+          </dl>
+        </article>
+        <article class="plat-card">
+          <h3>FreeBSD</h3>
+          <dl>
+            <div><dt>Init</dt><dd><code>rc.d</code> + <code>immortal_halt</code></dd></div>
+            <div><dt>System root</dt><dd><code>/var/run/immortal</code></dd></div>
+            <div><dt>User root</dt><dd><code>$HOME/.immortal</code></dd></div>
+            <div><dt>Watch / Reap</dt><dd><code>inotify</code> (14.5+) / <code>kqueue</code> · fork-time <code>procctl</code></dd></div>
+          </dl>
+        </article>
+        <article class="plat-card">
+          <h3>macOS</h3>
+          <dl>
+            <div><dt>Init</dt><dd><code>launchd</code> (<code>AbandonProcessGroup</code>)</dd></div>
+            <div><dt>System root</dt><dd><code>/private/var/db/immortal/run</code></dd></div>
+            <div><dt>User root</dt><dd><code>$HOME/.immortal</code></dd></div>
+            <div><dt>Watch / Reap</dt><dd><code>FSEvents</code> · <code>launchd</code></dd></div>
+          </dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Open Source & Contributions Strip -->
+  <section class="section section-contrib" aria-labelledby="contrib-heading">
+    <div class="shell">
+      <div class="contrib-banner">
+        <div>
+          <p class="eyebrow">Open source · BSD-3-Clause</p>
+          <h2 id="contrib-heading">Simple to inspect, simple to contribute</h2>
+          <p>Immortal and its companion <a href="{{ config.extra.fork_github }}"><code>fork</code></a> library are open source. Every documentation page on <code>immortal.run</code> is plain Markdown — spot an improvement and propose a change directly on GitHub.</p>
+        </div>
+        <div class="contrib-actions">
+          <a class="btn btn-primary" href="/docs/">Browse documentation</a>
+          <a class="btn btn-secondary" href="{{ config.extra.sponsors }}">
+            <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#icon-heart" /></svg>
+            <span>Sponsor Immortal</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock content %}

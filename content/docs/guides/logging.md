@@ -1,0 +1,86 @@
++++
+title = "Logging & rotation"
+description = "Configure combined or split local log files, external loggers, lossless kernel pipes, and custom log adapters."
+weight = 2
+[extra]
+eyebrow = "Guide"
++++
+
+Immortal separates local rotating files (`log`) from centralized forwarding (`logger`). Both run as broker-owned child processes connected by kernel pipes, so log I/O never blocks or enters the supervisor event loop.
+
+## Combined local file
+
+Flat `log` writes both `stdout` and `stderr` through one `immortallog` process:
+
+```yaml
+---
+version: 2
+command: [/usr/local/bin/api, --foreground]
+log:
+  file: /var/log/api.log
+  age: 1d
+  keep: 7
+  size: 10MiB
+  timestamp: true
+```
+
+## Split `stdout` and `stderr`
+
+Nested `log.stdout` and `log.stderr` are strict stream selections. Defining only `log.stderr` records only `stderr` and never silently redirects `stdout`. Defining both creates two independent adapter processes and files:
+
+```yaml
+---
+version: 2
+command: [/usr/local/bin/api, --foreground]
+log:
+  stdout:
+    file: /var/log/api.log
+    size: 10MiB
+    keep: 7
+  stderr:
+    file: /var/log/api.err
+    size: 10MiB
+    keep: 7
+```
+
+## External `logger` and passthrough
+
+Top-level `logger` specifies one exact argv that always receives combined `stdout` and `stderr`:
+
+```yaml
+---
+version: 2
+command: [/usr/local/bin/api, --foreground]
+logger: [/usr/bin/logger, -t, api]
+```
+
+`log` and `logger` can be used together:
+
+- With flat `log.file`, Immortal builds `(stdout + stderr) -> immortallog --passthrough -> logger`.
+- With split `log.stdout` / `log.stderr`, each configured adapter runs with `--passthrough` into one shared kernel pipe, and any locally unselected stream writes directly into that same shared pipe.
+- Local `timestamp: true` never alters bytes forwarded over `--passthrough`.
+
+## Rotation rules
+
+- **`age`**: Accepts bare seconds or `s`, `m`, `h`, `d`, `w` (e.g., `1d`, `12h`). Measured from the live file's creation time, so adapter restarts do not reset the clock.
+- **`size`**: Accepts bare MiB or `B`, `KiB`, `MiB`, `GiB` (e.g., `10MiB`).
+- **`keep`**: Counts rotated archives in addition to the live file. Defaults to `7` whenever `age` or `size` is set; specifying `keep` without a rotation trigger is rejected.
+- **Archive names**: `<live-file>.@<epoch-nanoseconds>.<adapter-pid>.<sequence>`, inspectable with [`immortallog archives`](/docs/commands/immortallog/#inspecting-archives).
+
+## Startup, restarts, and shutdown
+
+1. The broker creates stable `CLOEXEC` pipes, starts the external `logger` first, then starts local file adapters, and waits for every required stage to exec before launching the service.
+2. Service restarts receive duplicated endpoints of the same pipes, preserving buffered bytes and lossless kernel backpressure.
+3. `logger_restart` controls retry limits and backoff for the external `logger`; local file adapters remain independently supervised.
+4. On shutdown, file adapters drain first; once all upstream writers close, the shared pipe signals EOF to the external logger so it drains cleanly before bounded `TERM`/`KILL` escalation.
+
+## Custom `log_adapter`
+
+Set `log_adapter: /path/to/adapter` to replace `immortallog` for local file routes. A custom adapter must implement:
+
+```text
+ADAPTER [--max-age SECONDS] [--keep COUNT] [--max-bytes BYTES]
+        [--max-total-bytes BYTES] [--timestamp] [--passthrough] FILE
+```
+
+It must read stdin until EOF, exit nonzero on write or rotation errors, and forward every original byte unmodified to stdout when `--passthrough` is present.

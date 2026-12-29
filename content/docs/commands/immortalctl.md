@@ -1,0 +1,83 @@
++++
+title = "immortalctl"
+description = "Inspect running supervisors, change desired service state, and deliver POSIX signals."
+weight = 2
+[extra]
+eyebrow = "Command Reference"
++++
+
+`immortalctl` discovers running supervisors over authenticated local domain sockets, formats status tables or JSON, executes generation-guarded lifecycle transitions, and sends POSIX signals.
+
+Running `immortalctl` with no subcommand shows the status of all safely discoverable system and user services.
+
+## Usage
+
+```sh
+immortalctl [GLOBAL OPTIONS] [SUBCOMMAND] [ARGS]...
+```
+
+## Subcommands
+
+| Subcommand | Target | Description |
+|---|---|---|
+| `status` | `[SERVICE \| --all]` | Show status for one service or all discovered services (default when omitted). |
+| `start` | `SERVICE \| --all` | Start a stopped or failed service; waits for `Ready`. |
+| `stop` | `SERVICE \| --all` | Stop a service while keeping its supervisor running; waits for `Down`. |
+| `restart` | `SERVICE \| --all` | Restart a service without replacing its supervisor; waits for a new `Ready` generation. |
+| `once` | `SERVICE \| --all` | Start a service once without restarting after exit. |
+| `exit` | `SERVICE \| --all` | Exit the supervisor cleanly while detaching a foreground unlogged service. |
+| `halt` | `SERVICE \| --all` | Stop the service, drain its logging pipeline, and exit its supervisor; waits until the socket disappears. |
+| `signal` | `SIGNAL [--scope main\|group] (SERVICE \| --all)` | Deliver a named POSIX signal (`alrm`, `cont`, `hup`, `int`, `kill`, `quit`, `stop`, `term`, `ttin`, `ttou`, `usr1`, `usr2`, `winch`). |
+
+## Global options
+
+| Option | Default | Description |
+|---|---|---|
+| `--runtime-dir DIR` | — | Discover supervisors only under `DIR` (env: `IMMORTAL_SDIR`). Conflicts with `--runtime-scope`. |
+| `--runtime-scope SCOPE` | `all` | Narrow automatic discovery to `all`, `system`, or `user`. |
+| `-o`, `--output FORMAT` | `table` | Output format: `table` or `json`. |
+| `--color WHEN` | `auto` | Colorize output: `auto`, `always`, or `never`. |
+| `--no-header` | `false` | Omit the table header row. Conflicts with `--output`. |
+| `--timeout SECONDS` | `30` | Maximum seconds to wait for lifecycle completion. |
+| `--no-wait` | `false` | Return as soon as the supervisor accepts the request without waiting for completion. |
+
+## Runtime discovery and scopes
+
+Automatic discovery inspects both:
+
+- **System root**: `/run/immortal` (Linux), `/var/run/immortal` (FreeBSD), `/private/var/db/immortal/run` (macOS).
+- **User root**: `$HOME/.immortal`.
+
+If a service name exists in both scopes, `immortalctl status` displays both rows with their `SCOPE` column, while any mutation (`stop`, `restart`, `signal`, etc.) refuses ambiguity until you specify `--runtime-scope system` or `--runtime-scope user`.
+
+## Shorthand signal aliases
+
+When no subcommand is given, `immortalctl` also accepts single-dash signal shortcuts:
+
+| Alias | Equivalent |
+|---|---|
+| `-1`, `-2` | `signal usr1`, `signal usr2` |
+| `-a` | `signal alrm` |
+| `-c` | `signal cont` |
+| `-i` | `signal int` |
+| `-k` | `signal kill --scope group` |
+| `-in`, `-ou` | `signal ttin`, `signal ttou` |
+| `-q` | `signal quit` |
+| `-s` | `signal stop` |
+| `-t` | `signal term` |
+| `-w` | `signal winch` |
+| `-A` | `--color=never` |
+| `-v` | `--version` |
+
+> `-h` and `--help` always display help. To send `SIGHUP`, use `immortalctl signal hup SERVICE`.
+
+## Examples
+
+```sh
+immortalctl
+immortalctl --output json status api
+immortalctl --runtime-scope user restart worker
+immortalctl signal hup nginx
+immortalctl signal kill --scope group runaway
+immortalctl halt --all
+```

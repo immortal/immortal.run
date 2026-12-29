@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} · {{ config.title }}{% endblock title %}
+{% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
+{% block canonical %}<link rel="canonical" href="{{ page.permalink }}">{% endblock canonical %}
+{% block og_title %}{{ page.title }} · {{ config.title }}{% endblock og_title %}
+{% block og_description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock og_description %}
+{% block og_url %}<meta property="og:url" content="{{ page.permalink }}">{% endblock og_url %}
+{% block head %}
+  <script src="/diagrams.js" defer></script>
+{% endblock head %}
+
+{% block content %}
+<main id="main" class="shell arch-page">
+  <header class="page-header arch-header">
+    <p class="eyebrow">Visual Architecture</p>
+    <h1 id="page-title">{{ page.title }}</h1>
+    {% if page.description %}<p class="page-lead">{{ page.description }}</p>{% endif %}
+  </header>
+
+  <!-- Interactive Explorer 1: ProcessGroupGuard -->
+  <section id="process-broker" class="exp-section" aria-labelledby="exp-guard-title">
+    <div class="exp-head">
+      <h2 id="exp-guard-title">1. Single-threaded process broker &amp; <code>ProcessGroupGuard</code></h2>
+      <p>Select each stage to inspect how <code>immortal</code> and <a href="{{ config.extra.fork_github }}"><code>immortal/fork</code></a> reserve a PGID, route signals, and stay fail-closed if the broker dies.</p>
+    </div>
+
+    <div class="explorer" data-explorer>
+      <div class="exp-tabs" role="group" aria-label="ProcessGroupGuard states">
+        <button type="button" class="exp-btn is-active" data-exp-btn="reserve" aria-pressed="true">1. PGID reservation</button>
+        <button type="button" class="exp-btn" data-exp-btn="armed" aria-pressed="false">2. Armed group signals</button>
+        <button type="button" class="exp-btn" data-exp-btn="disarm" aria-pressed="false">3. Clean disarm</button>
+        <button type="button" class="exp-btn" data-exp-btn="sigkill" aria-pressed="false">4. Broker SIGKILL</button>
+      </div>
+
+      <div class="exp-stage stage-guard" data-exp-stage data-state="reserve">
+        <svg class="bp-svg" viewBox="0 0 880 230" role="img" aria-label="Interactive ProcessGroupGuard state diagram">
+          <path class="bp-wire g-w-ipc" d="M 192 96 L 250 96" />
+          <path class="bp-wire g-w-sock" d="M 426 96 L 484 96" />
+          <path class="bp-wire g-w-pin" d="M 650 96 L 692 96" />
+          <path class="bp-wire g-w-spawn" d="M 338 140 L 338 186 L 692 186" />
+
+          <g class="bp-box g-sup">
+            <rect x="14" y="48" width="178" height="94" rx="11" />
+            <circle cx="34" cy="72" r="7" fill="none" stroke="#ff473e" stroke-width="2.6" />
+            <text x="48" y="77" class="bp-title">Supervisor</text>
+            <text x="26" y="100" class="bp-sub">Backing subreaper</text>
+            <text x="26" y="118" class="bp-sub">Acquired before fork</text>
+          </g>
+
+          <g class="bp-box g-broker">
+            <rect x="250" y="48" width="176" height="94" rx="11" />
+            <text x="264" y="77" class="bp-title">Process broker</text>
+            <text x="264" y="100" class="bp-sub">Single-threaded</text>
+            <text x="264" y="118" class="bp-sub">Owns guard &amp; pipes</text>
+          </g>
+
+          <g class="bp-box g-helper">
+            <rect x="484" y="48" width="166" height="94" rx="11" />
+            <text x="498" y="77" class="bp-title">Guard helper</text>
+            <text x="498" y="100" class="bp-sub">Outside PGID 4820</text>
+            <text x="498" y="118" class="bp-sub">Watches owner sock</text>
+          </g>
+
+          <g class="bp-box g-group">
+            <rect x="692" y="24" width="174" height="184" rx="12" />
+            <text x="706" y="48" class="bp-title">PGID 4820</text>
+            <rect x="706" y="64" width="146" height="50" rx="8" class="bp-inner g-anchor" />
+            <text x="716" y="85" class="bp-inner-title">Anchor zombie</text>
+            <text x="716" y="102" class="bp-inner-sub">reserves numeric ID</text>
+            <rect x="706" y="128" width="146" height="64" rx="8" class="bp-inner g-work" />
+            <text x="716" y="150" class="bp-inner-title">/usr/local/bin/api</text>
+            <text x="716" y="168" class="bp-inner-sub">supervised workload</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="exp-notes">
+        <p data-exp-note="reserve"><strong>PGID reservation:</strong> Before spawning any workload, the broker starts the out-of-group guard helper. The helper forks an anchor child that creates PGID <code>4820</code> and exits immediately, staying unreaped so the kernel reserves the group ID.</p>
+        <p data-exp-note="armed" hidden><strong>Armed group signals:</strong> The workload joins PGID <code>4820</code> and the guard activates. Every group signal routes through the helper while the anchor holds the pin, eliminating PGID-reuse races.</p>
+        <p data-exp-note="disarm" hidden><strong>Clean disarm:</strong> After the service ends and the retiring group drains completely, the broker sends a disarm record. The helper reaps its anchor (releasing the PGID) and exits cleanly.</p>
+        <p data-exp-note="sigkill" hidden><strong>Broker SIGKILL containment:</strong> Even if the broker is force-killed or OOM-killed, kernel socket closure delivers EOF to the guard helper, which immediately sends <code>SIGKILL</code> to the pinned group while the supervisor's backing subreaper reaps every orphan to <code>ECHILD</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Explorer 2: Service Lifecycle & Readiness -->
+  <section id="lifecycle" class="exp-section" aria-labelledby="exp-life-title">
+    <div class="exp-head">
+      <h2 id="exp-life-title">2. Service lifecycle, readiness &amp; backoff</h2>
+      <p>Step through each state transition from pre-start condition checks through explicit <code>IMMORTAL_READY_FD=3</code> notification and jittered crash-loop backoff.</p>
+    </div>
+
+    <div class="explorer" data-explorer>
+      <div class="exp-tabs" role="group" aria-label="Lifecycle states">
+        <button type="button" class="exp-btn is-active" data-exp-btn="cond" aria-pressed="true">1. Condition</button>
+        <button type="button" class="exp-btn" data-exp-btn="start" aria-pressed="false">2. Starting (fd 3)</button>
+        <button type="button" class="exp-btn" data-exp-btn="ready" aria-pressed="false">3. Ready</button>
+        <button type="button" class="exp-btn" data-exp-btn="post" aria-pressed="false">4. Post-exit</button>
+        <button type="button" class="exp-btn" data-exp-btn="backoff" aria-pressed="false">5. Backoff</button>
+      </div>
+
+      <div class="exp-stage stage-life" data-exp-stage data-state="cond">
+        <svg class="bp-svg" viewBox="0 0 880 185" role="img" aria-label="Service lifecycle state machine">
+          <path class="bp-wire l-w-1" d="M 164 84 L 194 84" />
+          <path class="bp-wire l-w-2" d="M 334 84 L 364 84" />
+          <path class="bp-wire l-w-3" d="M 504 84 L 534 84" />
+          <path class="bp-wire l-w-4" d="M 674 84 L 704 84" />
+          <path class="bp-wire l-w-loop" d="M 784 128 L 784 164 L 264 164 L 264 128" />
+
+          <g class="bp-box l-cond">
+            <rect x="14" y="40" width="150" height="88" rx="11" />
+            <text x="28" y="68" class="bp-title">Condition</text>
+            <text x="28" y="90" class="bp-sub">start_condition</text>
+            <text x="28" y="108" class="bp-sub">own backoff</text>
+          </g>
+          <g class="bp-box l-start">
+            <rect x="194" y="40" width="140" height="88" rx="11" />
+            <text x="208" y="68" class="bp-title">Starting</text>
+            <text x="208" y="90" class="bp-sub">READY_FD=3</text>
+            <text x="208" y="108" class="bp-sub">timeout 30s</text>
+          </g>
+          <g class="bp-box l-ready">
+            <rect x="364" y="40" width="140" height="88" rx="11" />
+            <text x="378" y="68" class="bp-title">Ready</text>
+            <text x="378" y="90" class="bp-sub">READY\n ok</text>
+            <text x="378" y="108" class="bp-sub">ungates deps</text>
+          </g>
+          <g class="bp-box l-post">
+            <rect x="534" y="40" width="140" height="88" rx="11" />
+            <text x="548" y="68" class="bp-title">Post-exit</text>
+            <text x="548" y="90" class="bp-sub">IMMORTAL_EXIT_*</text>
+            <text x="548" y="108" class="bp-sub">bounded hook</text>
+          </g>
+          <g class="bp-box l-backoff">
+            <rect x="704" y="40" width="160" height="88" rx="11" />
+            <text x="718" y="68" class="bp-title">Backoff</text>
+            <text x="718" y="90" class="bp-sub">1s → 2s → 4s ±20%</text>
+            <text x="718" y="108" class="bp-sub">burst / max_retries</text>
+          </g>
+          <text x="485" y="156" class="bp-tag">next generation (gen N + 1)</text>
+        </svg>
+      </div>
+
+      <div class="exp-notes">
+        <p data-exp-note="cond"><strong>Condition:</strong> <code>start_condition</code> runs before any generation is allocated. Failed checks retry with their own backoff and never consume service <code>max_retries</code> or rolling burst windows.</p>
+        <p data-exp-note="start" hidden><strong>Starting:</strong> With <code>readiness.mode: notify-fd</code>, the broker maps a CLOEXEC pipe endpoint to fd <code>3</code> and exports <code>IMMORTAL_READY_FD=3</code>.</p>
+        <p data-exp-note="ready" hidden><strong>Ready:</strong> Writing exact <code>READY\n</code> before the deadline marks the generation <code>Ready</code> and allows dependent services in <code>immortaldir</code> to start.</p>
+        <p data-exp-note="post" hidden><strong>Post-exit:</strong> After the generation ends, <code>post_exit</code> runs in its own isolated group with <code>IMMORTAL_EXIT_KIND</code>, <code>IMMORTAL_EXIT_STATUS</code>, <code>IMMORTAL_GENERATION</code>, <code>IMMORTAL_START_FAILED</code>, and <code>IMMORTAL_READINESS_FAILED</code>.</p>
+        <p data-exp-note="backoff" hidden><strong>Backoff:</strong> Exponential backoff with jitter paces restarts while respecting <code>max_retries</code>, <code>max_elapsed_seconds</code>, and <code>burst</code>. With <code>exit_when_done: true</code>, a terminal success or exhaustion drains logs and exits the supervisor.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Explorer 3: Logging Topology Router -->
+  <section id="logging-topology" class="exp-section" aria-labelledby="exp-log-title">
+    <div class="exp-head">
+      <h2 id="exp-log-title">3. Logging topology switcher</h2>
+      <p>Switch routing modes to see how broker-owned kernel pipes wire <code>stdout</code> and <code>stderr</code> to local <code>immortallog</code> adapters and an optional external <code>logger</code>.</p>
+    </div>
+
+    <div class="explorer" data-explorer>
+      <div class="exp-tabs" role="group" aria-label="Logging routing modes">
+        <button type="button" class="exp-btn is-active" data-exp-btn="combined" aria-pressed="true">Combined file</button>
+        <button type="button" class="exp-btn" data-exp-btn="split" aria-pressed="false">Split stdout &amp; stderr</button>
+        <button type="button" class="exp-btn" data-exp-btn="passthrough" aria-pressed="false">Passthrough + external logger</button>
+      </div>
+
+      <div class="log-router-grid">
+        <div class="exp-stage stage-log" data-exp-stage data-state="combined">
+          <svg class="bp-svg" viewBox="0 0 600 220" role="img" aria-label="Interactive logging pipe topology">
+            <path class="bp-wire lr-p-top" d="M 142 84 L 222 84" />
+            <path class="bp-wire lr-p-bot" d="M 142 148 L 222 148" />
+            <path class="bp-wire lr-p-merge" d="M 142 148 L 182 148 L 182 96 L 222 96" />
+            <path class="bp-wire lr-p-ext1" d="M 388 84 L 446 116" />
+            <path class="bp-wire lr-p-ext2" d="M 388 148 L 446 116" />
+
+            <g class="bp-box lr-svc">
+              <rect x="14" y="48" width="128" height="128" rx="11" />
+              <text x="28" y="76" class="bp-title">Service</text>
+              <text x="28" y="102" class="bp-sub">fd 1 (stdout)</text>
+              <text x="28" y="152" class="bp-sub">fd 2 (stderr)</text>
+            </g>
+
+            <g class="bp-box lr-ad1">
+              <rect x="222" y="48" width="166" height="62" rx="10" />
+              <text x="236" y="73" class="bp-title">immortallog #1</text>
+              <text x="236" y="94" class="bp-sub">api.log · rotate</text>
+            </g>
+
+            <g class="bp-box lr-ad2">
+              <rect x="222" y="122" width="166" height="62" rx="10" />
+              <text x="236" y="147" class="bp-title">immortallog #2</text>
+              <text x="236" y="168" class="bp-sub">api.err · rotate</text>
+            </g>
+
+            <g class="bp-box lr-ext">
+              <rect x="446" y="78" width="140" height="76" rx="11" />
+              <text x="460" y="105" class="bp-title">External logger</text>
+              <text x="460" y="126" class="bp-sub">shared pipe</text>
+              <text x="460" y="142" class="bp-sub">raw bytes only</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="log-router-yaml">
+          <pre data-exp-snippet="combined"><code>---
+version: 2
+command: [/usr/local/bin/api, --foreground]
+log:
+  file: /var/log/api.log
+  age: 1d
+  size: 10MiB
+  keep: 7
+  timestamp: true</code></pre>
+          <pre data-exp-snippet="split" hidden><code>---
+version: 2
+command: [/usr/local/bin/api, --foreground]
+log:
+  stdout:
+    file: /var/log/api.log
+    size: 10MiB
+    keep: 7
+  stderr:
+    file: /var/log/api.err
+    size: 10MiB
+    keep: 7</code></pre>
+          <pre data-exp-snippet="passthrough" hidden><code>---
+version: 2
+command: [/usr/local/bin/api, --foreground]
+log:
+  stdout: { file: /var/log/api.log, size: 10MiB, keep: 7 }
+  stderr: { file: /var/log/api.err, size: 10MiB, keep: 7 }
+logger: [/usr/bin/logger, -t, api]</code></pre>
+        </div>
+      </div>
+
+      <div class="exp-notes">
+        <p data-exp-note="combined"><strong>Combined file:</strong> Both <code>stdout</code> and <code>stderr</code> feed one <code>immortallog</code> process. Rotated files use <code>api.log.@&lt;epoch-nanoseconds&gt;.&lt;pid&gt;.&lt;seq&gt;</code>.</p>
+        <p data-exp-note="split" hidden><strong>Split streams:</strong> <code>log.stdout</code> and <code>log.stderr</code> run independent adapters. Configuring only <code>log.stderr</code> captures only <code>stderr</code> without touching <code>stdout</code>.</p>
+        <p data-exp-note="passthrough" hidden><strong>Passthrough + external logger:</strong> Each adapter writes and rotates locally while passing unmodified bytes via <code>--passthrough</code> into one shared kernel pipe feeding <code>logger</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Prose deep-dive from content/architecture.md -->
+  <article class="prose arch-prose">
+    {{ page.content | safe }}
+    <div class="contrib-edit">
+      <a href="{{ config.extra.site_github }}/blob/main/content/{{ page.relative_path }}">
+        <svg class="icon icon-sm" aria-hidden="true" focusable="false"><use href="#icon-pen-line" /></svg>
+        <span>Edit this page on GitHub</span>
+      </a>
+    </div>
+  </article>
+</main>
+{% endblock content %}

@@ -1,0 +1,32 @@
+name: Build and publish the site
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      PUBLISH_BRANCH: ${{ github.ref_name == 'main' && 'cf-pages' || 'preview' }}
+    concurrency:
+      group: publish-${{ github.ref_name == 'main' && 'cf-pages' || 'preview' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v5
+      - run: just build
+      - name: Publish to the Cloudflare Pages branch
+        uses: peaceiris/actions-gh-pages@v4.0.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: ${{ env.PUBLISH_BRANCH }}
+          publish_dir: public/
+          disable_nojekyll: true
