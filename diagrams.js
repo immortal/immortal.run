@@ -151,10 +151,13 @@
     }
 
     document.addEventListener("visibilitychange", syncPlayback);
-    reducedMotion.addEventListener("change", () => {
+    const onMotionChange = () => {
       if (reducedMotion.matches) userPaused = true;
       syncPlayback();
-    });
+    };
+    // Safari before 14 only implements the deprecated addListener.
+    if (reducedMotion.addEventListener) reducedMotion.addEventListener("change", onMotionChange);
+    else if (reducedMotion.addListener) reducedMotion.addListener(onMotionChange);
 
     apply(0, false);
     syncPlayback();

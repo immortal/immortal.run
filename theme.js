@@ -25,7 +25,9 @@
   }
 
   apply();
-  system.addEventListener("change", apply);
+  // Safari before 14 only implements the deprecated addListener.
+  if (system.addEventListener) system.addEventListener("change", apply);
+  else if (system.addListener) system.addListener(apply);
   window.addEventListener("storage", (event) => {
     if (event.key !== KEY) return;
     chosen = event.newValue === "light" || event.newValue === "dark" ? event.newValue : null;
