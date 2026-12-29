@@ -4,7 +4,7 @@
 {% block og_title %}immortal · A *nix cross-platform (OS agnostic) supervisor{% endblock og_title %}
 {% block og_description %}{{ section.description }}{% endblock og_description %}
 {% block head %}
-  <script src="/diagrams.js" defer></script>
+  <script src="{{ get_url(path='diagrams.js', cachebust=true) }}" defer></script>
 {% endblock head %}
 
 {% block content %}
@@ -13,14 +13,14 @@
   <section class="hero-split" aria-labelledby="hero-title">
     <div class="shell hero-grid">
       <div class="hero-copy">
-        <div class="hero-mark-row">
-          <svg class="hero-ring" width="46" height="46" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#icon-immortal" /></svg>
-          <h1 id="hero-title">immortal</h1>
-        </div>
+        <h1 id="hero-title" class="hero-brand" aria-label="immortal">
+          <svg class="wordmark-ring" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#icon-immortal-wordmark" /></svg>
+          <span class="wordmark" aria-hidden="true"><span class="wm-i">i</span><span class="wm-m1">m</span><span class="wm-m2">m</span><span class="wm-o">o</span><span class="wm-r">r</span><span class="wm-t">t</span><span class="wm-a">a</span><span>l</span></span>
+        </h1>
         <p class="hero-tagline">A *nix cross-platform (OS agnostic) supervisor</p>
         <p class="hero-desc">
           Runs applications as supervised services below your host init on Linux, FreeBSD, and macOS.
-          Reconciles strict <code>version: 2</code> YAML definitions, isolates workloads inside fail-closed process groups via <a href="{{ config.extra.fork_github }}"><code>immortal/fork</code></a>, streams logs over lossless kernel pipes, and exposes authenticated local control.
+          Reconciles strict <code>version:&nbsp;2</code> YAML definitions, isolates workloads inside fail-closed process groups via <a href="{{ config.extra.fork_github }}"><code>immortal/fork</code></a>, streams logs over lossless kernel pipes, and exposes authenticated local control.
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="/install/">
@@ -61,17 +61,14 @@
         </div>
 
         <div class="sim-canvas" aria-hidden="true">
-          <svg class="sim-svg" viewBox="0 0 520 310" role="img" aria-label="Interactive supervision loop diagram">
+          <svg class="sim-svg" viewBox="0 0 544 310" role="img" aria-label="Interactive supervision loop diagram">
             <!-- Connecting wires -->
             <path class="svg-wire wire-dir" d="M 140 58 L 208 58" />
             <path class="svg-wire wire-ipc" d="M 278 96 L 278 134" />
             <path class="svg-wire wire-guard" d="M 212 164 L 146 164" />
-            <path class="svg-wire wire-spawn" d="M 344 164 L 380 164" />
-            <path class="svg-wire wire-eof" d="M 90 198 L 90 256 L 380 256" />
-            <path class="svg-wire wire-pipe" d="M 446 198 L 446 232" />
-
-            <!-- Orbiting immortal ring halo around supervisor -->
-            <circle class="svg-ring-halo" cx="278" cy="58" r="46" fill="none" />
+            <path class="svg-wire wire-spawn" d="M 344 164 L 382 164" />
+            <path class="svg-wire wire-eof" d="M 90 198 L 90 256 L 382 256" />
+            <path class="svg-wire wire-pipe" d="M 456 198 L 456 232" />
 
             <!-- Node: immortaldir -->
             <g class="svg-node node-dir">
@@ -91,11 +88,11 @@
 
             <!-- Node: immortalctl -->
             <g class="svg-node node-ctl">
-              <rect x="380" y="28" width="126" height="60" rx="10" />
-              <text x="392" y="51" class="svg-lbl">immortalctl</text>
-              <text x="392" y="70" class="svg-sub">peer UID · gen auth</text>
+              <rect x="382" y="28" width="148" height="60" rx="10" />
+              <text x="394" y="51" class="svg-lbl">immortalctl</text>
+              <text x="394" y="70" class="svg-sub">peer UID · gen auth</text>
             </g>
-            <path class="svg-wire wire-ctl" d="M 380 58 L 348 58" />
+            <path class="svg-wire wire-ctl" d="M 382 58 L 348 58" />
 
             <!-- Node: guard helper -->
             <g class="svg-node node-guard">
@@ -115,17 +112,17 @@
 
             <!-- Node: service group -->
             <g class="svg-node node-svc">
-              <rect x="380" y="134" width="126" height="64" rx="10" />
-              <text x="392" y="157" class="svg-lbl">api (PGID 4820)</text>
-              <text x="392" y="175" class="svg-sub">READY\n on fd 3</text>
-              <text x="392" y="190" class="svg-sub">anchor + workload</text>
+              <rect x="382" y="134" width="148" height="64" rx="10" />
+              <text x="394" y="157" class="svg-lbl">api (PGID 4820)</text>
+              <text x="394" y="175" class="svg-sub">READY\n on fd 3</text>
+              <text x="394" y="190" class="svg-sub">anchor + workload</text>
             </g>
 
             <!-- Node: immortallog -->
             <g class="svg-node node-log">
-              <rect x="380" y="232" width="126" height="58" rx="10" />
-              <text x="392" y="255" class="svg-lbl">immortallog</text>
-              <text x="392" y="274" class="svg-sub">kernel pipe → api.log</text>
+              <rect x="382" y="232" width="148" height="58" rx="10" />
+              <text x="394" y="255" class="svg-lbl">immortallog</text>
+              <text x="394" y="274" class="svg-sub">kernel pipe → api.log</text>
             </g>
 
             <!-- Wire captions -->
@@ -133,7 +130,7 @@
             <text x="286" y="120" class="svg-tag">IPC</text>
             <text x="152" y="155" class="svg-tag">sock</text>
             <text x="194" y="248" class="svg-tag tag-eof">EOF → SIGKILL PGID</text>
-            <text x="454" y="220" class="svg-tag">fd 1/2</text>
+            <text x="464" y="220" class="svg-tag">fd 1/2</text>
           </svg>
         </div>
 

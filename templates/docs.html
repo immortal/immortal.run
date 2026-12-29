@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ section.title }} · {{ config.title }}{% endblock title %}
 {% block description %}{{ section.description }}{% endblock description %}
-{% block canonical %}<link rel="canonical" href="{{ section.permalink }}">{% endblock canonical %}
+{% block canonical %}<link rel="canonical" href="{{ config.extra.site_url }}{{ section.path }}">{% endblock canonical %}
 {% block og_title %}{{ section.title }} · {{ config.title }}{% endblock og_title %}
 {% block og_description %}{{ section.description }}{% endblock og_description %}
-{% block og_url %}<meta property="og:url" content="{{ section.permalink }}">{% endblock og_url %}
+{% block og_url %}<meta property="og:url" content="{{ config.extra.site_url }}{{ section.path }}">{% endblock og_url %}
 
 {% block content %}
 <main id="main" class="shell docs-shell">

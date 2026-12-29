@@ -1,9 +1,12 @@
-base_url = "https://immortal.run"
+# Links stay on the domain that serves the site: preview, main or local.
+base_url = "/"
 title = "immortal"
 description = "A *nix cross-platform (OS agnostic) supervisor."
 default_language = "en"
 
 [extra]
+# The public address, for search engines and social cards: canonical, og, and sitemap.
+site_url = "https://immortal.run"
 github = "https://github.com/immortal/immortal"
 fork_github = "https://github.com/immortal/fork"
 site_github = "https://github.com/immortal/immortal.run"

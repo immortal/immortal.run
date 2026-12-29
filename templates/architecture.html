@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block title %}{{ page.title }} · {{ config.title }}{% endblock title %}
 {% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
-{% block canonical %}<link rel="canonical" href="{{ page.permalink }}">{% endblock canonical %}
+{% block canonical %}<link rel="canonical" href="{{ config.extra.site_url }}{{ page.path }}">{% endblock canonical %}
 {% block og_title %}{{ page.title }} · {{ config.title }}{% endblock og_title %}
 {% block og_description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock og_description %}
-{% block og_url %}<meta property="og:url" content="{{ page.permalink }}">{% endblock og_url %}
+{% block og_url %}<meta property="og:url" content="{{ config.extra.site_url }}{{ page.path }}">{% endblock og_url %}
 {% block head %}
-  <script src="/diagrams.js" defer></script>
+  <script src="{{ get_url(path='diagrams.js', cachebust=true) }}" defer></script>
 {% endblock head %}
 
 {% block content %}
