@@ -45,6 +45,33 @@ If a directory fails any of these checks, `immortaldir` refuses to start rather 
 - **Two-scan confirmed deletion**: A removed definition must stay missing across two complete scans (persisted in an owner-only ledger) before its supervisor is halted.
 - **Independent supervisors**: Stopping or restarting `immortaldir` shuts down only its own launcher broker; running service supervisors keep running uninterrupted.
 
+## Resolving `requires`
+
+Service names come from top-level `*.yml` filename stems — there is no `name:` key inside a YAML file. Given two files in `/etc/immortal`:
+
+```yaml
+# /etc/immortal/database.yml  ->  service "database"
+---
+version: 2
+command: [/usr/local/bin/postgres, -D, /var/db/pg]
+readiness:
+  mode: notify-fd
+  timeout_seconds: 30
+```
+
+```yaml
+# /etc/immortal/api.yml  ->  service "api"
+---
+version: 2
+command: [/usr/local/bin/api, --foreground]
+requires: [database]
+```
+
+1. `immortaldir` resolves `database` to `database.yml`, schedules `database` in Wave 1 and `api` in Wave 2, and isolates any missing, disabled, invalid, or cyclic requirement without blocking unrelated services.
+2. Before starting `api`, `immortaldir` checks `<runtime-dir>/database/immortal.sock` over the local control protocol to verify `database` reports `Ready`.
+3. When launching `api`, `immortaldir` strips `requires` from the normalized snapshot under `<runtime-dir>/.definitions/` — standalone `immortal --config api.yml` rejects non-empty `requires` because cross-service ordering belongs to `immortaldir`.
+4. `requires` gates initial starts only; once `api` is running, a later restart of `database` does not cascade-stop `api`.
+
 ## Examples
 
 Preview a directory plan without touching runtime state:

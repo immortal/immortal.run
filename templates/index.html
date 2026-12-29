@@ -30,15 +30,20 @@
           <a class="btn btn-secondary" href="/architecture/">
             <span>Architecture &amp; diagrams</span>
           </a>
-          <a class="btn btn-ghost" href="{{ config.extra.github }}">
-            <svg class="icon-fill icon-sm" aria-hidden="true" focusable="false"><use href="#icon-github" /></svg>
-            <span>GitHub</span>
-          </a>
         </div>
-        <ul class="os-strip" aria-label="Supported platforms">
-          <li><span class="os-dot" aria-hidden="true"></span>Linux <span>x86_64 · aarch64</span></li>
-          <li><span class="os-dot" aria-hidden="true"></span>FreeBSD 14.5+ <span>x86_64 · aarch64</span></li>
-          <li><span class="os-dot" aria-hidden="true"></span>macOS <span>Apple silicon</span></li>
+        <ul class="os-strip" aria-label="Supported operating systems">
+          <li>
+            <svg class="icon-fill icon-md os-logo" aria-hidden="true" focusable="false"><use href="#icon-linux" /></svg>
+            <span>Linux</span>
+          </li>
+          <li>
+            <svg class="icon-fill icon-md os-logo os-logo-freebsd" aria-hidden="true" focusable="false"><use href="#icon-freebsd" /></svg>
+            <span>FreeBSD</span>
+          </li>
+          <li>
+            <svg class="icon-fill icon-md os-logo" aria-hidden="true" focusable="false"><use href="#icon-macos" /></svg>
+            <span>macOS</span>
+          </li>
         </ul>
       </div>
 
@@ -437,7 +442,7 @@ user: www
 environment:
   APP_ENV: production
 environment_mode: inherit
-requires: [database]
+requires: [database] # database.yml in immortaldir
 start_condition:
   command: [/usr/bin/test, -e, /var/run/network-ready]
   timeout_seconds: 10
@@ -470,7 +475,7 @@ user: www
 environment:
   APP_ENV: production
 environment_mode: inherit
-requires: [database]
+requires: [database] # database.yml in immortaldir
 start_condition:
   command: [/usr/bin/test, -e, /var/run/network-ready]
   timeout_seconds: 10
@@ -502,8 +507,8 @@ logger: [/usr/bin/logger, -t, api]</code></pre>
             <p><code>start_condition</code> retries with its own backoff without consuming your service's retry or burst budget. <a href="/docs/guides/readiness-and-hooks/">Conditions &amp; hooks →</a></p>
           </li>
           <li>
-            <strong>True readiness over <code>IMMORTAL_READY_FD=3</code></strong>
-            <p>Services signal <code>READY\n</code> once ports and state are ready, releasing dependents in <code>immortaldir</code>.</p>
+            <strong>Dependencies &amp; readiness via <code>IMMORTAL_READY_FD=3</code></strong>
+            <p><code>requires: [database]</code> matches <code>database.yml</code> in the same <code>immortaldir</code> directory and waits for its supervisor socket to report <code>Ready</code>. <a href="/docs/guides/configuration/#service-names-and-requires-dependencies">How requires works →</a></p>
           </li>
           <li>
             <strong>No fragile PID-file adoption</strong>

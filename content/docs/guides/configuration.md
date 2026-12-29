@@ -110,6 +110,22 @@ All paths are resolved before daemonization:
 - Bare executable names (without `/`) remain unresolved for standard `PATH` lookup during execution.
 - `environment_mode: inherit` layers configured `environment` overrides over the supervisor's environment; `environment_mode: clear` starts from an empty environment containing only configured keys.
 
+## Service names and requires dependencies
+
+There is no `name:` key inside a `version: 2` YAML document. A service's identity is derived directly from its `.yml` filename stem:
+
+- `/etc/immortal/database.yml` defines service **`database`**.
+- `/etc/immortal/api.yml` defines service **`api`**, which can declare `requires: [database]`.
+
+Names must be 1–255 ASCII characters from `[A-Za-z0-9_.-]` and may not start with `.`. Every entry in `requires` is validated as a unique, safe service name.
+
+How `requires` is enforced at runtime:
+
+- **Owned by `immortaldir`, not standalone `immortal`**: Running `immortal --config api.yml` directly when `requires` is non-empty is rejected because a single `immortal` process supervises only one child and does not coordinate sibling services (`--check-config` still validates the file offline). Before `immortaldir` launches `api`, it clears `requires` in the normalized launch snapshot written under `<runtime-dir>/.definitions/`.
+- **Topological waves and live `Ready` verification**: `immortaldir` sorts enabled definitions into dependency waves, launches Wave 1 (`database`), and before launching `api` in Wave 2 queries `<runtime-dir>/database/immortal.sock` over the local control protocol to confirm `state == Ready` (immediately on `execve` under `readiness.mode: immediate`, or after `READY\n` on `IMMORTAL_READY_FD=3` under `notify-fd`).
+- **Failure isolation**: If `database.yml` is missing, `enabled: false`, invalid, or part of a dependency cycle, only `api` and services transitively requiring it are withheld and reported; unrelated services still reconcile normally.
+- **Initial-start gate only**: `requires` gates starting (or config-restarting) a service. Once `api` is running, if `database` restarts or stops later, `immortaldir` leaves `api` running rather than cascading stops.
+
 ## Limits and caps
 
 - `max_retries` counts restarts *after* the initial start. Absent limits mean retry forever.

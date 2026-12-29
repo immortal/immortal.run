@@ -21,6 +21,7 @@
 ## Important rules when configuring or operating immortal
 
 - Service definitions must declare `version: 2` and use exact argv arrays (`command: [/path/to/bin, --arg]`). Unknown fields are rejected.
+- Service names come from the `.yml` filename stem (`database.yml` -> `database`; there is no `name` field in YAML). `requires: [database]` is resolved only by `immortaldir` (which checks `<runtime-dir>/database/immortal.sock` for `Ready` and strips `requires` from the launched snapshot); standalone `immortal --config` rejects non-empty `requires`.
 - Write numbers and booleans without quotes in typed fields (`start_delay_seconds: 5`, `enabled: true`). Quote `environment` values whose exact string representation must be preserved.
 - Validate any definition before deploying: `immortal --config service.yml --check-config`.
 - Preview a directory plan without mutating runtime state: `immortaldir --once --dry-run /etc/immortal`.
