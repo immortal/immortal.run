@@ -28,7 +28,7 @@ The static site is written to `public/`.
 
 ## Contributing
 
-- Documentation pages live in `content/docs/`, `content/install.md`, `content/architecture.md`, and `content/security.md`.
+- Documentation and example pages live in `content/docs/`, `content/examples/`, `content/install.md`, `content/architecture.md`, and `content/security.md`.
 - Interactive SVG architecture diagrams live in `templates/index.html`, `templates/architecture.html`, and `static/diagrams.js`.
 - Run `just check` before opening a pull request to verify internal links and markup.
 

@@ -21,7 +21,7 @@
 
     <article class="prose docs-main" aria-labelledby="page-title">
       <header class="page-header">
-        <p class="eyebrow">Documentation</p>
+        <p class="eyebrow">{% if section.extra.eyebrow is defined %}{{ section.extra.eyebrow }}{% else %}Documentation{% endif %}</p>
         <h1 id="page-title">{{ section.title }}</h1>
         {% if section.description %}<p class="page-lead">{{ section.description }}</p>{% endif %}
       </header>

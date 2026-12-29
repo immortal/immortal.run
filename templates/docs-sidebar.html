@@ -1,3 +1,4 @@
+{% set examples = get_section(path="examples/_index.md") %}
 {% set cmds = get_section(path="docs/commands/_index.md") %}
 {% set guides = get_section(path="docs/guides/_index.md") %}
 {% set cur = "" %}
@@ -9,7 +10,17 @@
     <ul>
       <li><a href="/install/"{% if cur == "/install/" %} aria-current="page"{% endif %}>Install &amp; quick start</a></li>
       <li><a href="/architecture/"{% if cur == "/architecture/" %} aria-current="page"{% endif %}>Architecture &amp; diagrams</a></li>
+      <li><a href="/examples/"{% if cur == "/examples/" %} aria-current="page"{% endif %}>Examples overview</a></li>
       <li><a href="/docs/"{% if cur == "/docs/" %} aria-current="page"{% endif %}>Docs overview</a></li>
+    </ul>
+  </div>
+
+  <div class="tree-group">
+    <p class="tree-title">{{ examples.title }}</p>
+    <ul>
+      {% for item in examples.pages %}
+      <li><a href="{{ item.permalink }}"{% if cur == item.path %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+      {% endfor %}
     </ul>
   </div>
 

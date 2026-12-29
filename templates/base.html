@@ -46,6 +46,7 @@
       <nav class="site-nav" aria-label="Main">
         <a href="/architecture/"{% if page is defined %}{% if page.relative_path == "architecture.md" %} aria-current="page"{% endif %}{% endif %}>Architecture</a>
         <a href="/install/"{% if page is defined %}{% if page.relative_path == "install.md" %} aria-current="page"{% endif %}{% endif %}>Install</a>
+        <a href="/examples/"{% if page is defined %}{% for ancestor in page.ancestors %}{% if ancestor == "examples/_index.md" %} aria-current="page"{% endif %}{% endfor %}{% endif %}{% if section is defined %}{% if section.relative_path == "examples/_index.md" %} aria-current="page"{% endif %}{% endif %}>Examples</a>
         <a href="/docs/"{% if page is defined %}{% for ancestor in page.ancestors %}{% if ancestor == "docs/_index.md" %} aria-current="page"{% endif %}{% endfor %}{% endif %}{% if section is defined %}{% if section.relative_path == "docs/_index.md" or section.relative_path == "docs/commands/_index.md" or section.relative_path == "docs/guides/_index.md" %} aria-current="page"{% endif %}{% endif %}>Docs</a>
         <a href="/security/"{% if page is defined %}{% if page.relative_path == "security.md" %} aria-current="page"{% endif %}{% endif %}>Security</a>
         <a href="{{ config.extra.sponsors }}" class="nav-sponsor">
@@ -78,6 +79,7 @@
       <nav class="footer-nav" aria-label="Footer">
         <a href="/architecture/">Architecture</a>
         <a href="/install/">Install</a>
+        <a href="/examples/">Examples</a>
         <a href="/docs/">Docs</a>
         <a href="/security/">Security</a>
         <a href="{{ config.extra.fork_github }}">fork</a>

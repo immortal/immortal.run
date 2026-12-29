@@ -25,7 +25,7 @@
       <nav class="crumbs" aria-label="Breadcrumb">
         {% for path in page.ancestors %}{% if not loop.first %}
         {% set step = get_section(path=path) %}
-        <a href="{{ step.permalink }}">{% if loop.index == 2 %}Docs{% else %}{{ step.title }}{% endif %}</a>{% if not loop.last %} <span aria-hidden="true">/</span>{% endif %}
+        <a href="{{ step.permalink }}">{% if step.relative_path == "docs/_index.md" %}Docs{% else %}{{ step.title }}{% endif %}</a>{% if not loop.last %} <span aria-hidden="true">/</span>{% endif %}
         {% endif %}{% endfor %}
       </nav>
       {% endif %}

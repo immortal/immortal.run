@@ -5,6 +5,7 @@
 - Site: https://immortal.run/
 - Install & quick start: https://immortal.run/install/
 - Visual architecture: https://immortal.run/architecture/
+- Examples: https://immortal.run/examples/
 - Documentation: https://immortal.run/docs/
 - Source: https://github.com/immortal/immortal
 - Process library (`fork`): https://github.com/immortal/fork
@@ -35,6 +36,13 @@
 
 - [Install & quick start](https://immortal.run/install/)
 - [Architecture & interactive diagrams](https://immortal.run/architecture/)
+- [Examples overview](https://immortal.run/examples/)
+- [Examples: Web servers & foreground services](https://immortal.run/examples/web-and-services/)
+- [Examples: Dependencies & readiness](https://immortal.run/examples/dependencies-and-readiness/)
+- [Examples: Start conditions, jobs & hooks](https://immortal.run/examples/conditions-and-jobs/)
+- [Examples: Logging pipelines](https://immortal.run/examples/logging-pipelines/)
+- [Examples: Direct CLI & envdir workflows](https://immortal.run/examples/direct-cli-and-envdir/)
+- [Examples: Self-daemonizing services](https://immortal.run/examples/legacy-daemons/)
 - [immortal command](https://immortal.run/docs/commands/immortal/)
 - [immortalctl command](https://immortal.run/docs/commands/immortalctl/)
 - [immortaldir command](https://immortal.run/docs/commands/immortaldir/)
