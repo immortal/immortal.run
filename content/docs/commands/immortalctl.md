@@ -33,10 +33,10 @@ immortalctl [GLOBAL OPTIONS] [SUBCOMMAND] [ARGS]...
 
 | Option | Default | Description |
 |---|---|---|
-| `--runtime-dir DIR` | — | Discover supervisors only under `DIR` (env: `IMMORTAL_SDIR`). Conflicts with `--runtime-scope`. |
+| `--runtime-dir DIR` | — | Discover supervisors only under `DIR` (env: `IMMORTAL_SDIR`). Cannot be combined with `--runtime-scope`, which outranks the variable. |
 | `--runtime-scope SCOPE` | `all` | Narrow automatic discovery to `all`, `system`, or `user`. |
 | `-o`, `--output FORMAT` | `table` | Output format: `table` or `json`. |
-| `--color WHEN` | `auto` | Colorize output: `auto`, `always`, or `never`. |
+| `--color WHEN` | `auto` | Color the state and the result in the table: `auto` (on a terminal, unless `NO_COLOR` is set), `always`, or `never`. |
 | `--no-header` | `false` | Omit the table header row. Conflicts with `--output`. |
 | `--timeout SECONDS` | `30` | Maximum seconds to wait for lifecycle completion. |
 | `--no-wait` | `false` | Return as soon as the supervisor accepts the request without waiting for completion. |
@@ -57,7 +57,7 @@ The table is tab-separated so that `cut` and `awk` can read it. `--output json` 
 | Column | JSON field | Meaning |
 |---|---|---|
 | `SCOPE`, `SERVICE` | `scope`, `service` | `system`, `user`, or `custom` runtime root, and the service name. |
-| `RESULT` | `result` | `ok`, or why this service could not be read or changed. |
+| `RESULT` | `result` | `ok`, `timeout` for an operation still under way at `--timeout`, or why this service could not be read or changed. |
 | `SUPERVISOR`, `MAIN` | `supervisor_pid`, `main_pid` | Process identifiers of the supervisor and the service. |
 | `GENERATION` | `generation` | Increases each time the service is started. |
 | `DESIRED`, `STATE` | `desired`, `state` | What was asked for, and the current state, such as `ready`, `backoff`, `down`, or `failed`. |
@@ -65,20 +65,29 @@ The table is tab-separated so that `cut` and `awk` can read it. `--output json` 
 | `UP`, `DOWN` | `uptime_seconds`, `down_seconds` | Seconds in the current condition. |
 | `STARTS`, `FAILURES` | `starts`, `failures` | Counters since the supervisor started. |
 | `LAST` | `last_result` | How the previous generation ended, such as `exit:1` or `signal:15`. |
+| — | `completed` | `true` when a job ended successfully and its policy, not an operator, left it down. |
 | `BACKOFF` | `backoff_seconds` | Delay before the next start. |
 | `LOGGER`, `LOGGER_LAST` | `logger`, `logger_last_result` | Health of the logging processes and their latest failure. |
-| `COMMAND`, `MESSAGE` | `command`, `message` | Exact argv, and the state or failure in words. |
+| `COMMAND`, `MESSAGE` | `command`, `message` | The argv, cut with a final `…` beyond 1,024 arguments or 32 KiB, and the state or failure in words. |
 
 ### When a service is not running
 
 `LAST`, `LOGGER_LAST`, and `MESSAGE` name the cause, also for a daemonized supervisor:
 
 - `spawn-failed:execute:os-error:2` in `LAST`: the program never started. `MESSAGE` adds the reason, here `No such file or directory`.
+- `no supervisor is running; the last one was killed`: only its socket is left. Start the service again; `immortaldir` does so by itself.
 - `exit:74` in `LOGGER_LAST` with `LOGGER` in `backoff`: the log file cannot be written, for example because its directory does not exist or the service user may not write to it.
 
 ```sh
 immortalctl --output json status api | jq -r '.[] | .last_result, .logger_last_result, .message'
 ```
+
+### Requests while something else is in progress
+
+- A `start`, `restart`, or `once` sent while the service is stopping is carried out as soon as the stop ends.
+- `stop` and `halt` work in every state, also before the first start.
+- Once a `halt`, an `exit`, or a `TERM` to the supervisor has begun, every other lifecycle request is refused with exit status `75`.
+- Every start you ask for gives the service a fresh restart budget.
 
 ## Shorthand signal aliases
 

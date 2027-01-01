@@ -73,14 +73,14 @@ immortal -n api \
 
 ## Exit status
 
-Every executable in Immortal shares a `sysexits(3)`-style exit contract (Clap returns `0` for help/version and `2` for syntax errors):
+Every executable in Immortal shares a `sysexits(3)`-style exit contract (`--help` and `--version` return `0`):
 
 | Code | Meaning |
 |---:|---|
 | `0` | Success |
-| `64` | Typed usage or dispatch error |
+| `64` | Wrong command line |
 | `65` | Malformed data or protocol |
-| `66` | Missing file or service |
+| `66` | Missing `--config` file or service |
 | `69` | Unavailable capability or supervisor |
 | `70` | Internal invariant or software failure |
 | `71` | Operating-system facility failure |

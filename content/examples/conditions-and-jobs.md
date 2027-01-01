@@ -90,9 +90,9 @@ log:
   timestamp: true
 ```
 
-After success the service stays `Down` and `immortaldir` leaves it alone; after the last retry it stays `Failed`. Run it again with `immortalctl once migrate-db`. A job that ends within a fraction of a second may finish before these commands see it running; they then report `lifecycle deadline exceeded` although it ran, and `LAST` in `immortalctl status` shows its real result. The job also runs at every boot, so it must be safe to repeat.
+After success the service stays `Down` and `immortaldir` leaves it alone; after the last retry it stays `Failed`. Run it again with `immortalctl once migrate-db`. The job also runs at every boot, so it must be safe to repeat.
 
-> Do not add `exit_when_done: true` to a definition managed by `immortaldir`. The supervisor would exit, and the next scan, at most 30 seconds later, would run the job again.
+> Other services can wait for such a job: `requires: [migrate-db]` is met once it has completed successfully. `exit_when_done` has no effect under `immortaldir`.
 
 ## Run a job and wait for its result (`exit_when_done: true`)
 

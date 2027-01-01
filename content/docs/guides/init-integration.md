@@ -97,7 +97,7 @@ FreeBSD ends the whole shutdown sequence after `rcshutdown_timeout` (90 seconds 
 
 ## macOS (launchd)
 
-macOS is supported as best effort and is not a server target. Become root with `sudo -i`, not plain `sudo`: `sudo` keeps your own home directory, which `immortalctl` refuses to search as root, so it reports a partial failure and exits `79`.
+macOS is supported as best effort and is not a server target. Become root with `sudo -i`; plain `sudo` works for a single command too.
 
 Create the directories once, because launchd has no pre-start hook, and install the LaunchDaemon. Keep the `/private/var` spelling: `/var` is a symlink on macOS, and runtime roots must be canonical:
 

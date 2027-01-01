@@ -75,6 +75,10 @@ Without a writable directory the service still starts, but its log adapter keeps
 - **`age`**: Accepts bare seconds or `s`, `m`, `h`, `d`, `w` (e.g., `1d`, `12h`). Measured from the live file's creation time, so adapter restarts do not reset the clock.
 - **`size`**: Accepts bare MiB or `B`, `KiB`, `MiB`, `GiB` (e.g., `10MiB`).
 - **`keep`**: Counts rotated archives in addition to the live file. Defaults to `7` whenever `age` or `size` is set; specifying `keep` without a rotation trigger is rejected.
+- **Whole lines**: Files are divided between lines. A line longer than `size` gets a file of its own.
+- **Failed rotation**: If the file cannot be rotated, logging goes on in the same file. It gets one line `immortallog: log rotation failed and will be retried: …`, and the adapter tries again every 30 seconds.
+- **Moved or removed file**: If you move or remove the live file, the adapter creates a new one at the configured path.
+- **Different files**: `log.stdout` and `log.stderr` must name different files.
 - **Archive names**: `<live-file>.@<epoch-nanoseconds>.<adapter-pid>.<sequence>`, inspectable with [`immortallog archives`](/docs/commands/immortallog/#inspecting-archives).
 
 ## Startup, restarts, and shutdown

@@ -70,7 +70,7 @@ restart:
 
 After success the service stays `Down`; after the last failed retry it stays `Failed`. Either way its supervisor keeps running, so you can inspect the result.
 
-Add `exit_when_done: true` only when you run the job with `immortal` directly. The supervisor then drains its logging pipeline and exits with `0` after success or `75` after exhausting its retries. Under `immortaldir` the job would be started again at the next scan.
+Add `exit_when_done: true` only when you run the job with `immortal` directly. The supervisor then drains its logging pipeline and exits with `0` after success or `75` after exhausting its retries. Under `immortaldir` the field has no effect: a job runs once and its supervisor stays.
 
 ## Post-exit hooks (`post_exit`)
 

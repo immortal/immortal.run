@@ -39,11 +39,13 @@ If a directory fails any of these checks, `immortaldir` refuses to start rather 
 ## Reconciliation semantics
 
 - **Hints plus full scans**: Native filesystem watchers (`inotify` on Linux and FreeBSD 14.5+, `kqueue` on older FreeBSD, `FSEvents` on macOS) trigger a scan after a 250 ms debounce. Full scans still run on startup and every `--scan-interval` seconds so dropped events never cause drift.
-- **Dependency waves**: `requires: [database]` gates initial starts on the dependency reaching `Ready`. Missing, disabled, or cyclic dependencies isolate only the affected subtree; unrelated services reconcile normally.
+- **Dependency waves**: `requires: [database]` gates initial starts on the dependency reaching `Ready`, or, for a job, having completed successfully. Missing, disabled, or cyclic dependencies isolate only the affected subtree; unrelated services reconcile normally.
 - **Operator intent preserved**: Stopping a service via `immortalctl stop` keeps it `Down` across scans. Pending configuration edits apply once the service runs again or after its supervisor is halted.
 - **Invalid edits are safe**: Replacing a valid definition with malformed YAML reports the error and leaves the existing running supervisor intact.
 - **Two-scan confirmed deletion**: A removed definition must stay missing across two complete scans (persisted in an owner-only ledger) before its supervisor is halted.
-- **Finished jobs**: A service that its restart policy does not restart stays `Down` and is not started again by a scan. With `exit_when_done: true` the supervisor exits instead, and the next scan starts the job again, so leave that field out of definitions managed by `immortaldir`.
+- **Finished jobs**: A service that its restart policy does not restart stays `Down` and is not started again by a scan. `exit_when_done` has no effect here: the supervisor stays as the record that the job ran.
+- **Killed supervisors**: If a supervisor is killed, for example by the out-of-memory killer, its process broker ends the service and the next scan starts both again, with the current definition.
+- **Supervisors you started by hand**: A supervisor under the name of a definition is kept when it runs the same command. Otherwise it is replaced, or stopped when the definition is disabled.
 - **Independent supervisors**: Stopping or restarting `immortaldir` shuts down only its own launcher broker; running service supervisors keep running uninterrupted.
 
 ## Resolving `requires`
@@ -69,7 +71,7 @@ requires: [database]
 ```
 
 1. `immortaldir` resolves `database` to `database.yml`, schedules `database` in Wave 1 and `api` in Wave 2, and isolates any missing, disabled, invalid, or cyclic requirement without blocking unrelated services.
-2. Before starting `api`, `immortaldir` checks `<runtime-dir>/database/immortal.sock` over the local control protocol to verify `database` reports `Ready`.
+2. Before starting `api`, `immortaldir` checks `<runtime-dir>/database/immortal.sock` over the local control protocol to verify that `database` reports `Ready`, or is a job that completed successfully.
 3. When launching `api`, `immortaldir` strips `requires` from the normalized snapshot under `<runtime-dir>/.definitions/` — standalone `immortal --config api.yml` rejects non-empty `requires` because cross-service ordering belongs to `immortaldir`.
 4. `requires` gates initial starts only; once `api` is running, a later restart of `database` does not cascade-stop `api`.
 

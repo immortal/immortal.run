@@ -128,7 +128,7 @@ How `requires` is enforced at runtime:
 
 ## Limits and caps
 
-- `max_retries` counts restarts *after* the initial start. Absent limits mean retry forever.
+- `max_retries` counts restarts *after* the initial start. A start you ask for with `immortalctl` begins a fresh budget for all limits. Absent limits mean retry forever.
 - `burst` requires both `starts` and `window_seconds` to be nonzero; start history is bounded by `starts`.
 - Exhausting a limit leaves the supervisor in `Failed` until an operator starts the service again.
 - `success_exit_codes` cannot be empty.
