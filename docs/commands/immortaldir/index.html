@@ -406,11 +406,13 @@
 <h2 id="reconciliation-semantics">Reconciliation semantics</h2>
 <ul>
 <li><strong>Hints plus full scans</strong>: Native filesystem watchers (<code>inotify</code> on Linux and FreeBSD 14.5+, <code>kqueue</code> on older FreeBSD, <code>FSEvents</code> on macOS) trigger a scan after a 250 ms debounce. Full scans still run on startup and every <code>--scan-interval</code> seconds so dropped events never cause drift.</li>
-<li><strong>Dependency waves</strong>: <code>requires: [database]</code> gates initial starts on the dependency reaching <code>Ready</code>. Missing, disabled, or cyclic dependencies isolate only the affected subtree; unrelated services reconcile normally.</li>
+<li><strong>Dependency waves</strong>: <code>requires: [database]</code> gates initial starts on the dependency reaching <code>Ready</code>, or, for a job, having completed successfully. Missing, disabled, or cyclic dependencies isolate only the affected subtree; unrelated services reconcile normally.</li>
 <li><strong>Operator intent preserved</strong>: Stopping a service via <code>immortalctl stop</code> keeps it <code>Down</code> across scans. Pending configuration edits apply once the service runs again or after its supervisor is halted.</li>
 <li><strong>Invalid edits are safe</strong>: Replacing a valid definition with malformed YAML reports the error and leaves the existing running supervisor intact.</li>
 <li><strong>Two-scan confirmed deletion</strong>: A removed definition must stay missing across two complete scans (persisted in an owner-only ledger) before its supervisor is halted.</li>
-<li><strong>Finished jobs</strong>: A service that its restart policy does not restart stays <code>Down</code> and is not started again by a scan. With <code>exit_when_done: true</code> the supervisor exits instead, and the next scan starts the job again, so leave that field out of definitions managed by <code>immortaldir</code>.</li>
+<li><strong>Finished jobs</strong>: A service that its restart policy does not restart stays <code>Down</code> and is not started again by a scan. <code>exit_when_done</code> has no effect here: the supervisor stays as the record that the job ran.</li>
+<li><strong>Killed supervisors</strong>: If a supervisor is killed, for example by the out-of-memory killer, its process broker ends the service and the next scan starts both again, with the current definition.</li>
+<li><strong>Supervisors you started by hand</strong>: A supervisor under the name of a definition is kept when it runs the same command. Otherwise it is replaced, or stopped when the definition is disabled.</li>
 <li><strong>Independent supervisors</strong>: Stopping or restarting <code>immortaldir</code> shuts down only its own launcher broker; running service supervisors keep running uninterrupted.</li>
 </ul>
 <h2 id="resolving-requires">Resolving <code>requires</code></h2>
@@ -428,7 +430,7 @@
 <span class="giallo-l"><span class="z-30">requires</span><span class="z-15">: [</span><span class="z-20">database</span><span class="z-15">]</span></span></code></pre>
 <ol>
 <li><code>immortaldir</code> resolves <code>database</code> to <code>database.yml</code>, schedules <code>database</code> in Wave 1 and <code>api</code> in Wave 2, and isolates any missing, disabled, invalid, or cyclic requirement without blocking unrelated services.</li>
-<li>Before starting <code>api</code>, <code>immortaldir</code> checks <code>&lt;runtime-dir&gt;/database/immortal.sock</code> over the local control protocol to verify <code>database</code> reports <code>Ready</code>.</li>
+<li>Before starting <code>api</code>, <code>immortaldir</code> checks <code>&lt;runtime-dir&gt;/database/immortal.sock</code> over the local control protocol to verify that <code>database</code> reports <code>Ready</code>, or is a job that completed successfully.</li>
 <li>When launching <code>api</code>, <code>immortaldir</code> strips <code>requires</code> from the normalized snapshot under <code>&lt;runtime-dir&gt;/.definitions/</code> — standalone <code>immortal --config api.yml</code> rejects non-empty <code>requires</code> because cross-service ordering belongs to <code>immortaldir</code>.</li>
 <li><code>requires</code> gates initial starts only; once <code>api</code> is running, a later restart of <code>database</code> does not cascade-stop <code>api</code>.</li>
 </ol>

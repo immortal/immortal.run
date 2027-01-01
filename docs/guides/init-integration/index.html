@@ -438,7 +438,7 @@
 <p>The <code>rc.d</code> script wraps <code>immortaldir</code> with FreeBSD <code>daemon(8)</code> and recreates <code>/var/run/immortal</code> (<code>0755</code>) in <code>start_precmd</code>.</p>
 <p>FreeBSD ends the whole shutdown sequence after <code>rcshutdown_timeout</code> (90 seconds by default), which covers two services that each use their full <code>immortal_halt_timeout</code> (30 seconds) plus the 5-second probe. Raise it in <code>rc.conf</code> to fit your service count. To opt out of shutdown halting, run <code>sysrc immortal_halt_enable=NO</code>.</p>
 <h2 id="macos-launchd">macOS (launchd)</h2>
-<p>macOS is supported as best effort and is not a server target. Become root with <code>sudo -i</code>, not plain <code>sudo</code>: <code>sudo</code> keeps your own home directory, which <code>immortalctl</code> refuses to search as root, so it reports a partial failure and exits <code>79</code>.</p>
+<p>macOS is supported as best effort and is not a server target. Become root with <code>sudo -i</code>; plain <code>sudo</code> works for a single command too.</p>
 <p>Create the directories once, because launchd has no pre-start hook, and install the LaunchDaemon. Keep the <code>/private/var</code> spelling: <code>/var</code> is a symlink on macOS, and runtime roots must be canonical:</p>
 <pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -d -m</span><span class="z-33"> 0755</span><span class="z-20"> /private/var/db/immortal /private/var/db/immortal/run</span></span>
 <span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -d -m</span><span class="z-33"> 0755</span><span class="z-20"> /usr/local/etc/immortal</span></span>

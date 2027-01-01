@@ -423,12 +423,12 @@
 <li><code>--env-dir DIR</code> reads each regular file once before daemonization, using its UTF-8 filename as the variable name and its first UTF-8 line (CRLF stripped) as the value. Symlinks and non-regular entries are skipped. Limits: 4,096 entries, 256 KiB per line, 1 MiB total.</li>
 </ul>
 <h2 id="exit-status">Exit status</h2>
-<p>Every executable in Immortal shares a <code>sysexits(3)</code>-style exit contract (Clap returns <code>0</code> for help/version and <code>2</code> for syntax errors):</p>
+<p>Every executable in Immortal shares a <code>sysexits(3)</code>-style exit contract (<code>--help</code> and <code>--version</code> return <code>0</code>):</p>
 <table><thead><tr><th style="text-align: right">Code</th><th>Meaning</th></tr></thead><tbody>
 <tr><td style="text-align: right"><code>0</code></td><td>Success</td></tr>
-<tr><td style="text-align: right"><code>64</code></td><td>Typed usage or dispatch error</td></tr>
+<tr><td style="text-align: right"><code>64</code></td><td>Wrong command line</td></tr>
 <tr><td style="text-align: right"><code>65</code></td><td>Malformed data or protocol</td></tr>
-<tr><td style="text-align: right"><code>66</code></td><td>Missing file or service</td></tr>
+<tr><td style="text-align: right"><code>66</code></td><td>Missing <code>--config</code> file or service</td></tr>
 <tr><td style="text-align: right"><code>69</code></td><td>Unavailable capability or supervisor</td></tr>
 <tr><td style="text-align: right"><code>70</code></td><td>Internal invariant or software failure</td></tr>
 <tr><td style="text-align: right"><code>71</code></td><td>Operating-system facility failure</td></tr>

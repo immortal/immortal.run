@@ -446,9 +446,9 @@
 <span class="giallo-l"><span class="z-30">  size</span><span class="z-15">:</span><span class="z-20"> 5MiB</span></span>
 <span class="giallo-l"><span class="z-30">  keep</span><span class="z-15">:</span><span class="z-33"> 5</span></span>
 <span class="giallo-l"><span class="z-30">  timestamp</span><span class="z-15">:</span><span class="z-33"> true</span></span></code></pre>
-<p>After success the service stays <code>Down</code> and <code>immortaldir</code> leaves it alone; after the last retry it stays <code>Failed</code>. Run it again with <code>immortalctl once migrate-db</code>. A job that ends within a fraction of a second may finish before these commands see it running; they then report <code>lifecycle deadline exceeded</code> although it ran, and <code>LAST</code> in <code>immortalctl status</code> shows its real result. The job also runs at every boot, so it must be safe to repeat.</p>
+<p>After success the service stays <code>Down</code> and <code>immortaldir</code> leaves it alone; after the last retry it stays <code>Failed</code>. Run it again with <code>immortalctl once migrate-db</code>. The job also runs at every boot, so it must be safe to repeat.</p>
 <blockquote>
-<p>Do not add <code>exit_when_done: true</code> to a definition managed by <code>immortaldir</code>. The supervisor would exit, and the next scan, at most 30 seconds later, would run the job again.</p>
+<p>Other services can wait for such a job: <code>requires: [migrate-db]</code> is met once it has completed successfully. <code>exit_when_done</code> has no effect under <code>immortaldir</code>.</p>
 </blockquote>
 <h2 id="run-a-job-and-wait-for-its-result-exit-when-done-true">Run a job and wait for its result (<code>exit_when_done: true</code>)</h2>
 <p>With <code>immortal</code> itself, <code>exit_when_done: true</code> ends the supervisor when the job is done. In the foreground this gives a script the result: <code>0</code> after success, <code>75</code> after the last retry.</p>

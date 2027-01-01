@@ -431,7 +431,7 @@
 <span class="giallo-l"><span class="z-30">  limits</span><span class="z-15">:</span></span>
 <span class="giallo-l"><span class="z-30">    max_retries</span><span class="z-15">:</span><span class="z-33"> 5</span></span></code></pre>
 <p>After success the service stays <code>Down</code>; after the last failed retry it stays <code>Failed</code>. Either way its supervisor keeps running, so you can inspect the result.</p>
-<p>Add <code>exit_when_done: true</code> only when you run the job with <code>immortal</code> directly. The supervisor then drains its logging pipeline and exits with <code>0</code> after success or <code>75</code> after exhausting its retries. Under <code>immortaldir</code> the job would be started again at the next scan.</p>
+<p>Add <code>exit_when_done: true</code> only when you run the job with <code>immortal</code> directly. The supervisor then drains its logging pipeline and exits with <code>0</code> after success or <code>75</code> after exhausting its retries. Under <code>immortaldir</code> the field has no effect: a job runs once and its supervisor stays.</p>
 <h2 id="post-exit-hooks-post-exit">Post-exit hooks (<code>post_exit</code>)</h2>
 <p><code>post_exit</code> runs after a service generation ends and before the supervisor publishes its next <code>Backoff</code>, <code>Down</code>, <code>Failed</code>, or <code>Exited</code> state:</p>
 <pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span>---</span></span>

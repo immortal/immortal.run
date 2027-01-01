@@ -399,10 +399,10 @@
 </tbody></table>
 <h2 id="global-options">Global options</h2>
 <table><thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead><tbody>
-<tr><td><code>--runtime-dir DIR</code></td><td>—</td><td>Discover supervisors only under <code>DIR</code> (env: <code>IMMORTAL_SDIR</code>). Conflicts with <code>--runtime-scope</code>.</td></tr>
+<tr><td><code>--runtime-dir DIR</code></td><td>—</td><td>Discover supervisors only under <code>DIR</code> (env: <code>IMMORTAL_SDIR</code>). Cannot be combined with <code>--runtime-scope</code>, which outranks the variable.</td></tr>
 <tr><td><code>--runtime-scope SCOPE</code></td><td><code>all</code></td><td>Narrow automatic discovery to <code>all</code>, <code>system</code>, or <code>user</code>.</td></tr>
 <tr><td><code>-o</code>, <code>--output FORMAT</code></td><td><code>table</code></td><td>Output format: <code>table</code> or <code>json</code>.</td></tr>
-<tr><td><code>--color WHEN</code></td><td><code>auto</code></td><td>Colorize output: <code>auto</code>, <code>always</code>, or <code>never</code>.</td></tr>
+<tr><td><code>--color WHEN</code></td><td><code>auto</code></td><td>Color the state and the result in the table: <code>auto</code> (on a terminal, unless <code>NO_COLOR</code> is set), <code>always</code>, or <code>never</code>.</td></tr>
 <tr><td><code>--no-header</code></td><td><code>false</code></td><td>Omit the table header row. Conflicts with <code>--output</code>.</td></tr>
 <tr><td><code>--timeout SECONDS</code></td><td><code>30</code></td><td>Maximum seconds to wait for lifecycle completion.</td></tr>
 <tr><td><code>--no-wait</code></td><td><code>false</code></td><td>Return as soon as the supervisor accepts the request without waiting for completion.</td></tr>
@@ -418,7 +418,7 @@
 <p>The table is tab-separated so that <code>cut</code> and <code>awk</code> can read it. <code>--output json</code> returns an array with one object per service and the same information:</p>
 <table><thead><tr><th>Column</th><th>JSON field</th><th>Meaning</th></tr></thead><tbody>
 <tr><td><code>SCOPE</code>, <code>SERVICE</code></td><td><code>scope</code>, <code>service</code></td><td><code>system</code>, <code>user</code>, or <code>custom</code> runtime root, and the service name.</td></tr>
-<tr><td><code>RESULT</code></td><td><code>result</code></td><td><code>ok</code>, or why this service could not be read or changed.</td></tr>
+<tr><td><code>RESULT</code></td><td><code>result</code></td><td><code>ok</code>, <code>timeout</code> for an operation still under way at <code>--timeout</code>, or why this service could not be read or changed.</td></tr>
 <tr><td><code>SUPERVISOR</code>, <code>MAIN</code></td><td><code>supervisor_pid</code>, <code>main_pid</code></td><td>Process identifiers of the supervisor and the service.</td></tr>
 <tr><td><code>GENERATION</code></td><td><code>generation</code></td><td>Increases each time the service is started.</td></tr>
 <tr><td><code>DESIRED</code>, <code>STATE</code></td><td><code>desired</code>, <code>state</code></td><td>What was asked for, and the current state, such as <code>ready</code>, <code>backoff</code>, <code>down</code>, or <code>failed</code>.</td></tr>
@@ -426,17 +426,26 @@
 <tr><td><code>UP</code>, <code>DOWN</code></td><td><code>uptime_seconds</code>, <code>down_seconds</code></td><td>Seconds in the current condition.</td></tr>
 <tr><td><code>STARTS</code>, <code>FAILURES</code></td><td><code>starts</code>, <code>failures</code></td><td>Counters since the supervisor started.</td></tr>
 <tr><td><code>LAST</code></td><td><code>last_result</code></td><td>How the previous generation ended, such as <code>exit:1</code> or <code>signal:15</code>.</td></tr>
+<tr><td>—</td><td><code>completed</code></td><td><code>true</code> when a job ended successfully and its policy, not an operator, left it down.</td></tr>
 <tr><td><code>BACKOFF</code></td><td><code>backoff_seconds</code></td><td>Delay before the next start.</td></tr>
 <tr><td><code>LOGGER</code>, <code>LOGGER_LAST</code></td><td><code>logger</code>, <code>logger_last_result</code></td><td>Health of the logging processes and their latest failure.</td></tr>
-<tr><td><code>COMMAND</code>, <code>MESSAGE</code></td><td><code>command</code>, <code>message</code></td><td>Exact argv, and the state or failure in words.</td></tr>
+<tr><td><code>COMMAND</code>, <code>MESSAGE</code></td><td><code>command</code>, <code>message</code></td><td>The argv, cut with a final <code>…</code> beyond 1,024 arguments or 32 KiB, and the state or failure in words.</td></tr>
 </tbody></table>
 <h3 id="when-a-service-is-not-running">When a service is not running</h3>
 <p><code>LAST</code>, <code>LOGGER_LAST</code>, and <code>MESSAGE</code> name the cause, also for a daemonized supervisor:</p>
 <ul>
 <li><code>spawn-failed:execute:os-error:2</code> in <code>LAST</code>: the program never started. <code>MESSAGE</code> adds the reason, here <code>No such file or directory</code>.</li>
+<li><code>no supervisor is running; the last one was killed</code>: only its socket is left. Start the service again; <code>immortaldir</code> does so by itself.</li>
 <li><code>exit:74</code> in <code>LOGGER_LAST</code> with <code>LOGGER</code> in <code>backoff</code>: the log file cannot be written, for example because its directory does not exist or the service user may not write to it.</li>
 </ul>
-<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-29"> --output</span><span class="z-20"> json status api</span><span class="z-15"> |</span><span class="z-25"> jq</span><span class="z-29"> -r</span><span class="z-15"> &#39;</span><span class="z-20">.[] | .last_result, .logger_last_result, .message</span><span class="z-15">&#39;</span></span></code></pre><h2 id="shorthand-signal-aliases">Shorthand signal aliases</h2>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-29"> --output</span><span class="z-20"> json status api</span><span class="z-15"> |</span><span class="z-25"> jq</span><span class="z-29"> -r</span><span class="z-15"> &#39;</span><span class="z-20">.[] | .last_result, .logger_last_result, .message</span><span class="z-15">&#39;</span></span></code></pre><h3 id="requests-while-something-else-is-in-progress">Requests while something else is in progress</h3>
+<ul>
+<li>A <code>start</code>, <code>restart</code>, or <code>once</code> sent while the service is stopping is carried out as soon as the stop ends.</li>
+<li><code>stop</code> and <code>halt</code> work in every state, also before the first start.</li>
+<li>Once a <code>halt</code>, an <code>exit</code>, or a <code>TERM</code> to the supervisor has begun, every other lifecycle request is refused with exit status <code>75</code>.</li>
+<li>Every start you ask for gives the service a fresh restart budget.</li>
+</ul>
+<h2 id="shorthand-signal-aliases">Shorthand signal aliases</h2>
 <p>When no subcommand is given, <code>immortalctl</code> also accepts single-dash signal shortcuts:</p>
 <table><thead><tr><th>Alias</th><th>Equivalent</th></tr></thead><tbody>
 <tr><td><code>-1</code>, <code>-2</code></td><td><code>signal usr1</code>, <code>signal usr2</code></td></tr>
@@ -510,6 +519,8 @@
             <ol>
               
               <li><a href="#when-a-service-is-not-running">When a service is not running</a></li>
+              
+              <li><a href="#requests-while-something-else-is-in-progress">Requests while something else is in progress</a></li>
               
             </ol>
             
