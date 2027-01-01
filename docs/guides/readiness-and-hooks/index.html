@@ -30,7 +30,7 @@
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/giallo.css">
-  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <link rel="stylesheet" href="/site.css?h=66b94f66905036c0294a">
   <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
@@ -265,7 +265,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -349,7 +349,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -421,17 +421,17 @@
 </ul>
 <p>In <code>immortaldir</code>, services listing <code>requires: [api]</code> wait until <code>api</code> reports <code>Ready</code> before launching.</p>
 <h2 id="retry-until-success-jobs">Retry-until-success jobs</h2>
-<p>To run a task that should retry on failure and exit cleanly once it succeeds, combine <code>policy: on-failure</code> with <code>exit_when_done: true</code>:</p>
+<p>To run a task that should retry on failure and stop once it succeeds, use <code>policy: on-failure</code> with a retry limit:</p>
 <pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span>---</span></span>
 <span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
 <span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/migrate-db</span><span class="z-15">]</span></span>
 <span class="giallo-l"><span class="z-30">restart</span><span class="z-15">:</span></span>
 <span class="giallo-l"><span class="z-30">  policy</span><span class="z-15">:</span><span class="z-20"> on-failure</span></span>
 <span class="giallo-l"><span class="z-30">  success_exit_codes</span><span class="z-15">: [</span><span class="z-33">0</span><span class="z-15">]</span></span>
-<span class="giallo-l"><span class="z-30">  exit_when_done</span><span class="z-15">:</span><span class="z-33"> true</span></span>
 <span class="giallo-l"><span class="z-30">  limits</span><span class="z-15">:</span></span>
 <span class="giallo-l"><span class="z-30">    max_retries</span><span class="z-15">:</span><span class="z-33"> 5</span></span></code></pre>
-<p>If <code>migrate-db</code> exits <code>0</code>, or exhausts <code>max_retries</code>, the supervisor drains its logging pipeline and exits cleanly with the preserved status instead of staying resident in <code>Down</code> or <code>Failed</code>.</p>
+<p>After success the service stays <code>Down</code>; after the last failed retry it stays <code>Failed</code>. Either way its supervisor keeps running, so you can inspect the result.</p>
+<p>Add <code>exit_when_done: true</code> only when you run the job with <code>immortal</code> directly. The supervisor then drains its logging pipeline and exits with <code>0</code> after success or <code>75</code> after exhausting its retries. Under <code>immortaldir</code> the job would be started again at the next scan.</p>
 <h2 id="post-exit-hooks-post-exit">Post-exit hooks (<code>post_exit</code>)</h2>
 <p><code>post_exit</code> runs after a service generation ends and before the supervisor publishes its next <code>Backoff</code>, <code>Down</code>, <code>Failed</code>, or <code>Exited</code> state:</p>
 <pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span>---</span></span>
@@ -445,8 +445,8 @@
 <tr><td><code>IMMORTAL_EXIT_KIND</code></td><td><code>exit</code>, <code>signal</code>, <code>lifetime</code>, or <code>lifetime-failed</code></td></tr>
 <tr><td><code>IMMORTAL_EXIT_STATUS</code></td><td>Numeric exit code or signal number</td></tr>
 <tr><td><code>IMMORTAL_GENERATION</code></td><td>Monotonic generation identifier</td></tr>
-<tr><td><code>IMMORTAL_START_FAILED</code></td><td>Whether startup failed before execution</td></tr>
-<tr><td><code>IMMORTAL_READINESS_FAILED</code></td><td>Whether readiness failed or timed out</td></tr>
+<tr><td><code>IMMORTAL_START_FAILED</code></td><td><code>1</code> when startup failed before execution, otherwise <code>0</code></td></tr>
+<tr><td><code>IMMORTAL_READINESS_FAILED</code></td><td><code>1</code> when readiness failed or timed out, otherwise <code>0</code></td></tr>
 </tbody></table>
 <p>A nonzero hook exit or exec failure never rewrites the service's own result; a hook that exceeds <code>timeout_seconds</code> (or is interrupted by shutdown) has its process group killed and reaped.</p>
 
@@ -517,7 +517,7 @@
         <a href="/security/">Security</a>
         <a href="https://github.com/immortal/fork">fork</a>
         <a href="https://github.com/immortal/immortal.run">Edit on GitHub</a>
-        <a href="https://github.com/immortal/immortal/blob/main/LICENSE">BSD-3-Clause</a>
+        <a href="https://github.com/immortal/immortal/blob/HEAD/LICENSE">BSD-3-Clause</a>
       </nav>
     </div>
   </footer>

@@ -8,12 +8,12 @@
   <meta name="format-detection" content="telephone=no">
   <script src="/theme.js?h=20117aee74ac58ce2112"></script>
   <title>Install &amp; quick start · immortal</title>
-  <meta name="description" content="Install all four binaries, validate a version 2 YAML service definition, supervise it, and control it with immortalctl.">
+  <meta name="description" content="Download, verify, and install all four binaries, validate a version 2 YAML service definition, supervise it, and control it with immortalctl.">
   <link rel="canonical" href="https://immortal.run/install/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="immortal">
   <meta property="og:title" content="Install &amp; quick start · immortal">
-  <meta property="og:description" content="Install all four binaries, validate a version 2 YAML service definition, supervise it, and control it with immortalctl.">
+  <meta property="og:description" content="Download, verify, and install all four binaries, validate a version 2 YAML service definition, supervise it, and control it with immortalctl.">
   <meta property="og:url" content="https://immortal.run/install/">
   <meta property="og:image" content="https://immortal.run/og-image.png">
   <meta property="og:image:type" content="image/png">
@@ -30,7 +30,7 @@
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/giallo.css">
-  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <link rel="stylesheet" href="/site.css?h=66b94f66905036c0294a">
   <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
@@ -265,7 +265,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -349,7 +349,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -370,25 +370,46 @@
       <header class="page-header">
         <p class="eyebrow">Getting Started</p>
         <h1 id="page-title">Install &amp; quick start</h1>
-        <p class="page-lead">Install all four binaries, validate a version 2 YAML service definition, supervise it, and control it with immortalctl.</p>
+        <p class="page-lead">Download, verify, and install all four binaries, validate a version 2 YAML service definition, supervise it, and control it with immortalctl.</p>
       </header>
 
       <p>Immortal runs below your host init system across Linux, FreeBSD, and macOS. You can supervise a single command immediately, or let <code>immortaldir</code> reconcile a directory of YAML definitions at boot.</p>
 <h2 id="1-install-the-four-executables">1. Install the four executables</h2>
-<p>Download the release archive for your platform from <a rel="external" href="https://github.com/immortal/immortal/releases/latest">GitHub Releases</a> (Linux <code>x86_64</code> / <code>aarch64</code>, FreeBSD 14.5+ <code>x86_64</code> / <code>aarch64</code>, macOS Apple silicon).</p>
-<p>Install all four binaries from the same release so <code>immortallog</code> sits beside <code>immortal</code>:</p>
-<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -m</span><span class="z-33"> 0755</span><span class="z-20"> immortal /usr/local/sbin/immortal</span></span>
+<p>Release archives cover these platforms. Pick the target for your host:</p>
+<table><thead><tr><th>Host</th><th>Target</th></tr></thead><tbody>
+<tr><td>Linux, glibc 2.28 or later</td><td><code>x86_64-unknown-linux-gnu</code>, <code>aarch64-unknown-linux-gnu</code></td></tr>
+<tr><td>FreeBSD 14.5 or later</td><td><code>x86_64-unknown-freebsd</code>, <code>aarch64-unknown-freebsd</code></td></tr>
+<tr><td>macOS, latest release, Apple silicon (best effort)</td><td><code>aarch64-apple-darwin</code></td></tr>
+</tbody></table>
+<p>Download the archive and its checksums from <a rel="external" href="https://github.com/immortal/immortal/releases/latest">GitHub Releases</a>. On FreeBSD, use <code>fetch</code> in place of <code>curl -fLO</code>:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">version</span><span class="z-15">=</span><span class="z-20">0.25.0</span></span>
+<span class="giallo-l"><span class="z-25">target</span><span class="z-15">=</span><span class="z-20">x86_64-unknown-linux-gnu</span></span>
+<span class="giallo-l"><span class="z-25">url</span><span class="z-15">=</span><span class="z-20">https://github.com/immortal/immortal/releases/download/</span><span class="z-25">$version</span></span>
+<span class="giallo-l"><span class="z-25">curl</span><span class="z-29"> -fLO</span><span class="z-15"> &quot;</span><span class="z-25">$url</span><span class="z-20">/immortal-</span><span class="z-25">$version</span><span class="z-20">-</span><span class="z-25">$target</span><span class="z-20">.tar.gz</span><span class="z-15">&quot;</span></span>
+<span class="giallo-l"><span class="z-25">curl</span><span class="z-29"> -fLO</span><span class="z-15"> &quot;</span><span class="z-25">$url</span><span class="z-20">/SHA256SUMS</span><span class="z-15">&quot;</span></span></code></pre>
+<p>Verify it before unpacking. The checksum shows that the download is complete; the attestation shows that Immortal's release workflow built it, and needs a logged-in <a rel="external" href="https://cli.github.com">GitHub CLI</a>. On macOS, use <code>shasum -a 256</code> in place of <code>sha256sum</code>:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">sha256sum</span><span class="z-29"> --check --ignore-missing</span><span class="z-20"> SHA256SUMS</span></span>
+<span class="giallo-l"><span class="z-25">gh</span><span class="z-20"> attestation verify</span><span class="z-15"> &quot;</span><span class="z-20">immortal-</span><span class="z-25">$version</span><span class="z-20">-</span><span class="z-25">$target</span><span class="z-20">.tar.gz</span><span class="z-15">&quot; \</span></span>
+<span class="giallo-l"><span class="z-29">  --repo</span><span class="z-20"> immortal/immortal</span><span class="z-15"> \</span></span>
+<span class="giallo-l"><span class="z-29">  --signer-workflow</span><span class="z-20"> immortal/immortal/.github/workflows/release.yml</span></span></code></pre>
+<p>Do not install the archive if either check fails. Otherwise unpack it:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">tar</span><span class="z-29"> -xzf</span><span class="z-15"> &quot;</span><span class="z-20">immortal-</span><span class="z-25">$version</span><span class="z-20">-</span><span class="z-25">$target</span><span class="z-20">.tar.gz</span><span class="z-15">&quot;</span></span>
+<span class="giallo-l"><span class="z-1">cd</span><span class="z-15"> &quot;</span><span class="z-20">immortal-</span><span class="z-25">$version</span><span class="z-20">-</span><span class="z-25">$target</span><span class="z-15">&quot;</span></span></code></pre>
+<p>Become root with <code>sudo -i</code>, return to that directory, and install all four executables from the same release:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -d -m</span><span class="z-33"> 0755</span><span class="z-20"> /usr/local/sbin /usr/local/bin</span></span>
+<span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -m</span><span class="z-33"> 0755</span><span class="z-20"> immortal /usr/local/sbin/immortal</span></span>
 <span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -m</span><span class="z-33"> 0755</span><span class="z-20"> immortaldir /usr/local/sbin/immortaldir</span></span>
 <span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -m</span><span class="z-33"> 0755</span><span class="z-20"> immortallog /usr/local/sbin/immortallog</span></span>
 <span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -m</span><span class="z-33"> 0755</span><span class="z-20"> immortalctl /usr/local/bin/immortalctl</span></span></code></pre>
-<p>Confirm every binary reports the same version and source commit:</p>
-<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortal</span><span class="z-29"> --version</span></span>
-<span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-29"> --version</span></span>
-<span class="giallo-l"><span class="z-25">immortaldir</span><span class="z-29"> --version</span></span>
-<span class="giallo-l"><span class="z-25">immortallog</span><span class="z-29"> --version</span></span></code></pre>
+<p>Confirm that every executable reports the same version and source commit:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">/usr/local/sbin/immortal</span><span class="z-29"> --version</span></span>
+<span class="giallo-l"><span class="z-25">/usr/local/sbin/immortaldir</span><span class="z-29"> --version</span></span>
+<span class="giallo-l"><span class="z-25">/usr/local/sbin/immortallog</span><span class="z-29"> --version</span></span>
+<span class="giallo-l"><span class="z-25">/usr/local/bin/immortalctl</span><span class="z-29"> --version</span></span></code></pre>
 <blockquote>
 <p>Why keep <code>immortallog</code> beside <code>immortal</code>? A supervisor launches its default file adapter from its own directory unless a service defines a custom <code>log_adapter</code>.</p>
 </blockquote>
+<p>To build from source instead, follow <a rel="external" href="https://github.com/immortal/immortal/blob/develop/INSTALL.md">INSTALL.md</a> in the repository. Coming from the Go release, <a href="/docs/guides/upgrading/">convert your definitions</a> first.</p>
 <h2 id="2-write-and-validate-a-service-definition">2. Write and validate a service definition</h2>
 <p>Service definitions declare strict <code>version: 2</code> YAML with explicit <code>command</code> argv arrays and typed units. Create <code>sleep.yml</code>:</p>
 <pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span>---</span></span>
@@ -401,7 +422,7 @@
 <span class="giallo-l"><span class="z-30">  size</span><span class="z-15">:</span><span class="z-20"> 1MiB</span></span>
 <span class="giallo-l"><span class="z-30">  keep</span><span class="z-15">:</span><span class="z-33"> 5</span></span>
 <span class="giallo-l"><span class="z-30">  timestamp</span><span class="z-15">:</span><span class="z-33"> true</span></span></code></pre>
-<p>Validate it offline without creating runtime state:</p>
+<p>Validate it without creating runtime state. Run the check on the host that will run the service, because it also confirms host state such as an existing <code>working_directory</code>:</p>
 <pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortal</span><span class="z-29"> --config</span><span class="z-20"> sleep.yml</span><span class="z-29"> --check-config</span></span></code></pre>
 <p>An invalid definition exits <code>78</code> with the exact line and column of the error.</p>
 <h2 id="3-supervise-a-service">3. Supervise a service</h2>
@@ -411,16 +432,19 @@
 <p>You can also supervise a command directly without a YAML file:</p>
 <pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortal</span><span class="z-29"> -n</span><span class="z-20"> sleeper</span><span class="z-29"> --logfile</span><span class="z-20"> /tmp/sleeper.log</span><span class="z-29"> --</span><span class="z-20"> /bin/sleep</span><span class="z-33"> 30</span></span></code></pre><h2 id="4-inspect-and-control">4. Inspect and control</h2>
 <p>From another terminal, inspect discovered system and user supervisors:</p>
-<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortalctl</span></span></code></pre><pre class="giallo z-code" ><code data-lang="plain"><span class="giallo-l"><span>SCOPE  SERVICE  SUPERVISOR  MAIN   STATE    READY  UPTIME  STARTS  LAST  COMMAND</span></span>
-<span class="giallo-l"><span>user   sleep    14208       14221  running  yes    0m12s   1       -     /bin/sleep 30</span></span></code></pre>
-<p>Query JSON for automation, send signals, or stop and halt the service:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortalctl</span></span></code></pre>
+<p>The table is tab-separated, with one column for each <a href="/docs/commands/immortalctl/#reading-status">status field</a>. Pick columns with <code>cut</code>:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-15"> |</span><span class="z-25"> cut</span><span class="z-29"> -f</span><span class="z-20"> 1,2,4,5,8,10,12</span><span class="z-15"> |</span><span class="z-25"> column</span><span class="z-29"> -t</span></span></code></pre><pre class="giallo z-code" ><code data-lang="plain"><span class="giallo-l"><span>SCOPE  SERVICE  SUPERVISOR  MAIN   STATE  UP  STARTS</span></span>
+<span class="giallo-l"><span>user   sleep    14208       14221  ready  12  1</span></span></code></pre>
+<p>Query JSON for automation, or change the state of the service:</p>
 <pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-29"> --output</span><span class="z-20"> json status sleep</span></span>
 <span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-20"> restart sleep</span></span>
-<span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-20"> signal usr1 sleep</span></span>
+<span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-20"> stop sleep</span></span>
+<span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-20"> start sleep</span></span>
 <span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-20"> halt sleep</span></span></code></pre>
 <p><code>stop</code> stops the supervised child while keeping its supervisor alive; <code>halt</code> stops the service, drains its logging pipeline, and exits the supervisor cleanly.</p>
 <h2 id="5-reconcile-a-directory-at-boot">5. Reconcile a directory at boot</h2>
-<p>Place definitions in a root-owned, non-group-writable directory (such as <code>/etc/immortal</code> on Linux or <code>/usr/local/etc/immortal</code> on FreeBSD) and preview the startup plan first:</p>
+<p>Place definitions in a root-owned, non-group-writable directory (such as <code>/etc/immortal</code> on Linux or <code>/usr/local/etc/immortal</code> on FreeBSD and macOS) and preview the startup plan first:</p>
 <pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortaldir</span><span class="z-29"> --once --dry-run</span><span class="z-20"> /etc/immortal</span></span></code></pre>
 <p>Continue to <a href="/docs/guides/init-integration/">Init-system integration</a> to wire <code>immortaldir</code> into <code>systemd</code>, FreeBSD <code>rc.d</code>, or macOS <code>launchd</code>.</p>
 
@@ -491,7 +515,7 @@
         <a href="/security/">Security</a>
         <a href="https://github.com/immortal/fork">fork</a>
         <a href="https://github.com/immortal/immortal.run">Edit on GitHub</a>
-        <a href="https://github.com/immortal/immortal/blob/main/LICENSE">BSD-3-Clause</a>
+        <a href="https://github.com/immortal/immortal/blob/HEAD/LICENSE">BSD-3-Clause</a>
       </nav>
     </div>
   </footer>

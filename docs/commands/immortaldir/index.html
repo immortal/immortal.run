@@ -30,7 +30,7 @@
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/giallo.css">
-  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <link rel="stylesheet" href="/site.css?h=66b94f66905036c0294a">
   <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
@@ -265,7 +265,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -349,7 +349,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -390,7 +390,7 @@
 <tr><td><code>&lt;DIRECTORY&gt;</code></td><td><em>(required)</em></td><td>Directory containing <code>*.yml</code> service definitions.</td></tr>
 <tr><td><code>--runtime-dir DIR</code></td><td>Platform system root</td><td>Store and discover supervisor state under <code>DIR</code> (env: <code>IMMORTAL_SDIR</code>).</td></tr>
 <tr><td><code>--scan-interval SECONDS</code></td><td><code>30</code></td><td>Maximum delay between authoritative full reconciliation scans.</td></tr>
-<tr><td><code>--max-concurrent-starts COUNT</code></td><td>Core default</td><td>Maximum supervisors launched concurrently within one dependency wave (<code>1..64</code>; env: <code>IMMORTAL_MAX_CONCURRENT_STARTS</code>).</td></tr>
+<tr><td><code>--max-concurrent-starts COUNT</code></td><td><code>8</code></td><td>Maximum supervisors launched concurrently within one dependency wave (<code>1..64</code>; env: <code>IMMORTAL_MAX_CONCURRENT_STARTS</code>).</td></tr>
 <tr><td><code>--supervisor-binary PATH</code></td><td><code>immortal</code></td><td>Executable used to launch new supervisors (env: <code>IMMORTAL_BIN</code>). Set explicitly in init units.</td></tr>
 <tr><td><code>--once</code></td><td><code>false</code></td><td>Run a single reconciliation pass and exit.</td></tr>
 <tr><td><code>--dry-run</code></td><td><code>false</code></td><td>Plan actions without opening a launcher broker or changing live supervisors.</td></tr>
@@ -410,6 +410,7 @@
 <li><strong>Operator intent preserved</strong>: Stopping a service via <code>immortalctl stop</code> keeps it <code>Down</code> across scans. Pending configuration edits apply once the service runs again or after its supervisor is halted.</li>
 <li><strong>Invalid edits are safe</strong>: Replacing a valid definition with malformed YAML reports the error and leaves the existing running supervisor intact.</li>
 <li><strong>Two-scan confirmed deletion</strong>: A removed definition must stay missing across two complete scans (persisted in an owner-only ledger) before its supervisor is halted.</li>
+<li><strong>Finished jobs</strong>: A service that its restart policy does not restart stays <code>Down</code> and is not started again by a scan. With <code>exit_when_done: true</code> the supervisor exits instead, and the next scan starts the job again, so leave that field out of definitions managed by <code>immortaldir</code>.</li>
 <li><strong>Independent supervisors</strong>: Stopping or restarting <code>immortaldir</code> shuts down only its own launcher broker; running service supervisors keep running uninterrupted.</li>
 </ul>
 <h2 id="resolving-requires">Resolving <code>requires</code></h2>
@@ -435,6 +436,10 @@
 <p>Preview a directory plan without touching runtime state:</p>
 <pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortaldir</span><span class="z-29"> --once --dry-run</span><span class="z-20"> /etc/immortal</span></span></code></pre>
 <p>In <code>--once</code> mode (real or dry-run), <code>immortaldir</code> exits <code>0</code> when every definition is valid and scheduled, <code>79</code> when a service could not be scheduled or applied, and <code>78</code> when an invalid definition was skipped.</p>
+<p>The plan lists each action and service in name order. Dependency waves decide the real start order:</p>
+<pre class="giallo z-code" ><code data-lang="plain"><span class="giallo-l"><span>START	api</span></span>
+<span class="giallo-l"><span>START	database</span></span>
+<span class="giallo-l"><span>START	worker</span></span></code></pre>
 <p>Run continuously against a custom runtime root:</p>
 <pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortaldir</span><span class="z-15"> \</span></span>
 <span class="giallo-l"><span class="z-29">  --runtime-dir</span><span class="z-20"> /run/immortal</span><span class="z-15"> \</span></span>
@@ -517,7 +522,7 @@
         <a href="/security/">Security</a>
         <a href="https://github.com/immortal/fork">fork</a>
         <a href="https://github.com/immortal/immortal.run">Edit on GitHub</a>
-        <a href="https://github.com/immortal/immortal/blob/main/LICENSE">BSD-3-Clause</a>
+        <a href="https://github.com/immortal/immortal/blob/HEAD/LICENSE">BSD-3-Clause</a>
       </nav>
     </div>
   </footer>

@@ -30,7 +30,7 @@
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/giallo.css">
-  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <link rel="stylesheet" href="/site.css?h=66b94f66905036c0294a">
   <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
@@ -265,7 +265,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -349,7 +349,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -387,13 +387,14 @@
 <span class="giallo-l"><span class="z-29">  -d</span><span class="z-20"> /srv/api</span><span class="z-15"> \</span></span>
 <span class="giallo-l"><span class="z-29">  -l</span><span class="z-20"> /tmp/api.log</span><span class="z-15"> \</span></span>
 <span class="giallo-l"><span class="z-29">  --</span><span class="z-20"> /usr/local/bin/api</span><span class="z-29"> --foreground</span></span></code></pre>
-<p>Omit <code>-f</code> for checked double-fork daemonization, combining a local rotating log with an external <code>logger</code> (<code>--</code> terminates the <code>--logger</code> argv before the service command):</p>
-<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortal</span><span class="z-29"> -n</span><span class="z-20"> api</span><span class="z-15"> \</span></span>
+<p>Omit <code>-f</code> for checked double-fork daemonization, combining a local rotating log with an external <code>logger</code> (<code>--</code> terminates the <code>--logger</code> argv before the service command). The log is written as the service user, here <code>www</code>:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -d -m</span><span class="z-33"> 0755</span><span class="z-29"> -o</span><span class="z-20"> www /var/log/api</span></span>
+<span class="giallo-l"><span class="z-25">immortal</span><span class="z-29"> -n</span><span class="z-20"> api</span><span class="z-15"> \</span></span>
 <span class="giallo-l"><span class="z-29">  -d</span><span class="z-20"> /srv/api</span><span class="z-15"> \</span></span>
 <span class="giallo-l"><span class="z-29">  -u</span><span class="z-20"> www</span><span class="z-15"> \</span></span>
 <span class="giallo-l"><span class="z-29">  -w</span><span class="z-33"> 5</span><span class="z-15"> \</span></span>
 <span class="giallo-l"><span class="z-29">  -r</span><span class="z-33"> 10</span><span class="z-15"> \</span></span>
-<span class="giallo-l"><span class="z-29">  --logfile</span><span class="z-20"> /var/log/api.log</span><span class="z-15"> \</span></span>
+<span class="giallo-l"><span class="z-29">  --logfile</span><span class="z-20"> /var/log/api/api.log</span><span class="z-15"> \</span></span>
 <span class="giallo-l"><span class="z-29">  --logger</span><span class="z-20"> /usr/bin/logger</span><span class="z-29"> -t</span><span class="z-20"> api</span><span class="z-15"> \</span></span>
 <span class="giallo-l"><span class="z-29">  --</span><span class="z-20"> /usr/local/bin/api</span><span class="z-29"> --foreground</span></span></code></pre>
 <p>Place every <code>immortal</code> option before the child command; everything after the command begins is passed verbatim to the child process.</p>
@@ -419,12 +420,12 @@
 <p>Inspect all discoverable system and user supervisors:</p>
 <pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortalctl</span></span></code></pre>
 <p>Query structured JSON status for scripting or monitoring checks:</p>
-<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-29"> --output</span><span class="z-20"> json status api</span><span class="z-15"> |</span><span class="z-25"> jq</span><span class="z-15"> &#39;</span><span class="z-20">{scope, state, ready, pid: .main_pid, starts, last_result}</span><span class="z-15">&#39;</span></span></code></pre>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-29"> --output</span><span class="z-20"> json status api</span><span class="z-15"> |</span><span class="z-25"> jq</span><span class="z-15"> &#39;</span><span class="z-20">.[] | {scope, state, readiness, pid: .main_pid, starts, last_result}</span><span class="z-15">&#39;</span></span></code></pre>
 <p>Target a specific scope when a service name exists in both system and user roots:</p>
 <pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-29"> --runtime-scope</span><span class="z-20"> system restart api</span></span>
 <span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-29"> --runtime-scope</span><span class="z-20"> user halt api</span></span></code></pre>
 <p>Send POSIX signals to the main process or the entire supervised process group:</p>
-<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-5 z-i"># Reload configuration (note: -h is always help; use `signal hup`)</span></span>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-5 z-i"># Ask the service to reload its configuration</span></span>
 <span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-20"> signal hup nginx</span></span>
 <span class="giallo-l"></span>
 <span class="giallo-l"><span class="z-5 z-i"># Pause and resume a service</span></span>
@@ -504,7 +505,7 @@
         <a href="/security/">Security</a>
         <a href="https://github.com/immortal/fork">fork</a>
         <a href="https://github.com/immortal/immortal.run">Edit on GitHub</a>
-        <a href="https://github.com/immortal/immortal/blob/main/LICENSE">BSD-3-Clause</a>
+        <a href="https://github.com/immortal/immortal/blob/HEAD/LICENSE">BSD-3-Clause</a>
       </nav>
     </div>
   </footer>

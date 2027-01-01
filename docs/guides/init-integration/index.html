@@ -30,7 +30,7 @@
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/giallo.css">
-  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <link rel="stylesheet" href="/site.css?h=66b94f66905036c0294a">
   <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
@@ -265,7 +265,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -349,7 +349,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -391,8 +391,14 @@
 <tr><td>FreeBSD</td><td><code>/var/run/immortal</code></td><td><code>$HOME/.immortal</code></td></tr>
 <tr><td>macOS</td><td><code>/private/var/db/immortal/run</code> <em>(persistent; canonical)</em></td><td><code>$HOME/.immortal</code></td></tr>
 </tbody></table>
+<p>Run the commands below as root from the unpacked release archive, after <a href="/install/#1-install-the-four-executables">installing the executables</a>. Put your definitions in place before starting the manager.</p>
 <h2 id="linux-systemd">Linux (systemd)</h2>
-<p>Install <code>/etc/systemd/system/immortaldir.service</code>:</p>
+<p>Install both units and create the definitions directory:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -m</span><span class="z-33"> 0644</span><span class="z-20"> contrib/systemd/immortaldir.service</span><span class="z-15"> \</span></span>
+<span class="giallo-l"><span class="z-20">  contrib/systemd/immortal-halt.service /etc/systemd/system/</span></span>
+<span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -d -m</span><span class="z-33"> 0755</span><span class="z-20"> /etc/immortal</span></span>
+<span class="giallo-l"><span class="z-25">systemctl</span><span class="z-20"> daemon-reload</span></span></code></pre>
+<p><code>immortaldir.service</code> contains:</p>
 <pre class="giallo z-code" ><code data-lang="ini"><span class="giallo-l"><span class="z-15">[</span><span class="z-25">Unit</span><span class="z-15">]</span></span>
 <span class="giallo-l"><span class="z-15">Description=</span><span>Immortal service-definition reconciler</span></span>
 <span class="giallo-l"><span class="z-15">After=</span><span>local-fs.target</span></span>
@@ -411,26 +417,34 @@
 <span class="giallo-l"><span class="z-15">[</span><span class="z-25">Install</span><span class="z-15">]</span></span>
 <span class="giallo-l"><span class="z-15">WantedBy=</span><span>multi-user.target</span></span></code></pre>
 <p><code>KillMode=process</code> is critical: restarting <code>immortaldir</code> must not terminate the supervised services in its cgroup.</p>
-<p>Install the companion <code>immortal-halt.service</code> (from <code>contrib/systemd/immortal-halt.service</code>) and enable both so system shutdown halts every service cleanly in order:</p>
-<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">systemctl</span><span class="z-20"> daemon-reload</span></span>
-<span class="giallo-l"><span class="z-25">systemctl</span><span class="z-20"> enable</span><span class="z-29"> --now</span><span class="z-20"> immortal-halt.service immortaldir.service</span></span></code></pre>
-<p>Size <code>TimeoutStopSec</code> on <code>immortal-halt.service</code> for your service count (each halted service may use up to <code>--timeout</code> plus 5 seconds for its status probe). To opt out of shutdown halting, run <code>systemctl mask immortal-halt.service</code>.</p>
+<p>Enable the manager and its companion, so that a system shutdown halts every service in order:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">systemctl</span><span class="z-20"> enable</span><span class="z-29"> --now</span><span class="z-20"> immortal-halt immortaldir</span></span>
+<span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-20"> status</span></span></code></pre>
+<p>Services are halted one after another, and each may use up to <code>--timeout</code> (30 seconds) plus 5 seconds for its status probe. The default <code>TimeoutStopSec</code> of 180 seconds on <code>immortal-halt.service</code> therefore covers five services that use their whole budget; raise it for more. To opt out of shutdown halting, run <code>systemctl mask immortal-halt.service</code>.</p>
 <h2 id="freebsd-rc-d">FreeBSD (rc.d)</h2>
-<p>Install <code>contrib/freebsd/immortaldir</code> as <code>/usr/local/etc/rc.d/immortaldir</code> (mode <code>0755</code>, owned by <code>root</code>) and ensure <code>/usr/local/etc/immortal</code> exists with mode <code>0755</code> or stricter:</p>
-<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">sysrc</span><span class="z-20"> immortaldir_enable=YES</span></span>
-<span class="giallo-l"><span class="z-25">sysrc</span><span class="z-20"> immortaldir_definitions=/usr/local/etc/immortal</span></span>
-<span class="giallo-l"><span class="z-25">sysrc</span><span class="z-20"> immortaldir_runtime_dir=/var/run/immortal</span></span>
-<span class="giallo-l"><span class="z-25">sysrc</span><span class="z-20"> immortaldir_supervisor=/usr/local/sbin/immortal</span></span>
+<p>Install both <code>rc.d</code> scripts and create the definitions directory:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -d -m</span><span class="z-33"> 0755</span><span class="z-20"> /usr/local/etc/rc.d /usr/local/etc/immortal</span></span>
+<span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -m</span><span class="z-33"> 0555</span><span class="z-20"> contrib/freebsd/immortaldir contrib/freebsd/immortal_halt</span><span class="z-15"> \</span></span>
+<span class="giallo-l"><span class="z-20">  /usr/local/etc/rc.d/</span></span></code></pre>
+<p>Enable the manager and its companion, so that a system shutdown halts every service in order:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">sysrc</span><span class="z-20"> immortaldir_enable=YES immortal_halt_enable=YES</span></span>
+<span class="giallo-l"><span class="z-25">service</span><span class="z-20"> immortal_halt start</span></span>
 <span class="giallo-l"><span class="z-25">service</span><span class="z-20"> immortaldir start</span></span>
-<span class="giallo-l"><span class="z-25">service</span><span class="z-20"> immortaldir status</span></span></code></pre>
+<span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-20"> status</span></span></code></pre>
+<p>These settings show the defaults; change them only when your paths differ:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">sysrc</span><span class="z-20"> immortaldir_definitions=/usr/local/etc/immortal</span></span>
+<span class="giallo-l"><span class="z-25">sysrc</span><span class="z-20"> immortaldir_runtime_dir=/var/run/immortal</span></span>
+<span class="giallo-l"><span class="z-25">sysrc</span><span class="z-20"> immortaldir_supervisor=/usr/local/sbin/immortal</span></span></code></pre>
 <p>The <code>rc.d</code> script wraps <code>immortaldir</code> with FreeBSD <code>daemon(8)</code> and recreates <code>/var/run/immortal</code> (<code>0755</code>) in <code>start_precmd</code>.</p>
-<p>Install <code>contrib/freebsd/immortal_halt</code> as <code>/usr/local/etc/rc.d/immortal_halt</code> and enable it for graceful shutdown:</p>
-<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">sysrc</span><span class="z-20"> immortal_halt_enable=YES</span></span></code></pre>
-<p>Check <code>rcshutdown_timeout</code> in <code>rc.conf</code> (default 90 seconds) against your service count and <code>immortal_halt_timeout</code> (default 30 seconds per service).</p>
+<p>FreeBSD ends the whole shutdown sequence after <code>rcshutdown_timeout</code> (90 seconds by default), which covers two services that each use their full <code>immortal_halt_timeout</code> (30 seconds) plus the 5-second probe. Raise it in <code>rc.conf</code> to fit your service count. To opt out of shutdown halting, run <code>sysrc immortal_halt_enable=NO</code>.</p>
 <h2 id="macos-launchd">macOS (launchd)</h2>
-<p>Create canonical, root-owned, non-group-writable directories once (because <code>/var</code> is a symlink on macOS and launchd has no pre-start hook):</p>
-<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">sudo</span><span class="z-20"> install</span><span class="z-29"> -d -m</span><span class="z-33"> 0755</span><span class="z-20"> /private/var/db/immortal/run /usr/local/etc/immortal</span></span></code></pre>
-<p>Install <code>contrib/launchd/run.immortal.immortaldir.plist</code> into <code>/Library/LaunchDaemons/</code>:</p>
+<p>macOS is supported as best effort and is not a server target. Become root with <code>sudo -i</code>, not plain <code>sudo</code>: <code>sudo</code> keeps your own home directory, which <code>immortalctl</code> refuses to search as root, so it reports a partial failure and exits <code>79</code>.</p>
+<p>Create the directories once, because launchd has no pre-start hook, and install the LaunchDaemon. Keep the <code>/private/var</code> spelling: <code>/var</code> is a symlink on macOS, and runtime roots must be canonical:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -d -m</span><span class="z-33"> 0755</span><span class="z-20"> /private/var/db/immortal /private/var/db/immortal/run</span></span>
+<span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -d -m</span><span class="z-33"> 0755</span><span class="z-20"> /usr/local/etc/immortal</span></span>
+<span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -m</span><span class="z-33"> 0644</span><span class="z-20"> contrib/launchd/run.immortal.immortaldir.plist</span><span class="z-15"> \</span></span>
+<span class="giallo-l"><span class="z-20">  /Library/LaunchDaemons/</span></span></code></pre>
+<p><code>run.immortal.immortaldir.plist</code> contains:</p>
 <pre class="giallo z-code" ><code data-lang="xml"><span class="giallo-l"><span class="z-23">&lt;?</span><span class="z-30">xml</span><span class="z-24"> version</span><span class="z-28">=</span><span class="z-15">&quot;</span><span class="z-20">1.0</span><span class="z-15">&quot;</span><span class="z-24"> encoding</span><span class="z-28">=</span><span class="z-15">&quot;</span><span class="z-20">UTF-8</span><span class="z-15">&quot;</span><span class="z-23">?&gt;</span></span>
 <span class="giallo-l"><span class="z-23">&lt;!</span><span class="z-15">DOCTYPE</span><span class="z-30"> plist</span><span class="z-28"> PUBLIC &quot;-//Apple//DTD PLIST 1.0//EN&quot; &quot;http://www.apple.com/DTDs/PropertyList-1.0.dtd&quot;</span><span class="z-23">&gt;</span></span>
 <span class="giallo-l"><span class="z-23">&lt;</span><span class="z-30">plist</span><span class="z-24"> version</span><span class="z-28">=</span><span class="z-15">&quot;</span><span class="z-20">1.0</span><span class="z-15">&quot;</span><span class="z-23">&gt;</span></span>
@@ -454,9 +468,18 @@
 <span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">integer</span><span class="z-23">&gt;</span><span>1</span><span class="z-23">&lt;/</span><span class="z-30">integer</span><span class="z-23">&gt;</span></span>
 <span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">key</span><span class="z-23">&gt;</span><span>AbandonProcessGroup</span><span class="z-23">&lt;/</span><span class="z-30">key</span><span class="z-23">&gt;</span></span>
 <span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">true</span><span class="z-23">/&gt;</span></span>
+<span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">key</span><span class="z-23">&gt;</span><span>StandardOutPath</span><span class="z-23">&lt;/</span><span class="z-30">key</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">string</span><span class="z-23">&gt;</span><span>/var/log/immortaldir.out.log</span><span class="z-23">&lt;/</span><span class="z-30">string</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">key</span><span class="z-23">&gt;</span><span>StandardErrorPath</span><span class="z-23">&lt;/</span><span class="z-30">key</span><span class="z-23">&gt;</span></span>
+<span class="giallo-l"><span class="z-23">  &lt;</span><span class="z-30">string</span><span class="z-23">&gt;</span><span>/var/log/immortaldir.err.log</span><span class="z-23">&lt;/</span><span class="z-30">string</span><span class="z-23">&gt;</span></span>
 <span class="giallo-l"><span class="z-23">&lt;/</span><span class="z-30">dict</span><span class="z-23">&gt;</span></span>
 <span class="giallo-l"><span class="z-23">&lt;/</span><span class="z-30">plist</span><span class="z-23">&gt;</span></span></code></pre>
-<p><code>AbandonProcessGroup</code> keeps independent service supervisors alive when <code>immortaldir</code> restarts.</p>
+<p>Start the manager:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">launchctl</span><span class="z-20"> bootstrap system /Library/LaunchDaemons/run.immortal.immortaldir.plist</span></span>
+<span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-20"> status</span></span></code></pre>
+<p><code>AbandonProcessGroup</code> keeps independent service supervisors alive when <code>immortaldir</code> restarts. launchd has no counterpart to the shutdown companions, so run <code>immortalctl halt --all</code> before a shutdown when services need an ordered stop.</p>
+<h2 id="upgrade-or-remove">Upgrade or remove</h2>
+<p><a href="/docs/guides/upgrading/#upgrade-between-releases">Upgrading</a> shows how to move to a newer release. <a rel="external" href="https://github.com/immortal/immortal/blob/develop/INSTALL.md">INSTALL.md</a>, which is also in every release archive, lists the removal and rollback steps for each platform.</p>
 <h2 id="boot-and-network-ordering">Boot and network ordering</h2>
 <p>Use host init ordering only to ensure filesystems and basic networking exist, then rely on each service's <a href="/docs/guides/readiness-and-hooks/#pre-start-checks-start-condition"><code>start_condition</code></a> for the exact resource it needs (default route, DNS, remote port, or mounted share). Interfaces and routes can appear or change well after boot.</p>
 
@@ -503,6 +526,11 @@
           </li>
           
           <li>
+            <a href="#upgrade-or-remove">Upgrade or remove</a>
+            
+          </li>
+          
+          <li>
             <a href="#boot-and-network-ordering">Boot and network ordering</a>
             
           </li>
@@ -532,7 +560,7 @@
         <a href="/security/">Security</a>
         <a href="https://github.com/immortal/fork">fork</a>
         <a href="https://github.com/immortal/immortal.run">Edit on GitHub</a>
-        <a href="https://github.com/immortal/immortal/blob/main/LICENSE">BSD-3-Clause</a>
+        <a href="https://github.com/immortal/immortal/blob/HEAD/LICENSE">BSD-3-Clause</a>
       </nav>
     </div>
   </footer>

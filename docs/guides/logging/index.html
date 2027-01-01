@@ -30,7 +30,7 @@
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/giallo.css">
-  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <link rel="stylesheet" href="/site.css?h=66b94f66905036c0294a">
   <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
@@ -265,7 +265,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -349,7 +349,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -419,6 +419,10 @@
 <li>With split <code>log.stdout</code> / <code>log.stderr</code>, each configured adapter runs with <code>--passthrough</code> into one shared kernel pipe, and any locally unselected stream writes directly into that same shared pipe.</li>
 <li>Local <code>timestamp: true</code> never alters bytes forwarded over <code>--passthrough</code>.</li>
 </ul>
+<h2 id="create-the-log-directory-first">Create the log directory first</h2>
+<p>Immortal creates log files, not their directories. Log adapters and the external <code>logger</code> run as the service's <code>user</code>, so that user must be able to write to the directory:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -d -m</span><span class="z-33"> 0755</span><span class="z-29"> -o</span><span class="z-20"> www /var/log/api</span></span></code></pre>
+<p>Without a writable directory the service still starts, but its log adapter keeps failing: <code>immortalctl</code> shows <code>LOGGER</code> as <code>backoff</code> and <code>LOGGER_LAST</code> as <code>exit:74</code>. The output waits in a kernel pipe, and a full pipe eventually blocks the service. Give services that run as different users separate log directories.</p>
 <h2 id="rotation-rules">Rotation rules</h2>
 <ul>
 <li><strong><code>age</code></strong>: Accepts bare seconds or <code>s</code>, <code>m</code>, <code>h</code>, <code>d</code>, <code>w</code> (e.g., <code>1d</code>, <code>12h</code>). Measured from the live file's creation time, so adapter restarts do not reset the clock.</li>
@@ -477,6 +481,11 @@
           </li>
           
           <li>
+            <a href="#create-the-log-directory-first">Create the log directory first</a>
+            
+          </li>
+          
+          <li>
             <a href="#rotation-rules">Rotation rules</a>
             
           </li>
@@ -516,7 +525,7 @@
         <a href="/security/">Security</a>
         <a href="https://github.com/immortal/fork">fork</a>
         <a href="https://github.com/immortal/immortal.run">Edit on GitHub</a>
-        <a href="https://github.com/immortal/immortal/blob/main/LICENSE">BSD-3-Clause</a>
+        <a href="https://github.com/immortal/immortal/blob/HEAD/LICENSE">BSD-3-Clause</a>
       </nav>
     </div>
   </footer>

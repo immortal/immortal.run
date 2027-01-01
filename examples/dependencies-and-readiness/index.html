@@ -30,7 +30,7 @@
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/giallo.css">
-  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <link rel="stylesheet" href="/site.css?h=66b94f66905036c0294a">
   <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
@@ -265,7 +265,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -349,7 +349,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -404,7 +404,7 @@
 <span class="giallo-l"><span class="z-30">    multiplier</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
 <span class="giallo-l"><span class="z-30">    jitter_percent</span><span class="z-15">:</span><span class="z-33"> 20</span></span>
 <span class="giallo-l"><span class="z-30">log</span><span class="z-15">:</span></span>
-<span class="giallo-l"><span class="z-30">  file</span><span class="z-15">:</span><span class="z-20"> /var/log/immortal/database.log</span></span>
+<span class="giallo-l"><span class="z-30">  file</span><span class="z-15">:</span><span class="z-20"> /var/log/database/database.log</span></span>
 <span class="giallo-l"><span class="z-30">  age</span><span class="z-15">:</span><span class="z-20"> 1d</span></span>
 <span class="giallo-l"><span class="z-30">  size</span><span class="z-15">:</span><span class="z-20"> 20MiB</span></span>
 <span class="giallo-l"><span class="z-30">  keep</span><span class="z-15">:</span><span class="z-33"> 7</span></span>
@@ -426,7 +426,7 @@
 <span class="giallo-l"><span class="z-30">      starts</span><span class="z-15">:</span><span class="z-33"> 5</span></span>
 <span class="giallo-l"><span class="z-30">      window_seconds</span><span class="z-15">:</span><span class="z-33"> 60</span></span>
 <span class="giallo-l"><span class="z-30">log</span><span class="z-15">:</span></span>
-<span class="giallo-l"><span class="z-30">  file</span><span class="z-15">:</span><span class="z-20"> /var/log/immortal/api.log</span></span>
+<span class="giallo-l"><span class="z-30">  file</span><span class="z-15">:</span><span class="z-20"> /var/log/api/api.log</span></span>
 <span class="giallo-l"><span class="z-30">  age</span><span class="z-15">:</span><span class="z-20"> 1d</span></span>
 <span class="giallo-l"><span class="z-30">  size</span><span class="z-15">:</span><span class="z-20"> 20MiB</span></span>
 <span class="giallo-l"><span class="z-30">  keep</span><span class="z-15">:</span><span class="z-33"> 7</span></span>
@@ -446,7 +446,7 @@
 <span class="giallo-l"><span class="z-30">    multiplier</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
 <span class="giallo-l"><span class="z-30">    jitter_percent</span><span class="z-15">:</span><span class="z-33"> 20</span></span>
 <span class="giallo-l"><span class="z-30">log</span><span class="z-15">:</span></span>
-<span class="giallo-l"><span class="z-30">  file</span><span class="z-15">:</span><span class="z-20"> /var/log/immortal/worker.log</span></span>
+<span class="giallo-l"><span class="z-30">  file</span><span class="z-15">:</span><span class="z-20"> /var/log/api/worker.log</span></span>
 <span class="giallo-l"><span class="z-30">  age</span><span class="z-15">:</span><span class="z-20"> 1d</span></span>
 <span class="giallo-l"><span class="z-30">  size</span><span class="z-15">:</span><span class="z-20"> 20MiB</span></span>
 <span class="giallo-l"><span class="z-30">  keep</span><span class="z-15">:</span><span class="z-33"> 7</span></span>
@@ -456,15 +456,16 @@
 <pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-5 z-i">#!/bin/sh</span></span>
 <span class="giallo-l"><span class="z-1">set</span><span class="z-29"> -eu</span></span>
 <span class="giallo-l"></span>
-<span class="giallo-l"><span class="z-5 z-i"># Run initialization checks or warm up before accepting traffic.</span></span>
+<span class="giallo-l"><span class="z-5 z-i"># Finish the slow work first: dependents start as soon as READY is written.</span></span>
 <span class="giallo-l"><span class="z-25">/usr/local/bin/api</span><span class="z-29"> --preflight</span></span>
 <span class="giallo-l"></span>
-<span class="giallo-l"><span class="z-5 z-i"># Notify immortal that this generation is Ready.</span></span>
 <span class="giallo-l"><span class="z-24">if</span><span class="z-15"> [</span><span class="z-24"> -n</span><span class="z-15"> &quot;${</span><span class="z-25">IMMORTAL_READY_FD</span><span class="z-15">:-}&quot; ];</span><span class="z-24"> then</span></span>
 <span class="giallo-l"><span class="z-1">  printf</span><span class="z-15"> &#39;</span><span class="z-20">READY\n</span><span class="z-15">&#39; &gt;&amp;&quot;</span><span class="z-25">$IMMORTAL_READY_FD</span><span class="z-15">&quot;</span></span>
 <span class="giallo-l"><span class="z-24">fi</span></span>
 <span class="giallo-l"></span>
-<span class="giallo-l"><span class="z-1">exec</span><span class="z-20"> /usr/local/bin/api</span><span class="z-29"> --foreground</span></span></code></pre><h3 id="python-application-snippet">Python application snippet</h3>
+<span class="giallo-l"><span class="z-1">exec</span><span class="z-20"> /usr/local/bin/api</span><span class="z-29"> --foreground</span></span></code></pre>
+<p>A wrapper can only report that its preparation is done, not that the program after <code>exec</code> is listening. When dependents need the socket, signal from the application itself.</p>
+<h3 id="python-application-snippet">Python application snippet</h3>
 <pre class="giallo z-code" ><code data-lang="python"><span class="giallo-l"><span class="z-14">import</span><span> os</span></span>
 <span class="giallo-l"></span>
 <span class="giallo-l"><span class="z-24">def</span><span class="z-13"> signal_ready</span><span class="z-18">()</span><span class="z-15"> -&gt;</span><span class="z-33"> None</span><span class="z-18">:</span></span>
@@ -476,8 +477,10 @@
 <span class="giallo-l"><span>    os</span><span class="z-15">.</span><span class="z-13">close</span><span class="z-18">(</span><span class="z-25">fd</span><span class="z-18">)</span></span></code></pre>
 <p>Call <code>signal_ready()</code> immediately after your listening socket is bound and ready to accept connections. Invalid bytes, premature EOF, or exceeding <code>timeout_seconds</code> fail that generation and trigger the configured restart policy.</p>
 <h2 id="validating-and-dry-running-the-directory">Validating and dry-running the directory</h2>
-<p><code>immortaldir</code> refuses a group- or world-writable definitions directory, so enforce explicit permissions first, validate every file, and preview the topological plan without touching runtime state:</p>
+<p><code>immortaldir</code> refuses a group- or world-writable definitions directory, so enforce explicit permissions first, create the log directories for each service user, validate every file, and preview the planned actions without touching runtime state:</p>
 <pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">chmod</span><span class="z-33"> 0755</span><span class="z-20"> /etc/immortal</span></span>
+<span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -d -m</span><span class="z-33"> 0755</span><span class="z-29"> -o</span><span class="z-20"> postgres /var/log/database</span></span>
+<span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -d -m</span><span class="z-33"> 0755</span><span class="z-29"> -o</span><span class="z-20"> www /var/log/api</span></span>
 <span class="giallo-l"><span class="z-24">for</span><span class="z-25"> def</span><span class="z-24"> in</span><span class="z-20"> /etc/immortal/*.yml</span><span class="z-15">;</span><span class="z-24"> do</span></span>
 <span class="giallo-l"><span class="z-25">  immortal</span><span class="z-29"> --config</span><span class="z-15"> &quot;</span><span class="z-25">$def</span><span class="z-15">&quot;</span><span class="z-29"> --check-config</span><span class="z-15"> &gt;</span><span class="z-20"> /dev/null</span></span>
 <span class="giallo-l"><span class="z-24">done</span></span>
@@ -569,7 +572,7 @@
         <a href="/security/">Security</a>
         <a href="https://github.com/immortal/fork">fork</a>
         <a href="https://github.com/immortal/immortal.run">Edit on GitHub</a>
-        <a href="https://github.com/immortal/immortal/blob/main/LICENSE">BSD-3-Clause</a>
+        <a href="https://github.com/immortal/immortal/blob/HEAD/LICENSE">BSD-3-Clause</a>
       </nav>
     </div>
   </footer>

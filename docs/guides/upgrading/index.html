@@ -7,13 +7,13 @@
   <meta name="theme-color" content="#0a0a0c">
   <meta name="format-detection" content="telephone=no">
   <script src="/theme.js?h=20117aee74ac58ce2112"></script>
-  <title>Upgrading definitions · immortal</title>
-  <meta name="description" content="Convert unversioned legacy YAML files to strict version 2 definitions and switch supervisors cleanly without duplicate processes.">
+  <title>Upgrading · immortal</title>
+  <meta name="description" content="Move between releases without interrupting services, and convert unversioned Go definitions to strict version 2.">
   <link rel="canonical" href="https://immortal.run/docs/guides/upgrading/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="immortal">
-  <meta property="og:title" content="Upgrading definitions · immortal">
-  <meta property="og:description" content="Convert unversioned legacy YAML files to strict version 2 definitions and switch supervisors cleanly without duplicate processes.">
+  <meta property="og:title" content="Upgrading · immortal">
+  <meta property="og:description" content="Move between releases without interrupting services, and convert unversioned Go definitions to strict version 2.">
   <meta property="og:url" content="https://immortal.run/docs/guides/upgrading/">
   <meta property="og:image" content="https://immortal.run/og-image.png">
   <meta property="og:image:type" content="image/png">
@@ -30,7 +30,7 @@
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/giallo.css">
-  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <link rel="stylesheet" href="/site.css?h=66b94f66905036c0294a">
   <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
@@ -265,7 +265,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/" aria-current="page">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/" aria-current="page">Upgrading</a></li>
       
     </ul>
   </div>
@@ -349,7 +349,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/" aria-current="page">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/" aria-current="page">Upgrading</a></li>
       
     </ul>
   </div>
@@ -379,12 +379,40 @@
 
       <header class="page-header">
         <p class="eyebrow">Guide</p>
-        <h1 id="page-title">Upgrading definitions</h1>
-        <p class="page-lead">Convert unversioned legacy YAML files to strict version 2 definitions and switch supervisors cleanly without duplicate processes.</p>
+        <h1 id="page-title">Upgrading</h1>
+        <p class="page-lead">Move between releases without interrupting services, and convert unversioned Go definitions to strict version 2.</p>
       </header>
 
-      <p>Immortal accepts only strict <code>version: 2</code> service definitions and uses a versioned, authenticated local control protocol. Unversioned definitions fail validation rather than guessing at intent, so you can convert and validate every service offline before switching over.</p>
-<h2 id="field-by-field-mapping">Field-by-field mapping</h2>
+      <h2 id="upgrade-between-releases">Upgrade between releases</h2>
+<p>Supervisors run independently of <code>immortaldir</code>. Replacing the executables and restarting the manager interrupts no service: each running supervisor keeps the program it was started with, and the new <code>immortalctl</code> controls it.</p>
+<p>Read the <a rel="external" href="https://github.com/immortal/immortal/blob/develop/CHANGELOG.md">changelog</a>, then <a href="/install/#1-install-the-four-executables">install the new executables</a> and the files from <code>contrib</code> over the old ones, and restart the manager:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-5 z-i"># Linux</span></span>
+<span class="giallo-l"><span class="z-25">systemctl</span><span class="z-20"> daemon-reload</span></span>
+<span class="giallo-l"><span class="z-25">systemctl</span><span class="z-20"> restart immortaldir</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-5 z-i"># FreeBSD</span></span>
+<span class="giallo-l"><span class="z-25">service</span><span class="z-20"> immortaldir restart</span></span></code></pre>
+<p>To move the services to the new version too, which stops and starts each of them, stop the manager, halt the services, and start the manager:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-5 z-i"># Linux: stopping immortal-halt halts every service</span></span>
+<span class="giallo-l"><span class="z-25">systemctl</span><span class="z-20"> stop immortaldir</span></span>
+<span class="giallo-l"><span class="z-25">systemctl</span><span class="z-20"> stop immortal-halt</span></span>
+<span class="giallo-l"><span class="z-25">systemctl</span><span class="z-20"> start immortaldir</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-5 z-i"># FreeBSD</span></span>
+<span class="giallo-l"><span class="z-25">service</span><span class="z-20"> immortaldir stop</span></span>
+<span class="giallo-l"><span class="z-25">service</span><span class="z-20"> immortal_halt stop</span></span>
+<span class="giallo-l"><span class="z-25">service</span><span class="z-20"> immortaldir start</span></span></code></pre>
+<p>On macOS, stop the manager and wait until launchd has removed it:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">launchctl</span><span class="z-20"> bootout system/run.immortal.immortaldir</span></span>
+<span class="giallo-l"><span class="z-24">while</span><span class="z-25"> launchctl</span><span class="z-20"> print system/run.immortal.immortaldir</span><span class="z-15"> &gt;</span><span class="z-20"> /dev/null</span><span class="z-15"> 2&gt;&amp;1;</span><span class="z-24"> do</span></span>
+<span class="giallo-l"><span class="z-25">  sleep</span><span class="z-33"> 1</span></span>
+<span class="giallo-l"><span class="z-24">done</span></span></code></pre>
+<p>Run <code>immortalctl halt --all</code> now if the services should move to the new version. Install the new files and start the manager again:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">launchctl</span><span class="z-20"> bootstrap system /Library/LaunchDaemons/run.immortal.immortaldir.plist</span></span></code></pre>
+<p>Until 1.0.0, a change in the second number, such as <code>0.25</code> to <code>0.26</code>, may break compatibility and the release notes say what to do. A change in the third number only fixes bugs. Only the latest release receives fixes. See the <a rel="external" href="https://github.com/immortal/immortal/blob/develop/VERSIONING.md">versioning policy</a>.</p>
+<h2 id="coming-from-the-go-release">Coming from the Go release</h2>
+<p>Releases up to 0.24.7 were written in Go. Version 0.25.0 replaces them and does not read their configuration. Immortal accepts only strict <code>version: 2</code> service definitions and uses a versioned, authenticated local control protocol. Unversioned definitions fail validation rather than guessing at intent, so you can convert and validate every service before switching over.</p>
+<h3 id="field-by-field-mapping">Field-by-field mapping</h3>
 <table><thead><tr><th>Legacy field</th><th>Version 2 field</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>cmd</code> (string)</td><td><code>command</code> (argv array)</td><td>Split arguments explicitly; add <code>/bin/sh -c</code> only when shell evaluation is intended.</td></tr>
 <tr><td><code>cwd</code>, <code>env</code>, <code>user</code></td><td><code>working_directory</code>, <code>environment</code>, <code>user</code></td><td><code>env</code> remains an input alias; choose <code>environment_mode: inherit</code> or <code>clear</code>.</td></tr>
@@ -397,7 +425,7 @@
 <tr><td><code>pid.parent</code>, <code>pid.child</code></td><td><code>pid_files.supervisor</code>, <code>pid_files.main</code></td><td>Atomic observation-only output, never process identity.</td></tr>
 <tr><td><code>pid.follow</code></td><td>Foreground mode or <code>descriptor-tracking</code></td><td>Numeric PID adoption is intentionally unsupported.</td></tr>
 </tbody></table>
-<h2 id="before-and-after-example">Before and after example</h2>
+<h3 id="before-and-after-example">Before and after example</h3>
 <p>An unversioned definition:</p>
 <pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span>---</span></span>
 <span class="giallo-l"><span class="z-30">cmd</span><span class="z-15">:</span><span class="z-20"> /usr/local/bin/api --foreground</span></span>
@@ -434,7 +462,7 @@
 <li>Write numbers and booleans <strong>without quotes</strong> in typed fields (<code>start_delay_seconds: 2</code>, <code>enabled: true</code>).</li>
 <li>Quote values inside <code>environment</code> when exact text preservation matters (e.g., <code>BUILD: "0010"</code>).</li>
 </ul>
-<h2 id="safe-upgrade-checklist">Safe upgrade checklist</h2>
+<h3 id="safe-upgrade-checklist">Safe upgrade checklist</h3>
 <ol>
 <li><strong>Convert into a staging directory</strong> while existing services keep running, then validate every file and preview the plan on the target host:</li>
 </ol>
@@ -454,7 +482,7 @@
 <ol start="4">
 <li><strong>Install all four binaries together</strong> (<code>immortal</code>, <code>immortaldir</code>, <code>immortallog</code>, <code>immortalctl</code>), treat runtime directories (<code>/run/immortal</code>, <code>/var/run/immortal</code>, or <code>/private/var/db/immortal/run</code>) as disposable state, and start the new <code>immortaldir</code> unit.</li>
 </ol>
-<h2 id="cli-spelling-updates">CLI spelling updates</h2>
+<h3 id="cli-spelling-updates">CLI spelling updates</h3>
 <ul>
 <li>Foreground shorthand is <code>-f</code> / <code>--foreground</code> (formerly <code>-n</code>).</li>
 <li>Direct-command service name is <code>-n SERVICE</code> / <code>--name SERVICE</code> (the ambiguous <code>-name</code> token is rejected).</li>
@@ -485,22 +513,24 @@
         <ol>
           
           <li>
-            <a href="#field-by-field-mapping">Field-by-field mapping</a>
+            <a href="#upgrade-between-releases">Upgrade between releases</a>
             
           </li>
           
           <li>
-            <a href="#before-and-after-example">Before and after example</a>
+            <a href="#coming-from-the-go-release">Coming from the Go release</a>
             
-          </li>
-          
-          <li>
-            <a href="#safe-upgrade-checklist">Safe upgrade checklist</a>
-            
-          </li>
-          
-          <li>
-            <a href="#cli-spelling-updates">CLI spelling updates</a>
+            <ol>
+              
+              <li><a href="#field-by-field-mapping">Field-by-field mapping</a></li>
+              
+              <li><a href="#before-and-after-example">Before and after example</a></li>
+              
+              <li><a href="#safe-upgrade-checklist">Safe upgrade checklist</a></li>
+              
+              <li><a href="#cli-spelling-updates">CLI spelling updates</a></li>
+              
+            </ol>
             
           </li>
           
@@ -529,7 +559,7 @@
         <a href="/security/">Security</a>
         <a href="https://github.com/immortal/fork">fork</a>
         <a href="https://github.com/immortal/immortal.run">Edit on GitHub</a>
-        <a href="https://github.com/immortal/immortal/blob/main/LICENSE">BSD-3-Clause</a>
+        <a href="https://github.com/immortal/immortal/blob/HEAD/LICENSE">BSD-3-Clause</a>
       </nav>
     </div>
   </footer>

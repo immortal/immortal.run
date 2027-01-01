@@ -30,7 +30,7 @@
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/giallo.css">
-  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <link rel="stylesheet" href="/site.css?h=66b94f66905036c0294a">
   <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
@@ -265,7 +265,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -349,7 +349,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -385,7 +385,7 @@
 
       <p>Immortal accepts one strict configuration schema: <code>version: 2</code>. The version marker is mandatory, unknown fields fail validation, commands are explicit argv arrays, durations state their unit, and every nested policy is typed.</p>
 <h2 id="complete-schema-example">Complete schema example</h2>
-<p>Every section below except <code>version</code> and <code>command</code> has safe defaults:</p>
+<p>Every section below except <code>version</code> and <code>command</code> is optional. A hook or condition needs its own <code>timeout_seconds</code>:</p>
 <pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span>---</span></span>
 <span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
 <span class="giallo-l"><span class="z-30">enabled</span><span class="z-15">:</span><span class="z-33"> true</span></span>
@@ -433,13 +433,13 @@
 <span class="giallo-l"></span>
 <span class="giallo-l"><span class="z-30">log</span><span class="z-15">:</span></span>
 <span class="giallo-l"><span class="z-30">  stdout</span><span class="z-15">:</span></span>
-<span class="giallo-l"><span class="z-30">    file</span><span class="z-15">:</span><span class="z-20"> /var/log/api.log</span></span>
+<span class="giallo-l"><span class="z-30">    file</span><span class="z-15">:</span><span class="z-20"> /var/log/api/api.log</span></span>
 <span class="giallo-l"><span class="z-30">    age</span><span class="z-15">:</span><span class="z-20"> 1d</span></span>
 <span class="giallo-l"><span class="z-30">    keep</span><span class="z-15">:</span><span class="z-33"> 7</span></span>
 <span class="giallo-l"><span class="z-30">    size</span><span class="z-15">:</span><span class="z-20"> 10MiB</span></span>
 <span class="giallo-l"><span class="z-30">    timestamp</span><span class="z-15">:</span><span class="z-33"> true</span></span>
 <span class="giallo-l"><span class="z-30">  stderr</span><span class="z-15">:</span></span>
-<span class="giallo-l"><span class="z-30">    file</span><span class="z-15">:</span><span class="z-20"> /var/log/api.err</span></span>
+<span class="giallo-l"><span class="z-30">    file</span><span class="z-15">:</span><span class="z-20"> /var/log/api/api.err</span></span>
 <span class="giallo-l"><span class="z-30">    age</span><span class="z-15">:</span><span class="z-20"> 1d</span></span>
 <span class="giallo-l"><span class="z-30">    keep</span><span class="z-15">:</span><span class="z-33"> 7</span></span>
 <span class="giallo-l"><span class="z-30">    size</span><span class="z-15">:</span><span class="z-20"> 10MiB</span></span>
@@ -493,9 +493,10 @@
 <ul>
 <li><code>max_retries</code> counts restarts <em>after</em> the initial start. Absent limits mean retry forever.</li>
 <li><code>burst</code> requires both <code>starts</code> and <code>window_seconds</code> to be nonzero; start history is bounded by <code>starts</code>.</li>
+<li>Exhausting a limit leaves the supervisor in <code>Failed</code> until an operator starts the service again.</li>
 <li><code>success_exit_codes</code> cannot be empty.</li>
 <li>Lifecycle, readiness, and condition deadlines are capped at 24 hours; scheduled delays and backoffs are capped at one year.</li>
-<li>When <code>restart.policy</code> stops restarting a service (<code>never</code>, or a success exit code under <code>on-failure</code>), the supervisor stays running in <code>Down</code> unless <code>exit_when_done: true</code> is set, in which case it drains its log graph and exits.</li>
+<li>When <code>restart.policy</code> stops restarting a service (<code>never</code>, or a success exit code under <code>on-failure</code>), the supervisor stays running in <code>Down</code> unless <code>exit_when_done: true</code> is set, in which case it drains its log graph and exits: with <code>0</code> after success, or <code>75</code> after exhausting a limit. Use <code>exit_when_done</code> with <code>immortal</code> directly. <code>immortaldir</code> would find the supervisor missing and start the job again at its next scan.</li>
 </ul>
 
 
@@ -570,7 +571,7 @@
         <a href="/security/">Security</a>
         <a href="https://github.com/immortal/fork">fork</a>
         <a href="https://github.com/immortal/immortal.run">Edit on GitHub</a>
-        <a href="https://github.com/immortal/immortal/blob/main/LICENSE">BSD-3-Clause</a>
+        <a href="https://github.com/immortal/immortal/blob/HEAD/LICENSE">BSD-3-Clause</a>
       </nav>
     </div>
   </footer>

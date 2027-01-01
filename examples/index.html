@@ -30,7 +30,7 @@
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/giallo.css">
-  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <link rel="stylesheet" href="/site.css?h=66b94f66905036c0294a">
   <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
@@ -264,7 +264,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -348,7 +348,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -370,7 +370,7 @@
         <p class="page-lead">Copy-pasteable, schema-validated version 2 service definitions, multi-service stacks, hooks, logging pipelines, and CLI workflows.</p>
       </header>
       <p>Every YAML example in this section follows Immortal's strict <code>version: 2</code> schema: explicit <code>---</code> document markers, exact <code>command</code> argv arrays without implicit shell parsing, typed numeric and boolean fields, and explicit rotation units.</p>
-<p>Validate any definition offline before deploying it, or preview an entire directory plan without touching runtime state:</p>
+<p>Paths, users, and programs are placeholders: adapt them, and <a href="/docs/guides/logging/#create-the-log-directory-first">create each log directory</a>, writable by the service user, before the first start. Validate a definition on the host that will run it, or preview an entire directory plan without touching runtime state:</p>
 <pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortal</span><span class="z-29"> --config</span><span class="z-20"> /etc/immortal/api.yml</span><span class="z-29"> --check-config</span></span>
 <span class="giallo-l"><span class="z-25">immortaldir</span><span class="z-29"> --once --dry-run</span><span class="z-20"> /etc/immortal</span></span></code></pre>
 <p>Every example page here is plain Markdown — if you have a production-tested definition or recipe to share, pull requests to <a rel="external" href="https://github.com/immortal/immortal.run">immortal.run</a> are welcome.</p>
@@ -415,7 +415,7 @@
         <a href="/security/">Security</a>
         <a href="https://github.com/immortal/fork">fork</a>
         <a href="https://github.com/immortal/immortal.run">Edit on GitHub</a>
-        <a href="https://github.com/immortal/immortal/blob/main/LICENSE">BSD-3-Clause</a>
+        <a href="https://github.com/immortal/immortal/blob/HEAD/LICENSE">BSD-3-Clause</a>
       </nav>
     </div>
   </footer>

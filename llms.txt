@@ -27,6 +27,8 @@
 - Validate any definition before deploying: `immortal --config service.yml --check-config`.
 - Preview a directory plan without mutating runtime state: `immortaldir --once --dry-run /etc/immortal`.
 - Install `immortallog` alongside `immortal` unless every definition specifies a custom `log_adapter`.
+- Do not set `exit_when_done: true` in definitions managed by `immortaldir`: the next scan would run the finished job again. Use it only with `immortal --config`.
+- Log adapters run as the service `user`. Create log directories writable by that user before starting a service; a missing or unwritable directory keeps its log adapter failing (`LOGGER_LAST` `exit:74`).
 - Prefer foreground execution (`process_mode: foreground`). For software that cannot stay in the foreground, use `process_mode: descriptor-tracking` (`IMMORTAL_LIFETIME_FD=4`) with bounded `stop` and `reload` hooks; numeric PID adoption (`pid.follow`) is not supported.
 - System runtime roots: `/run/immortal` (Linux), `/var/run/immortal` (FreeBSD), `/private/var/db/immortal/run` (macOS). User runtime root: `$HOME/.immortal` (mode `0700`).
 - Control sockets authorize only `root` or the socket owner via kernel peer credentials.
@@ -53,5 +55,5 @@
 - [Descriptor tracking](https://immortal.run/docs/guides/descriptor-tracking/)
 - [Init-system integration](https://immortal.run/docs/guides/init-integration/)
 - [Process safety and fork](https://immortal.run/docs/guides/process-safety/)
-- [Upgrading definitions](https://immortal.run/docs/guides/upgrading/)
+- [Upgrading releases and Go definitions](https://immortal.run/docs/guides/upgrading/)
 - [Security & trust model](https://immortal.run/security/)

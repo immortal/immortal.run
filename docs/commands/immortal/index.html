@@ -30,7 +30,7 @@
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/giallo.css">
-  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <link rel="stylesheet" href="/site.css?h=66b94f66905036c0294a">
   <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
@@ -265,7 +265,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -349,7 +349,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -395,12 +395,12 @@
 <tr><td><code>-f</code>, <code>--foreground</code></td><td>—</td><td>Stay in the foreground instead of performing checked double-fork daemonization.</td></tr>
 <tr><td><code>--control-dir</code></td><td><code>DIR</code></td><td>Own <code>DIR</code> as this service's exact runtime directory and serve <code>immortal.sock</code> there.</td></tr>
 <tr><td><code>-n</code>, <code>--name</code></td><td><code>SERVICE</code></td><td>Service name under <code>$HOME/.immortal</code>. Required for direct commands unless <code>--control-dir</code> is set.</td></tr>
-<tr><td><code>-r</code>, <code>--retries</code></td><td><code>COUNT</code></td><td>Restarts after the initial start before exiting (<code>-1</code> means never exit; default <code>-1</code>).</td></tr>
+<tr><td><code>-r</code>, <code>--retries</code></td><td><code>COUNT</code></td><td>Restarts allowed after the initial start (default <code>-1</code>, unlimited). When they are used up, the supervisor stays available in <code>Failed</code>.</td></tr>
 <tr><td><code>-w</code>, <code>--wait</code></td><td><code>SECONDS</code></td><td>Delay only the first start by <code>SECONDS</code> (up to one year).</td></tr>
 <tr><td><code>-d</code>, <code>--working-dir</code></td><td><code>DIR</code></td><td>Change to <code>DIR</code> before executing the command.</td></tr>
 <tr><td><code>-u</code>, <code>--user</code></td><td><code>USER</code></td><td>Execute the supervised command as <code>USER</code>.</td></tr>
 <tr><td><code>-e</code>, <code>--env-dir</code></td><td><code>DIR</code></td><td>Snapshot environment variables from regular files in <code>DIR</code> before daemonization.</td></tr>
-<tr><td><code>-l</code>, <code>--logfile</code></td><td><code>FILE</code></td><td>Write combined <code>stdout</code>/<code>stderr</code> to <code>FILE</code> (1 MiB rotation, 7 archives).</td></tr>
+<tr><td><code>-l</code>, <code>--logfile</code></td><td><code>FILE</code></td><td>Write combined <code>stdout</code>/<code>stderr</code> to <code>FILE</code> (1 MiB rotation, 7 archives). Its directory must exist and be writable by the service user.</td></tr>
 <tr><td><code>--logger</code></td><td><code>PROGRAM [ARGS]... --</code></td><td>Pipe combined <code>stdout</code>/<code>stderr</code> to an exact external logger argv; terminate with <code>--</code>.</td></tr>
 <tr><td><code>-p</code>, <code>--child-pid</code></td><td><code>PIDFILE</code></td><td>Write the supervised child PID to <code>PIDFILE</code> (observation-only metadata).</td></tr>
 <tr><td><code>-P</code>, <code>--supervisor-pid</code></td><td><code>PIDFILE</code></td><td>Write the supervisor PID to <code>PIDFILE</code> (observation-only metadata).</td></tr>
@@ -512,7 +512,7 @@
         <a href="/security/">Security</a>
         <a href="https://github.com/immortal/fork">fork</a>
         <a href="https://github.com/immortal/immortal.run">Edit on GitHub</a>
-        <a href="https://github.com/immortal/immortal/blob/main/LICENSE">BSD-3-Clause</a>
+        <a href="https://github.com/immortal/immortal/blob/HEAD/LICENSE">BSD-3-Clause</a>
       </nav>
     </div>
   </footer>

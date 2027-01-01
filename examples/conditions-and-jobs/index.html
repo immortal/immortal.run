@@ -30,7 +30,7 @@
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/giallo.css">
-  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <link rel="stylesheet" href="/site.css?h=66b94f66905036c0294a">
   <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
@@ -265,7 +265,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -349,7 +349,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -380,7 +380,7 @@
         <p class="page-lead">Wait for network or external resources with start_condition, run retry-until-success jobs, and react to exits with post_exit.</p>
       </header>
 
-      <p>Immortal separates external preconditions (<code>start_condition</code>), finite/retry-until-success jobs (<code>exit_when_done</code>), and exit cleanup (<code>post_exit</code>) into bounded, independent contracts.</p>
+      <p>Immortal separates external preconditions (<code>start_condition</code>), retry-until-success jobs (<code>restart.limits</code>), and exit cleanup (<code>post_exit</code>) into bounded, independent contracts.</p>
 <h2 id="wait-for-a-default-network-route-start-condition">Wait for a default network route (<code>start_condition</code>)</h2>
 <p>Use <code>start_condition</code> when a service needs connectivity — such as a DHCP-assigned default route — before starting. The check runs before every generation with its own backoff and <strong>never</strong> consumes the service's restart limits:</p>
 <pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span class="z-5 z-i"># /etc/immortal/sync-agent.yml</span></span>
@@ -421,8 +421,8 @@
 <span class="giallo-l"><span class="z-30">  limits</span><span class="z-15">:</span></span>
 <span class="giallo-l"><span class="z-30">    burst</span><span class="z-15">:</span></span>
 <span class="giallo-l"><span class="z-30">      starts</span><span class="z-15">:</span><span class="z-33"> 5</span></span>
-<span class="giallo-l"><span class="z-30">      window_seconds</span><span class="z-15">:</span><span class="z-33"> 60</span></span></code></pre><h2 id="retry-until-success-job-exit-when-done-true">Retry-until-success job (<code>exit_when_done: true</code>)</h2>
-<p>Combine <code>policy: on-failure</code>, <code>success_exit_codes</code>, <code>max_retries</code>, and <code>exit_when_done: true</code> to run a bounded task such as a schema migration or bootstrap job that retries on failure and exits the supervisor once it succeeds (or exhausts retries):</p>
+<span class="giallo-l"><span class="z-30">      window_seconds</span><span class="z-15">:</span><span class="z-33"> 60</span></span></code></pre><h2 id="retry-until-success-job">Retry-until-success job</h2>
+<p>Combine <code>policy: on-failure</code> with retry limits for a bounded task, such as a schema migration, that retries on failure and stops once it succeeds:</p>
 <pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span class="z-5 z-i"># /etc/immortal/migrate-db.yml</span></span>
 <span class="giallo-l"><span>---</span></span>
 <span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
@@ -433,7 +433,6 @@
 <span class="giallo-l"><span class="z-30">restart</span><span class="z-15">:</span></span>
 <span class="giallo-l"><span class="z-30">  policy</span><span class="z-15">:</span><span class="z-20"> on-failure</span></span>
 <span class="giallo-l"><span class="z-30">  success_exit_codes</span><span class="z-15">: [</span><span class="z-33">0</span><span class="z-15">]</span></span>
-<span class="giallo-l"><span class="z-30">  exit_when_done</span><span class="z-15">:</span><span class="z-33"> true</span></span>
 <span class="giallo-l"><span class="z-30">  limits</span><span class="z-15">:</span></span>
 <span class="giallo-l"><span class="z-30">    max_retries</span><span class="z-15">:</span><span class="z-33"> 5</span></span>
 <span class="giallo-l"><span class="z-30">    max_elapsed_seconds</span><span class="z-15">:</span><span class="z-33"> 300</span></span>
@@ -443,22 +442,25 @@
 <span class="giallo-l"><span class="z-30">    multiplier</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
 <span class="giallo-l"><span class="z-30">    jitter_percent</span><span class="z-15">:</span><span class="z-33"> 20</span></span>
 <span class="giallo-l"><span class="z-30">log</span><span class="z-15">:</span></span>
-<span class="giallo-l"><span class="z-30">  file</span><span class="z-15">:</span><span class="z-20"> /var/log/immortal/migrate-db.log</span></span>
+<span class="giallo-l"><span class="z-30">  file</span><span class="z-15">:</span><span class="z-20"> /var/log/api/migrate-db.log</span></span>
 <span class="giallo-l"><span class="z-30">  size</span><span class="z-15">:</span><span class="z-20"> 5MiB</span></span>
 <span class="giallo-l"><span class="z-30">  keep</span><span class="z-15">:</span><span class="z-33"> 5</span></span>
-<span class="giallo-l"><span class="z-30">  timestamp</span><span class="z-15">:</span><span class="z-33"> true</span></span></code></pre><h2 id="run-once-task-policy-never">Run-once task (<code>policy: never</code>)</h2>
-<p>To execute a command a single time and exit the supervisor cleanly after draining logs:</p>
-<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span class="z-5 z-i"># /etc/immortal/warm-cache.yml</span></span>
+<span class="giallo-l"><span class="z-30">  timestamp</span><span class="z-15">:</span><span class="z-33"> true</span></span></code></pre>
+<p>After success the service stays <code>Down</code> and <code>immortaldir</code> leaves it alone; after the last retry it stays <code>Failed</code>. Run it again with <code>immortalctl once migrate-db</code>. A job that ends within a fraction of a second may finish before these commands see it running; they then report <code>lifecycle deadline exceeded</code> although it ran, and <code>LAST</code> in <code>immortalctl status</code> shows its real result. The job also runs at every boot, so it must be safe to repeat.</p>
+<blockquote>
+<p>Do not add <code>exit_when_done: true</code> to a definition managed by <code>immortaldir</code>. The supervisor would exit, and the next scan, at most 30 seconds later, would run the job again.</p>
+</blockquote>
+<h2 id="run-a-job-and-wait-for-its-result-exit-when-done-true">Run a job and wait for its result (<code>exit_when_done: true</code>)</h2>
+<p>With <code>immortal</code> itself, <code>exit_when_done: true</code> ends the supervisor when the job is done. In the foreground this gives a script the result: <code>0</code> after success, <code>75</code> after the last retry.</p>
+<pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span class="z-5 z-i"># /srv/jobs/warm-cache.yml</span></span>
 <span class="giallo-l"><span>---</span></span>
 <span class="giallo-l"><span class="z-30">version</span><span class="z-15">:</span><span class="z-33"> 2</span></span>
 <span class="giallo-l"><span class="z-30">command</span><span class="z-15">: [</span><span class="z-20">/usr/local/bin/warm-cache</span><span class="z-15">]</span></span>
 <span class="giallo-l"><span class="z-30">restart</span><span class="z-15">:</span></span>
-<span class="giallo-l"><span class="z-30">  policy</span><span class="z-15">:</span><span class="z-20"> never</span></span>
-<span class="giallo-l"><span class="z-30">  exit_when_done</span><span class="z-15">:</span><span class="z-33"> true</span></span></code></pre>
-<blockquote>
-<p>Without <code>exit_when_done: true</code>, a supervisor whose restart policy stops restarting remains running in <code>Down</code> so you can inspect its status or trigger another run with <code>immortalctl once &lt;service&gt;</code>.</p>
-</blockquote>
-<h2 id="post-exit-cleanup-alerting-post-exit">Post-exit cleanup &amp; alerting (<code>post_exit</code>)</h2>
+<span class="giallo-l"><span class="z-30">  policy</span><span class="z-15">:</span><span class="z-20"> on-failure</span></span>
+<span class="giallo-l"><span class="z-30">  exit_when_done</span><span class="z-15">:</span><span class="z-33"> true</span></span>
+<span class="giallo-l"><span class="z-30">  limits</span><span class="z-15">:</span></span>
+<span class="giallo-l"><span class="z-30">    max_retries</span><span class="z-15">:</span><span class="z-33"> 3</span></span></code></pre><pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortal</span><span class="z-29"> -f --config</span><span class="z-20"> /srv/jobs/warm-cache.yml</span></span></code></pre><h2 id="post-exit-cleanup-alerting-post-exit">Post-exit cleanup &amp; alerting (<code>post_exit</code>)</h2>
 <p><code>post_exit</code> runs in its own isolated process group after each generation finishes and before the supervisor publishes its next state:</p>
 <pre class="giallo z-code" ><code data-lang="yaml"><span class="giallo-l"><span class="z-5 z-i"># /etc/immortal/api-with-hook.yml</span></span>
 <span class="giallo-l"><span>---</span></span>
@@ -486,7 +488,7 @@
 <span class="giallo-l"><span class="z-5 z-i"># Log non-clean exits to syslog with full generation context.</span></span>
 <span class="giallo-l"><span class="z-24">if</span><span class="z-15"> [ &quot;${</span><span class="z-25">IMMORTAL_EXIT_KIND</span><span class="z-15">:-}&quot;</span><span class="z-24"> !=</span><span class="z-15"> &quot;</span><span class="z-20">exit</span><span class="z-15">&quot; ] || [ &quot;${</span><span class="z-25">IMMORTAL_EXIT_STATUS</span><span class="z-15">:-</span><span class="z-25">0</span><span class="z-15">}&quot;</span><span class="z-24"> !=</span><span class="z-15"> &quot;</span><span class="z-20">0</span><span class="z-15">&quot; ];</span><span class="z-24"> then</span></span>
 <span class="giallo-l"><span class="z-25">  /usr/bin/logger</span><span class="z-29"> -t</span><span class="z-20"> api-post-exit</span><span class="z-15"> \</span></span>
-<span class="giallo-l"><span class="z-15">    &quot;</span><span class="z-20">gen=</span><span class="z-15">${</span><span class="z-25">IMMORTAL_GENERATION</span><span class="z-15">:-</span><span class="z-20">?</span><span class="z-15">}</span><span class="z-20"> kind=</span><span class="z-15">${</span><span class="z-25">IMMORTAL_EXIT_KIND</span><span class="z-15">:-</span><span class="z-20">?</span><span class="z-15">}</span><span class="z-20"> status=</span><span class="z-15">${</span><span class="z-25">IMMORTAL_EXIT_STATUS</span><span class="z-15">:-</span><span class="z-20">?</span><span class="z-15">}</span><span class="z-20"> start_failed=</span><span class="z-15">${</span><span class="z-25">IMMORTAL_START_FAILED</span><span class="z-15">:-</span><span class="z-25">false</span><span class="z-15">}</span><span class="z-20"> readiness_failed=</span><span class="z-15">${</span><span class="z-25">IMMORTAL_READINESS_FAILED</span><span class="z-15">:-</span><span class="z-25">false</span><span class="z-15">}&quot;</span></span>
+<span class="giallo-l"><span class="z-15">    &quot;</span><span class="z-20">gen=</span><span class="z-15">${</span><span class="z-25">IMMORTAL_GENERATION</span><span class="z-15">:-</span><span class="z-20">?</span><span class="z-15">}</span><span class="z-20"> kind=</span><span class="z-15">${</span><span class="z-25">IMMORTAL_EXIT_KIND</span><span class="z-15">:-</span><span class="z-20">?</span><span class="z-15">}</span><span class="z-20"> status=</span><span class="z-15">${</span><span class="z-25">IMMORTAL_EXIT_STATUS</span><span class="z-15">:-</span><span class="z-20">?</span><span class="z-15">}</span><span class="z-20"> start_failed=</span><span class="z-15">${</span><span class="z-25">IMMORTAL_START_FAILED</span><span class="z-15">:-</span><span class="z-25">0</span><span class="z-15">}</span><span class="z-20"> readiness_failed=</span><span class="z-15">${</span><span class="z-25">IMMORTAL_READINESS_FAILED</span><span class="z-15">:-</span><span class="z-25">0</span><span class="z-15">}&quot;</span></span>
 <span class="giallo-l"><span class="z-24">fi</span></span></code></pre>
 <p>A failing <code>post_exit</code> hook never overwrites the service's own exit result, and exceeding <code>timeout_seconds</code> kills and reaps the hook's process group cleanly.</p>
 
@@ -523,12 +525,12 @@
           </li>
           
           <li>
-            <a href="#retry-until-success-job-exit-when-done-true">Retry-until-success job (exit_when_done: true)</a>
+            <a href="#retry-until-success-job">Retry-until-success job</a>
             
           </li>
           
           <li>
-            <a href="#run-once-task-policy-never">Run-once task (policy: never)</a>
+            <a href="#run-a-job-and-wait-for-its-result-exit-when-done-true">Run a job and wait for its result (exit_when_done: true)</a>
             
           </li>
           
@@ -562,7 +564,7 @@
         <a href="/security/">Security</a>
         <a href="https://github.com/immortal/fork">fork</a>
         <a href="https://github.com/immortal/immortal.run">Edit on GitHub</a>
-        <a href="https://github.com/immortal/immortal/blob/main/LICENSE">BSD-3-Clause</a>
+        <a href="https://github.com/immortal/immortal/blob/HEAD/LICENSE">BSD-3-Clause</a>
       </nav>
     </div>
   </footer>

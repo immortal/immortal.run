@@ -30,7 +30,7 @@
   <link rel="preload" href="/fonts/JetBrainsMono-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/giallo.css">
-  <link rel="stylesheet" href="/site.css?h=dfa69f6b1513070fdf0a">
+  <link rel="stylesheet" href="/site.css?h=66b94f66905036c0294a">
   <script src="/site.js?h=a8febbb6e7da5688cdcc" defer></script>
   
 </head>
@@ -265,7 +265,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -349,7 +349,7 @@
       
       <li><a href="/docs/guides/process-safety/">Process safety &amp; fork</a></li>
       
-      <li><a href="/docs/guides/upgrading/">Upgrading definitions</a></li>
+      <li><a href="/docs/guides/upgrading/">Upgrading</a></li>
       
     </ul>
   </div>
@@ -392,10 +392,10 @@
 <tr><td><code>start</code></td><td><code>SERVICE | --all</code></td><td>Start a stopped or failed service; waits for <code>Ready</code>.</td></tr>
 <tr><td><code>stop</code></td><td><code>SERVICE | --all</code></td><td>Stop a service while keeping its supervisor running; waits for <code>Down</code>.</td></tr>
 <tr><td><code>restart</code></td><td><code>SERVICE | --all</code></td><td>Restart a service without replacing its supervisor; waits for a new <code>Ready</code> generation.</td></tr>
-<tr><td><code>once</code></td><td><code>SERVICE | --all</code></td><td>Start a service once without restarting after exit.</td></tr>
+<tr><td><code>once</code></td><td><code>SERVICE | --all</code></td><td>Start a service once without restarting after exit; waits until it has run and is <code>Down</code> again.</td></tr>
 <tr><td><code>exit</code></td><td><code>SERVICE | --all</code></td><td>Exit the supervisor cleanly while detaching a foreground unlogged service.</td></tr>
 <tr><td><code>halt</code></td><td><code>SERVICE | --all</code></td><td>Stop the service, drain its logging pipeline, and exit its supervisor; waits until the socket disappears.</td></tr>
-<tr><td><code>signal</code></td><td><code>SIGNAL [--scope main|group] (SERVICE | --all)</code></td><td>Deliver a named POSIX signal (<code>alrm</code>, <code>cont</code>, <code>hup</code>, <code>int</code>, <code>kill</code>, <code>quit</code>, <code>stop</code>, <code>term</code>, <code>ttin</code>, <code>ttou</code>, <code>usr1</code>, <code>usr2</code>, <code>winch</code>).</td></tr>
+<tr><td><code>signal</code></td><td><code>SIGNAL [--scope main|group] (SERVICE | --all)</code></td><td>Deliver a named POSIX signal to the main process or its whole group (<code>alrm</code>, <code>cont</code>, <code>hup</code>, <code>int</code>, <code>kill</code>, <code>quit</code>, <code>stop</code>, <code>term</code>, <code>ttin</code>, <code>ttou</code>, <code>usr1</code>, <code>usr2</code>, <code>winch</code>).</td></tr>
 </tbody></table>
 <h2 id="global-options">Global options</h2>
 <table><thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead><tbody>
@@ -414,7 +414,29 @@
 <li><strong>User root</strong>: <code>$HOME/.immortal</code>.</li>
 </ul>
 <p>If a service name exists in both scopes, <code>immortalctl status</code> displays both rows with their <code>SCOPE</code> column, while any mutation (<code>stop</code>, <code>restart</code>, <code>signal</code>, etc.) refuses ambiguity until you specify <code>--runtime-scope system</code> or <code>--runtime-scope user</code>.</p>
-<h2 id="shorthand-signal-aliases">Shorthand signal aliases</h2>
+<h2 id="reading-status">Reading status</h2>
+<p>The table is tab-separated so that <code>cut</code> and <code>awk</code> can read it. <code>--output json</code> returns an array with one object per service and the same information:</p>
+<table><thead><tr><th>Column</th><th>JSON field</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>SCOPE</code>, <code>SERVICE</code></td><td><code>scope</code>, <code>service</code></td><td><code>system</code>, <code>user</code>, or <code>custom</code> runtime root, and the service name.</td></tr>
+<tr><td><code>RESULT</code></td><td><code>result</code></td><td><code>ok</code>, or why this service could not be read or changed.</td></tr>
+<tr><td><code>SUPERVISOR</code>, <code>MAIN</code></td><td><code>supervisor_pid</code>, <code>main_pid</code></td><td>Process identifiers of the supervisor and the service.</td></tr>
+<tr><td><code>GENERATION</code></td><td><code>generation</code></td><td>Increases each time the service is started.</td></tr>
+<tr><td><code>DESIRED</code>, <code>STATE</code></td><td><code>desired</code>, <code>state</code></td><td>What was asked for, and the current state, such as <code>ready</code>, <code>backoff</code>, <code>down</code>, or <code>failed</code>.</td></tr>
+<tr><td><code>READINESS</code></td><td><code>readiness</code></td><td>Readiness of the current generation.</td></tr>
+<tr><td><code>UP</code>, <code>DOWN</code></td><td><code>uptime_seconds</code>, <code>down_seconds</code></td><td>Seconds in the current condition.</td></tr>
+<tr><td><code>STARTS</code>, <code>FAILURES</code></td><td><code>starts</code>, <code>failures</code></td><td>Counters since the supervisor started.</td></tr>
+<tr><td><code>LAST</code></td><td><code>last_result</code></td><td>How the previous generation ended, such as <code>exit:1</code> or <code>signal:15</code>.</td></tr>
+<tr><td><code>BACKOFF</code></td><td><code>backoff_seconds</code></td><td>Delay before the next start.</td></tr>
+<tr><td><code>LOGGER</code>, <code>LOGGER_LAST</code></td><td><code>logger</code>, <code>logger_last_result</code></td><td>Health of the logging processes and their latest failure.</td></tr>
+<tr><td><code>COMMAND</code>, <code>MESSAGE</code></td><td><code>command</code>, <code>message</code></td><td>Exact argv, and the state or failure in words.</td></tr>
+</tbody></table>
+<h3 id="when-a-service-is-not-running">When a service is not running</h3>
+<p><code>LAST</code>, <code>LOGGER_LAST</code>, and <code>MESSAGE</code> name the cause, also for a daemonized supervisor:</p>
+<ul>
+<li><code>spawn-failed:execute:os-error:2</code> in <code>LAST</code>: the program never started. <code>MESSAGE</code> adds the reason, here <code>No such file or directory</code>.</li>
+<li><code>exit:74</code> in <code>LOGGER_LAST</code> with <code>LOGGER</code> in <code>backoff</code>: the log file cannot be written, for example because its directory does not exist or the service user may not write to it.</li>
+</ul>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-29"> --output</span><span class="z-20"> json status api</span><span class="z-15"> |</span><span class="z-25"> jq</span><span class="z-29"> -r</span><span class="z-15"> &#39;</span><span class="z-20">.[] | .last_result, .logger_last_result, .message</span><span class="z-15">&#39;</span></span></code></pre><h2 id="shorthand-signal-aliases">Shorthand signal aliases</h2>
 <p>When no subcommand is given, <code>immortalctl</code> also accepts single-dash signal shortcuts:</p>
 <table><thead><tr><th>Alias</th><th>Equivalent</th></tr></thead><tbody>
 <tr><td><code>-1</code>, <code>-2</code></td><td><code>signal usr1</code>, <code>signal usr2</code></td></tr>
@@ -431,7 +453,7 @@
 <tr><td><code>-v</code></td><td><code>--version</code></td></tr>
 </tbody></table>
 <blockquote>
-<p><code>-h</code> and <code>--help</code> always display help. To send <code>SIGHUP</code>, use <code>immortalctl signal hup SERVICE</code>.</p>
+<p><code>immortalctl --help</code> and <code>immortalctl -h</code> display help; place them before any subcommand. To send <code>SIGHUP</code>, use <code>immortalctl signal hup SERVICE</code>.</p>
 </blockquote>
 <h2 id="examples">Examples</h2>
 <pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortalctl</span></span>
@@ -483,6 +505,17 @@
           </li>
           
           <li>
+            <a href="#reading-status">Reading status</a>
+            
+            <ol>
+              
+              <li><a href="#when-a-service-is-not-running">When a service is not running</a></li>
+              
+            </ol>
+            
+          </li>
+          
+          <li>
             <a href="#shorthand-signal-aliases">Shorthand signal aliases</a>
             
           </li>
@@ -517,7 +550,7 @@
         <a href="/security/">Security</a>
         <a href="https://github.com/immortal/fork">fork</a>
         <a href="https://github.com/immortal/immortal.run">Edit on GitHub</a>
-        <a href="https://github.com/immortal/immortal/blob/main/LICENSE">BSD-3-Clause</a>
+        <a href="https://github.com/immortal/immortal/blob/HEAD/LICENSE">BSD-3-Clause</a>
       </nav>
     </div>
   </footer>
