@@ -26,12 +26,12 @@ Place every `immortal` option before the child command. Arguments after `<COMMAN
 | `-f`, `--foreground` | — | Stay in the foreground instead of performing checked double-fork daemonization. |
 | `--control-dir` | `DIR` | Own `DIR` as this service's exact runtime directory and serve `immortal.sock` there. |
 | `-n`, `--name` | `SERVICE` | Service name under `$HOME/.immortal`. Required for direct commands unless `--control-dir` is set. |
-| `-r`, `--retries` | `COUNT` | Restarts after the initial start before exiting (`-1` means never exit; default `-1`). |
+| `-r`, `--retries` | `COUNT` | Restarts allowed after the initial start (default `-1`, unlimited). When they are used up, the supervisor stays available in `Failed`. |
 | `-w`, `--wait` | `SECONDS` | Delay only the first start by `SECONDS` (up to one year). |
 | `-d`, `--working-dir` | `DIR` | Change to `DIR` before executing the command. |
 | `-u`, `--user` | `USER` | Execute the supervised command as `USER`. |
 | `-e`, `--env-dir` | `DIR` | Snapshot environment variables from regular files in `DIR` before daemonization. |
-| `-l`, `--logfile` | `FILE` | Write combined `stdout`/`stderr` to `FILE` (1 MiB rotation, 7 archives). |
+| `-l`, `--logfile` | `FILE` | Write combined `stdout`/`stderr` to `FILE` (1 MiB rotation, 7 archives). Its directory must exist and be writable by the service user. |
 | `--logger` | `PROGRAM [ARGS]... --` | Pipe combined `stdout`/`stderr` to an exact external logger argv; terminate with `--`. |
 | `-p`, `--child-pid` | `PIDFILE` | Write the supervised child PID to `PIDFILE` (observation-only metadata). |
 | `-P`, `--supervisor-pid` | `PIDFILE` | Write the supervisor PID to `PIDFILE` (observation-only metadata). |

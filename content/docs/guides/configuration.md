@@ -10,7 +10,7 @@ Immortal accepts one strict configuration schema: `version: 2`. The version mark
 
 ## Complete schema example
 
-Every section below except `version` and `command` has safe defaults:
+Every section below except `version` and `command` is optional. A hook or condition needs its own `timeout_seconds`:
 
 ```yaml
 ---
@@ -60,13 +60,13 @@ post_exit:
 
 log:
   stdout:
-    file: /var/log/api.log
+    file: /var/log/api/api.log
     age: 1d
     keep: 7
     size: 10MiB
     timestamp: true
   stderr:
-    file: /var/log/api.err
+    file: /var/log/api/api.err
     age: 1d
     keep: 7
     size: 10MiB
@@ -130,6 +130,7 @@ How `requires` is enforced at runtime:
 
 - `max_retries` counts restarts *after* the initial start. Absent limits mean retry forever.
 - `burst` requires both `starts` and `window_seconds` to be nonzero; start history is bounded by `starts`.
+- Exhausting a limit leaves the supervisor in `Failed` until an operator starts the service again.
 - `success_exit_codes` cannot be empty.
 - Lifecycle, readiness, and condition deadlines are capped at 24 hours; scheduled delays and backoffs are capped at one year.
-- When `restart.policy` stops restarting a service (`never`, or a success exit code under `on-failure`), the supervisor stays running in `Down` unless `exit_when_done: true` is set, in which case it drains its log graph and exits.
+- When `restart.policy` stops restarting a service (`never`, or a success exit code under `on-failure`), the supervisor stays running in `Down` unless `exit_when_done: true` is set, in which case it drains its log graph and exits: with `0` after success, or `75` after exhausting a limit. Use `exit_when_done` with `immortal` directly. `immortaldir` would find the supervisor missing and start the job again at its next scan.

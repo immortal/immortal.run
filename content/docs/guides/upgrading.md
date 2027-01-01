@@ -1,14 +1,62 @@
 +++
-title = "Upgrading definitions"
-description = "Convert unversioned legacy YAML files to strict version 2 definitions and switch supervisors cleanly without duplicate processes."
+title = "Upgrading"
+description = "Move between releases without interrupting services, and convert unversioned Go definitions to strict version 2."
 weight = 7
 [extra]
 eyebrow = "Guide"
 +++
 
-Immortal accepts only strict `version: 2` service definitions and uses a versioned, authenticated local control protocol. Unversioned definitions fail validation rather than guessing at intent, so you can convert and validate every service offline before switching over.
+## Upgrade between releases
 
-## Field-by-field mapping
+Supervisors run independently of `immortaldir`. Replacing the executables and restarting the manager interrupts no service: each running supervisor keeps the program it was started with, and the new `immortalctl` controls it.
+
+Read the [changelog](https://github.com/immortal/immortal/blob/develop/CHANGELOG.md), then [install the new executables](/install/#1-install-the-four-executables) and the files from `contrib` over the old ones, and restart the manager:
+
+```sh
+# Linux
+systemctl daemon-reload
+systemctl restart immortaldir
+
+# FreeBSD
+service immortaldir restart
+```
+
+To move the services to the new version too, which stops and starts each of them, stop the manager, halt the services, and start the manager:
+
+```sh
+# Linux: stopping immortal-halt halts every service
+systemctl stop immortaldir
+systemctl stop immortal-halt
+systemctl start immortaldir
+
+# FreeBSD
+service immortaldir stop
+service immortal_halt stop
+service immortaldir start
+```
+
+On macOS, stop the manager and wait until launchd has removed it:
+
+```sh
+launchctl bootout system/run.immortal.immortaldir
+while launchctl print system/run.immortal.immortaldir > /dev/null 2>&1; do
+  sleep 1
+done
+```
+
+Run `immortalctl halt --all` now if the services should move to the new version. Install the new files and start the manager again:
+
+```sh
+launchctl bootstrap system /Library/LaunchDaemons/run.immortal.immortaldir.plist
+```
+
+Until 1.0.0, a change in the second number, such as `0.25` to `0.26`, may break compatibility and the release notes say what to do. A change in the third number only fixes bugs. Only the latest release receives fixes. See the [versioning policy](https://github.com/immortal/immortal/blob/develop/VERSIONING.md).
+
+## Coming from the Go release
+
+Releases up to 0.24.7 were written in Go. Version 0.25.0 replaces them and does not read their configuration. Immortal accepts only strict `version: 2` service definitions and uses a versioned, authenticated local control protocol. Unversioned definitions fail validation rather than guessing at intent, so you can convert and validate every service before switching over.
+
+### Field-by-field mapping
 
 | Legacy field | Version 2 field | Notes |
 |---|---|---|
@@ -23,7 +71,7 @@ Immortal accepts only strict `version: 2` service definitions and uses a version
 | `pid.parent`, `pid.child` | `pid_files.supervisor`, `pid_files.main` | Atomic observation-only output, never process identity. |
 | `pid.follow` | Foreground mode or `descriptor-tracking` | Numeric PID adoption is intentionally unsupported. |
 
-## Before and after example
+### Before and after example
 
 An unversioned definition:
 
@@ -69,7 +117,7 @@ Watch out for two quoting rules when converting templates:
 - Write numbers and booleans **without quotes** in typed fields (`start_delay_seconds: 2`, `enabled: true`).
 - Quote values inside `environment` when exact text preservation matters (e.g., `BUILD: "0010"`).
 
-## Safe upgrade checklist
+### Safe upgrade checklist
 
 1. **Convert into a staging directory** while existing services keep running, then validate every file and preview the plan on the target host:
 
@@ -95,7 +143,7 @@ chmod 700 "$HOME/.immortal"
 
 4. **Install all four binaries together** (`immortal`, `immortaldir`, `immortallog`, `immortalctl`), treat runtime directories (`/run/immortal`, `/var/run/immortal`, or `/private/var/db/immortal/run`) as disposable state, and start the new `immortaldir` unit.
 
-## CLI spelling updates
+### CLI spelling updates
 
 - Foreground shorthand is `-f` / `--foreground` (formerly `-n`).
 - Direct-command service name is `-n SERVICE` / `--name SERVICE` (the ambiguous `-name` token is rejected).

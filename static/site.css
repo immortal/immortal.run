@@ -1572,7 +1572,8 @@ code, pre {
   font-size: clamp(1.3rem, 2.6vw, 1.6rem);
 }
 
-.prose h2:first-of-type {
+.prose > h2:first-child,
+.prose > .page-header + h2 {
   margin-top: 0;
   padding-top: 0;
   border-top: 0;

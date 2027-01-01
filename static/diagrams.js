@@ -19,7 +19,7 @@
       healthy: {
         scope: "system",
         service: "api",
-        state: "running",
+        state: "ready",
         stateClass: "st-ok",
         ready: "yes",
         gen: "gen 1",

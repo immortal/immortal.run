@@ -1,6 +1,6 @@
 +++
 title = "Install & quick start"
-description = "Install all four binaries, validate a version 2 YAML service definition, supervise it, and control it with immortalctl."
+description = "Download, verify, and install all four binaries, validate a version 2 YAML service definition, supervise it, and control it with immortalctl."
 [extra]
 eyebrow = "Getting Started"
 +++
@@ -9,27 +9,62 @@ Immortal runs below your host init system across Linux, FreeBSD, and macOS. You 
 
 ## 1. Install the four executables
 
-Download the release archive for your platform from [GitHub Releases](https://github.com/immortal/immortal/releases/latest) (Linux `x86_64` / `aarch64`, FreeBSD 14.5+ `x86_64` / `aarch64`, macOS Apple silicon).
+Release archives cover these platforms. Pick the target for your host:
 
-Install all four binaries from the same release so `immortallog` sits beside `immortal`:
+| Host | Target |
+|---|---|
+| Linux, glibc 2.28 or later | `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu` |
+| FreeBSD 14.5 or later | `x86_64-unknown-freebsd`, `aarch64-unknown-freebsd` |
+| macOS, latest release, Apple silicon (best effort) | `aarch64-apple-darwin` |
+
+Download the archive and its checksums from [GitHub Releases](https://github.com/immortal/immortal/releases/latest). On FreeBSD, use `fetch` in place of `curl -fLO`:
 
 ```sh
+version=0.25.0
+target=x86_64-unknown-linux-gnu
+url=https://github.com/immortal/immortal/releases/download/$version
+curl -fLO "$url/immortal-$version-$target.tar.gz"
+curl -fLO "$url/SHA256SUMS"
+```
+
+Verify it before unpacking. The checksum shows that the download is complete; the attestation shows that Immortal's release workflow built it, and needs a logged-in [GitHub CLI](https://cli.github.com). On macOS, use `shasum -a 256` in place of `sha256sum`:
+
+```sh
+sha256sum --check --ignore-missing SHA256SUMS
+gh attestation verify "immortal-$version-$target.tar.gz" \
+  --repo immortal/immortal \
+  --signer-workflow immortal/immortal/.github/workflows/release.yml
+```
+
+Do not install the archive if either check fails. Otherwise unpack it:
+
+```sh
+tar -xzf "immortal-$version-$target.tar.gz"
+cd "immortal-$version-$target"
+```
+
+Become root with `sudo -i`, return to that directory, and install all four executables from the same release:
+
+```sh
+install -d -m 0755 /usr/local/sbin /usr/local/bin
 install -m 0755 immortal /usr/local/sbin/immortal
 install -m 0755 immortaldir /usr/local/sbin/immortaldir
 install -m 0755 immortallog /usr/local/sbin/immortallog
 install -m 0755 immortalctl /usr/local/bin/immortalctl
 ```
 
-Confirm every binary reports the same version and source commit:
+Confirm that every executable reports the same version and source commit:
 
 ```sh
-immortal --version
-immortalctl --version
-immortaldir --version
-immortallog --version
+/usr/local/sbin/immortal --version
+/usr/local/sbin/immortaldir --version
+/usr/local/sbin/immortallog --version
+/usr/local/bin/immortalctl --version
 ```
 
 > Why keep `immortallog` beside `immortal`? A supervisor launches its default file adapter from its own directory unless a service defines a custom `log_adapter`.
+
+To build from source instead, follow [INSTALL.md](https://github.com/immortal/immortal/blob/develop/INSTALL.md) in the repository. Coming from the Go release, [convert your definitions](/docs/guides/upgrading/) first.
 
 ## 2. Write and validate a service definition
 
@@ -48,7 +83,7 @@ log:
   timestamp: true
 ```
 
-Validate it offline without creating runtime state:
+Validate it without creating runtime state. Run the check on the host that will run the service, because it also confirms host state such as an existing `working_directory`:
 
 ```sh
 immortal --config sleep.yml --check-config
@@ -80,17 +115,24 @@ From another terminal, inspect discovered system and user supervisors:
 immortalctl
 ```
 
-```text
-SCOPE  SERVICE  SUPERVISOR  MAIN   STATE    READY  UPTIME  STARTS  LAST  COMMAND
-user   sleep    14208       14221  running  yes    0m12s   1       -     /bin/sleep 30
+The table is tab-separated, with one column for each [status field](/docs/commands/immortalctl/#reading-status). Pick columns with `cut`:
+
+```sh
+immortalctl | cut -f 1,2,4,5,8,10,12 | column -t
 ```
 
-Query JSON for automation, send signals, or stop and halt the service:
+```text
+SCOPE  SERVICE  SUPERVISOR  MAIN   STATE  UP  STARTS
+user   sleep    14208       14221  ready  12  1
+```
+
+Query JSON for automation, or change the state of the service:
 
 ```sh
 immortalctl --output json status sleep
 immortalctl restart sleep
-immortalctl signal usr1 sleep
+immortalctl stop sleep
+immortalctl start sleep
 immortalctl halt sleep
 ```
 
@@ -98,7 +140,7 @@ immortalctl halt sleep
 
 ## 5. Reconcile a directory at boot
 
-Place definitions in a root-owned, non-group-writable directory (such as `/etc/immortal` on Linux or `/usr/local/etc/immortal` on FreeBSD) and preview the startup plan first:
+Place definitions in a root-owned, non-group-writable directory (such as `/etc/immortal` on Linux or `/usr/local/etc/immortal` on FreeBSD and macOS) and preview the startup plan first:
 
 ```sh
 immortaldir --once --dry-run /etc/immortal

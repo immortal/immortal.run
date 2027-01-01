@@ -6,7 +6,7 @@ weight = 3
 eyebrow = "Examples"
 +++
 
-Immortal separates external preconditions (`start_condition`), finite/retry-until-success jobs (`exit_when_done`), and exit cleanup (`post_exit`) into bounded, independent contracts.
+Immortal separates external preconditions (`start_condition`), retry-until-success jobs (`restart.limits`), and exit cleanup (`post_exit`) into bounded, independent contracts.
 
 ## Wait for a default network route (`start_condition`)
 
@@ -60,9 +60,9 @@ restart:
       window_seconds: 60
 ```
 
-## Retry-until-success job (`exit_when_done: true`)
+## Retry-until-success job
 
-Combine `policy: on-failure`, `success_exit_codes`, `max_retries`, and `exit_when_done: true` to run a bounded task such as a schema migration or bootstrap job that retries on failure and exits the supervisor once it succeeds (or exhausts retries):
+Combine `policy: on-failure` with retry limits for a bounded task, such as a schema migration, that retries on failure and stops once it succeeds:
 
 ```yaml
 # /etc/immortal/migrate-db.yml
@@ -75,7 +75,6 @@ requires: [database]
 restart:
   policy: on-failure
   success_exit_codes: [0]
-  exit_when_done: true
   limits:
     max_retries: 5
     max_elapsed_seconds: 300
@@ -85,27 +84,35 @@ restart:
     multiplier: 2
     jitter_percent: 20
 log:
-  file: /var/log/immortal/migrate-db.log
+  file: /var/log/api/migrate-db.log
   size: 5MiB
   keep: 5
   timestamp: true
 ```
 
-## Run-once task (`policy: never`)
+After success the service stays `Down` and `immortaldir` leaves it alone; after the last retry it stays `Failed`. Run it again with `immortalctl once migrate-db`. A job that ends within a fraction of a second may finish before these commands see it running; they then report `lifecycle deadline exceeded` although it ran, and `LAST` in `immortalctl status` shows its real result. The job also runs at every boot, so it must be safe to repeat.
 
-To execute a command a single time and exit the supervisor cleanly after draining logs:
+> Do not add `exit_when_done: true` to a definition managed by `immortaldir`. The supervisor would exit, and the next scan, at most 30 seconds later, would run the job again.
+
+## Run a job and wait for its result (`exit_when_done: true`)
+
+With `immortal` itself, `exit_when_done: true` ends the supervisor when the job is done. In the foreground this gives a script the result: `0` after success, `75` after the last retry.
 
 ```yaml
-# /etc/immortal/warm-cache.yml
+# /srv/jobs/warm-cache.yml
 ---
 version: 2
 command: [/usr/local/bin/warm-cache]
 restart:
-  policy: never
+  policy: on-failure
   exit_when_done: true
+  limits:
+    max_retries: 3
 ```
 
-> Without `exit_when_done: true`, a supervisor whose restart policy stops restarting remains running in `Down` so you can inspect its status or trigger another run with `immortalctl once <service>`.
+```sh
+immortal -f --config /srv/jobs/warm-cache.yml
+```
 
 ## Post-exit cleanup & alerting (`post_exit`)
 
@@ -142,7 +149,7 @@ rm -f /srv/api/tmp/worker.sock
 # Log non-clean exits to syslog with full generation context.
 if [ "${IMMORTAL_EXIT_KIND:-}" != "exit" ] || [ "${IMMORTAL_EXIT_STATUS:-0}" != "0" ]; then
   /usr/bin/logger -t api-post-exit \
-    "gen=${IMMORTAL_GENERATION:-?} kind=${IMMORTAL_EXIT_KIND:-?} status=${IMMORTAL_EXIT_STATUS:-?} start_failed=${IMMORTAL_START_FAILED:-false} readiness_failed=${IMMORTAL_READINESS_FAILED:-false}"
+    "gen=${IMMORTAL_GENERATION:-?} kind=${IMMORTAL_EXIT_KIND:-?} status=${IMMORTAL_EXIT_STATUS:-?} start_failed=${IMMORTAL_START_FAILED:-0} readiness_failed=${IMMORTAL_READINESS_FAILED:-0}"
 fi
 ```
 

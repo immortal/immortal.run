@@ -39,7 +39,7 @@ restart:
     multiplier: 2
     jitter_percent: 20
 log:
-  file: /var/log/immortal/database.log
+  file: /var/log/database/database.log
   age: 1d
   size: 20MiB
   keep: 7
@@ -66,7 +66,7 @@ restart:
       starts: 5
       window_seconds: 60
 log:
-  file: /var/log/immortal/api.log
+  file: /var/log/api/api.log
   age: 1d
   size: 20MiB
   keep: 7
@@ -91,7 +91,7 @@ restart:
     multiplier: 2
     jitter_percent: 20
 log:
-  file: /var/log/immortal/worker.log
+  file: /var/log/api/worker.log
   age: 1d
   size: 20MiB
   keep: 7
@@ -108,16 +108,17 @@ When `readiness.mode: notify-fd` is set, the process broker maps a `CLOEXEC` pip
 #!/bin/sh
 set -eu
 
-# Run initialization checks or warm up before accepting traffic.
+# Finish the slow work first: dependents start as soon as READY is written.
 /usr/local/bin/api --preflight
 
-# Notify immortal that this generation is Ready.
 if [ -n "${IMMORTAL_READY_FD:-}" ]; then
   printf 'READY\n' >&"$IMMORTAL_READY_FD"
 fi
 
 exec /usr/local/bin/api --foreground
 ```
+
+A wrapper can only report that its preparation is done, not that the program after `exec` is listening. When dependents need the socket, signal from the application itself.
 
 ### Python application snippet
 
@@ -137,10 +138,12 @@ Call `signal_ready()` immediately after your listening socket is bound and ready
 
 ## Validating and dry-running the directory
 
-`immortaldir` refuses a group- or world-writable definitions directory, so enforce explicit permissions first, validate every file, and preview the topological plan without touching runtime state:
+`immortaldir` refuses a group- or world-writable definitions directory, so enforce explicit permissions first, create the log directories for each service user, validate every file, and preview the planned actions without touching runtime state:
 
 ```sh
 chmod 0755 /etc/immortal
+install -d -m 0755 -o postgres /var/log/database
+install -d -m 0755 -o www /var/log/api
 for def in /etc/immortal/*.yml; do
   immortal --config "$def" --check-config > /dev/null
 done

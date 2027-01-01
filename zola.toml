@@ -16,7 +16,7 @@ fork_github = "https://github.com/immortal/fork"
 site_github = "https://github.com/immortal/immortal.run"
 releases = "https://github.com/immortal/immortal/releases/latest"
 sponsors = "https://github.com/sponsors/immortal"
-license = "https://github.com/immortal/immortal/blob/main/LICENSE"
+license = "https://github.com/immortal/immortal/blob/HEAD/LICENSE"
 
 [link_checker]
 # GitHub prefixes Markdown heading IDs with user-content- in the returned HTML.

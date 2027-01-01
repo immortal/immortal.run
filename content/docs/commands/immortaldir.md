@@ -21,7 +21,7 @@ immortaldir [OPTIONS] <DIRECTORY>
 | `<DIRECTORY>` | *(required)* | Directory containing `*.yml` service definitions. |
 | `--runtime-dir DIR` | Platform system root | Store and discover supervisor state under `DIR` (env: `IMMORTAL_SDIR`). |
 | `--scan-interval SECONDS` | `30` | Maximum delay between authoritative full reconciliation scans. |
-| `--max-concurrent-starts COUNT` | Core default | Maximum supervisors launched concurrently within one dependency wave (`1..64`; env: `IMMORTAL_MAX_CONCURRENT_STARTS`). |
+| `--max-concurrent-starts COUNT` | `8` | Maximum supervisors launched concurrently within one dependency wave (`1..64`; env: `IMMORTAL_MAX_CONCURRENT_STARTS`). |
 | `--supervisor-binary PATH` | `immortal` | Executable used to launch new supervisors (env: `IMMORTAL_BIN`). Set explicitly in init units. |
 | `--once` | `false` | Run a single reconciliation pass and exit. |
 | `--dry-run` | `false` | Plan actions without opening a launcher broker or changing live supervisors. |
@@ -43,6 +43,7 @@ If a directory fails any of these checks, `immortaldir` refuses to start rather 
 - **Operator intent preserved**: Stopping a service via `immortalctl stop` keeps it `Down` across scans. Pending configuration edits apply once the service runs again or after its supervisor is halted.
 - **Invalid edits are safe**: Replacing a valid definition with malformed YAML reports the error and leaves the existing running supervisor intact.
 - **Two-scan confirmed deletion**: A removed definition must stay missing across two complete scans (persisted in an owner-only ledger) before its supervisor is halted.
+- **Finished jobs**: A service that its restart policy does not restart stays `Down` and is not started again by a scan. With `exit_when_done: true` the supervisor exits instead, and the next scan starts the job again, so leave that field out of definitions managed by `immortaldir`.
 - **Independent supervisors**: Stopping or restarting `immortaldir` shuts down only its own launcher broker; running service supervisors keep running uninterrupted.
 
 ## Resolving `requires`
@@ -81,6 +82,14 @@ immortaldir --once --dry-run /etc/immortal
 ```
 
 In `--once` mode (real or dry-run), `immortaldir` exits `0` when every definition is valid and scheduled, `79` when a service could not be scheduled or applied, and `78` when an invalid definition was skipped.
+
+The plan lists each action and service in name order. Dependency waves decide the real start order:
+
+```text
+START	api
+START	database
+START	worker
+```
 
 Run continuously against a custom runtime root:
 

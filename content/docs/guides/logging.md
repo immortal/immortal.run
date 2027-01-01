@@ -60,6 +60,16 @@ logger: [/usr/bin/logger, -t, api]
 - With split `log.stdout` / `log.stderr`, each configured adapter runs with `--passthrough` into one shared kernel pipe, and any locally unselected stream writes directly into that same shared pipe.
 - Local `timestamp: true` never alters bytes forwarded over `--passthrough`.
 
+## Create the log directory first
+
+Immortal creates log files, not their directories. Log adapters and the external `logger` run as the service's `user`, so that user must be able to write to the directory:
+
+```sh
+install -d -m 0755 -o www /var/log/api
+```
+
+Without a writable directory the service still starts, but its log adapter keeps failing: `immortalctl` shows `LOGGER` as `backoff` and `LOGGER_LAST` as `exit:74`. The output waits in a kernel pipe, and a full pipe eventually blocks the service. Give services that run as different users separate log directories.
+
 ## Rotation rules
 
 - **`age`**: Accepts bare seconds or `s`, `m`, `h`, `d`, `w` (e.g., `1d`, `12h`). Measured from the live file's creation time, so adapter restarts do not reset the clock.

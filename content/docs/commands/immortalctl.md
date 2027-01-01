@@ -24,10 +24,10 @@ immortalctl [GLOBAL OPTIONS] [SUBCOMMAND] [ARGS]...
 | `start` | `SERVICE \| --all` | Start a stopped or failed service; waits for `Ready`. |
 | `stop` | `SERVICE \| --all` | Stop a service while keeping its supervisor running; waits for `Down`. |
 | `restart` | `SERVICE \| --all` | Restart a service without replacing its supervisor; waits for a new `Ready` generation. |
-| `once` | `SERVICE \| --all` | Start a service once without restarting after exit. |
+| `once` | `SERVICE \| --all` | Start a service once without restarting after exit; waits until it has run and is `Down` again. |
 | `exit` | `SERVICE \| --all` | Exit the supervisor cleanly while detaching a foreground unlogged service. |
 | `halt` | `SERVICE \| --all` | Stop the service, drain its logging pipeline, and exit its supervisor; waits until the socket disappears. |
-| `signal` | `SIGNAL [--scope main\|group] (SERVICE \| --all)` | Deliver a named POSIX signal (`alrm`, `cont`, `hup`, `int`, `kill`, `quit`, `stop`, `term`, `ttin`, `ttou`, `usr1`, `usr2`, `winch`). |
+| `signal` | `SIGNAL [--scope main\|group] (SERVICE \| --all)` | Deliver a named POSIX signal to the main process or its whole group (`alrm`, `cont`, `hup`, `int`, `kill`, `quit`, `stop`, `term`, `ttin`, `ttou`, `usr1`, `usr2`, `winch`). |
 
 ## Global options
 
@@ -50,6 +50,36 @@ Automatic discovery inspects both:
 
 If a service name exists in both scopes, `immortalctl status` displays both rows with their `SCOPE` column, while any mutation (`stop`, `restart`, `signal`, etc.) refuses ambiguity until you specify `--runtime-scope system` or `--runtime-scope user`.
 
+## Reading status
+
+The table is tab-separated so that `cut` and `awk` can read it. `--output json` returns an array with one object per service and the same information:
+
+| Column | JSON field | Meaning |
+|---|---|---|
+| `SCOPE`, `SERVICE` | `scope`, `service` | `system`, `user`, or `custom` runtime root, and the service name. |
+| `RESULT` | `result` | `ok`, or why this service could not be read or changed. |
+| `SUPERVISOR`, `MAIN` | `supervisor_pid`, `main_pid` | Process identifiers of the supervisor and the service. |
+| `GENERATION` | `generation` | Increases each time the service is started. |
+| `DESIRED`, `STATE` | `desired`, `state` | What was asked for, and the current state, such as `ready`, `backoff`, `down`, or `failed`. |
+| `READINESS` | `readiness` | Readiness of the current generation. |
+| `UP`, `DOWN` | `uptime_seconds`, `down_seconds` | Seconds in the current condition. |
+| `STARTS`, `FAILURES` | `starts`, `failures` | Counters since the supervisor started. |
+| `LAST` | `last_result` | How the previous generation ended, such as `exit:1` or `signal:15`. |
+| `BACKOFF` | `backoff_seconds` | Delay before the next start. |
+| `LOGGER`, `LOGGER_LAST` | `logger`, `logger_last_result` | Health of the logging processes and their latest failure. |
+| `COMMAND`, `MESSAGE` | `command`, `message` | Exact argv, and the state or failure in words. |
+
+### When a service is not running
+
+`LAST`, `LOGGER_LAST`, and `MESSAGE` name the cause, also for a daemonized supervisor:
+
+- `spawn-failed:execute:os-error:2` in `LAST`: the program never started. `MESSAGE` adds the reason, here `No such file or directory`.
+- `exit:74` in `LOGGER_LAST` with `LOGGER` in `backoff`: the log file cannot be written, for example because its directory does not exist or the service user may not write to it.
+
+```sh
+immortalctl --output json status api | jq -r '.[] | .last_result, .logger_last_result, .message'
+```
+
 ## Shorthand signal aliases
 
 When no subcommand is given, `immortalctl` also accepts single-dash signal shortcuts:
@@ -69,7 +99,7 @@ When no subcommand is given, `immortalctl` also accepts single-dash signal short
 | `-A` | `--color=never` |
 | `-v` | `--version` |
 
-> `-h` and `--help` always display help. To send `SIGHUP`, use `immortalctl signal hup SERVICE`.
+> `immortalctl --help` and `immortalctl -h` display help; place them before any subcommand. To send `SIGHUP`, use `immortalctl signal hup SERVICE`.
 
 ## Examples
 

@@ -36,7 +36,7 @@ restart:
     multiplier: 2
     jitter_percent: 20
 log:
-  file: /var/log/immortal/legacy-daemon.log
+  file: /var/log/legacy/legacy-daemon.log
   size: 10MiB
   keep: 7
   timestamp: true

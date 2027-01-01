@@ -47,4 +47,6 @@ Examples of security bugs to report privately:
 - Running a service with more privileges than its definition specifies.
 - Crashing or blocking a supervisor from an unauthorized local account.
 
+Expect a first answer within seven days and an assessment within 30 days; these are goals for a project maintained in spare time, not guarantees. Please keep the details private until a fix is published or 90 days have passed.
+
 Only the latest release receives security fixes, published alongside a [GitHub security advisory](https://github.com/immortal/immortal/security/advisories).

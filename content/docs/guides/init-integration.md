@@ -18,9 +18,20 @@ Because stopping or restarting `immortaldir` intentionally leaves running servic
 | FreeBSD | `/var/run/immortal` | `$HOME/.immortal` |
 | macOS | `/private/var/db/immortal/run` *(persistent; canonical)* | `$HOME/.immortal` |
 
+Run the commands below as root from the unpacked release archive, after [installing the executables](/install/#1-install-the-four-executables). Put your definitions in place before starting the manager.
+
 ## Linux (systemd)
 
-Install `/etc/systemd/system/immortaldir.service`:
+Install both units and create the definitions directory:
+
+```sh
+install -m 0644 contrib/systemd/immortaldir.service \
+  contrib/systemd/immortal-halt.service /etc/systemd/system/
+install -d -m 0755 /etc/immortal
+systemctl daemon-reload
+```
+
+`immortaldir.service` contains:
 
 ```ini
 [Unit]
@@ -44,47 +55,60 @@ WantedBy=multi-user.target
 
 `KillMode=process` is critical: restarting `immortaldir` must not terminate the supervised services in its cgroup.
 
-Install the companion `immortal-halt.service` (from `contrib/systemd/immortal-halt.service`) and enable both so system shutdown halts every service cleanly in order:
+Enable the manager and its companion, so that a system shutdown halts every service in order:
 
 ```sh
-systemctl daemon-reload
-systemctl enable --now immortal-halt.service immortaldir.service
+systemctl enable --now immortal-halt immortaldir
+immortalctl status
 ```
 
-Size `TimeoutStopSec` on `immortal-halt.service` for your service count (each halted service may use up to `--timeout` plus 5 seconds for its status probe). To opt out of shutdown halting, run `systemctl mask immortal-halt.service`.
+Services are halted one after another, and each may use up to `--timeout` (30 seconds) plus 5 seconds for its status probe. The default `TimeoutStopSec` of 180 seconds on `immortal-halt.service` therefore covers five services that use their whole budget; raise it for more. To opt out of shutdown halting, run `systemctl mask immortal-halt.service`.
 
 ## FreeBSD (rc.d)
 
-Install `contrib/freebsd/immortaldir` as `/usr/local/etc/rc.d/immortaldir` (mode `0755`, owned by `root`) and ensure `/usr/local/etc/immortal` exists with mode `0755` or stricter:
+Install both `rc.d` scripts and create the definitions directory:
 
 ```sh
-sysrc immortaldir_enable=YES
+install -d -m 0755 /usr/local/etc/rc.d /usr/local/etc/immortal
+install -m 0555 contrib/freebsd/immortaldir contrib/freebsd/immortal_halt \
+  /usr/local/etc/rc.d/
+```
+
+Enable the manager and its companion, so that a system shutdown halts every service in order:
+
+```sh
+sysrc immortaldir_enable=YES immortal_halt_enable=YES
+service immortal_halt start
+service immortaldir start
+immortalctl status
+```
+
+These settings show the defaults; change them only when your paths differ:
+
+```sh
 sysrc immortaldir_definitions=/usr/local/etc/immortal
 sysrc immortaldir_runtime_dir=/var/run/immortal
 sysrc immortaldir_supervisor=/usr/local/sbin/immortal
-service immortaldir start
-service immortaldir status
 ```
 
 The `rc.d` script wraps `immortaldir` with FreeBSD `daemon(8)` and recreates `/var/run/immortal` (`0755`) in `start_precmd`.
 
-Install `contrib/freebsd/immortal_halt` as `/usr/local/etc/rc.d/immortal_halt` and enable it for graceful shutdown:
-
-```sh
-sysrc immortal_halt_enable=YES
-```
-
-Check `rcshutdown_timeout` in `rc.conf` (default 90 seconds) against your service count and `immortal_halt_timeout` (default 30 seconds per service).
+FreeBSD ends the whole shutdown sequence after `rcshutdown_timeout` (90 seconds by default), which covers two services that each use their full `immortal_halt_timeout` (30 seconds) plus the 5-second probe. Raise it in `rc.conf` to fit your service count. To opt out of shutdown halting, run `sysrc immortal_halt_enable=NO`.
 
 ## macOS (launchd)
 
-Create canonical, root-owned, non-group-writable directories once (because `/var` is a symlink on macOS and launchd has no pre-start hook):
+macOS is supported as best effort and is not a server target. Become root with `sudo -i`, not plain `sudo`: `sudo` keeps your own home directory, which `immortalctl` refuses to search as root, so it reports a partial failure and exits `79`.
+
+Create the directories once, because launchd has no pre-start hook, and install the LaunchDaemon. Keep the `/private/var` spelling: `/var` is a symlink on macOS, and runtime roots must be canonical:
 
 ```sh
-sudo install -d -m 0755 /private/var/db/immortal/run /usr/local/etc/immortal
+install -d -m 0755 /private/var/db/immortal /private/var/db/immortal/run
+install -d -m 0755 /usr/local/etc/immortal
+install -m 0644 contrib/launchd/run.immortal.immortaldir.plist \
+  /Library/LaunchDaemons/
 ```
 
-Install `contrib/launchd/run.immortal.immortaldir.plist` into `/Library/LaunchDaemons/`:
+`run.immortal.immortaldir.plist` contains:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -110,11 +134,26 @@ Install `contrib/launchd/run.immortal.immortaldir.plist` into `/Library/LaunchDa
   <integer>1</integer>
   <key>AbandonProcessGroup</key>
   <true/>
+  <key>StandardOutPath</key>
+  <string>/var/log/immortaldir.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/var/log/immortaldir.err.log</string>
 </dict>
 </plist>
 ```
 
-`AbandonProcessGroup` keeps independent service supervisors alive when `immortaldir` restarts.
+Start the manager:
+
+```sh
+launchctl bootstrap system /Library/LaunchDaemons/run.immortal.immortaldir.plist
+immortalctl status
+```
+
+`AbandonProcessGroup` keeps independent service supervisors alive when `immortaldir` restarts. launchd has no counterpart to the shutdown companions, so run `immortalctl halt --all` before a shutdown when services need an ordered stop.
+
+## Upgrade or remove
+
+[Upgrading](/docs/guides/upgrading/#upgrade-between-releases) shows how to move to a newer release. [INSTALL.md](https://github.com/immortal/immortal/blob/develop/INSTALL.md), which is also in every release archive, lists the removal and rollback steps for each platform.
 
 ## Boot and network ordering
 

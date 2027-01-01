@@ -19,15 +19,16 @@ immortal -f -n api \
   -- /usr/local/bin/api --foreground
 ```
 
-Omit `-f` for checked double-fork daemonization, combining a local rotating log with an external `logger` (`--` terminates the `--logger` argv before the service command):
+Omit `-f` for checked double-fork daemonization, combining a local rotating log with an external `logger` (`--` terminates the `--logger` argv before the service command). The log is written as the service user, here `www`:
 
 ```sh
+install -d -m 0755 -o www /var/log/api
 immortal -n api \
   -d /srv/api \
   -u www \
   -w 5 \
   -r 10 \
-  --logfile /var/log/api.log \
+  --logfile /var/log/api/api.log \
   --logger /usr/bin/logger -t api \
   -- /usr/local/bin/api --foreground
 ```
@@ -68,7 +69,7 @@ immortalctl
 Query structured JSON status for scripting or monitoring checks:
 
 ```sh
-immortalctl --output json status api | jq '{scope, state, ready, pid: .main_pid, starts, last_result}'
+immortalctl --output json status api | jq '.[] | {scope, state, readiness, pid: .main_pid, starts, last_result}'
 ```
 
 Target a specific scope when a service name exists in both system and user roots:
@@ -81,7 +82,7 @@ immortalctl --runtime-scope user halt api
 Send POSIX signals to the main process or the entire supervised process group:
 
 ```sh
-# Reload configuration (note: -h is always help; use `signal hup`)
+# Ask the service to reload its configuration
 immortalctl signal hup nginx
 
 # Pause and resume a service
