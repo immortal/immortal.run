@@ -97,7 +97,7 @@ immortal --config api.yml --check-config
 ## Typing and quoting rules
 
 - **Typed fields must not be quoted**: Write `start_delay_seconds: 5` and `enabled: true` without quotes. Quoted values like `"5"` or `"true"` are strings and are rejected with the line and column of the error.
-- **Quote exact environment values**: In `environment`, strings, numbers, and booleans are normalized to text (unquoted integers past 64 bits are rejected, and `null` or nested structures are rejected). Quote values whose exact formatting matters, such as `BUILD: "0010"`.
+- **Environment values are text**: Values in `environment` reach the service exactly as they are written, quoted or not: `NO`, `010`, and `1.0` stay that. Write an empty value as `''`; `null` and nested structures are rejected.
 - **`environment` vs `env`**: `environment` is canonical. `env` is accepted as an input alias, but a file cannot specify both and `--check-config` always outputs `environment`.
 - **No implicit shell parsing**: `command`, `logger`, `start_condition.command`, and `post_exit.command` are argv arrays. Add `[/bin/sh, -c, "..."]` explicitly only when shell evaluation is intentional.
 
