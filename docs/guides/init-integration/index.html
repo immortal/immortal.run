@@ -391,7 +391,7 @@
 <tr><td>FreeBSD</td><td><code>/var/run/immortal</code></td><td><code>$HOME/.immortal</code></td></tr>
 <tr><td>macOS</td><td><code>/private/var/db/immortal/run</code> <em>(persistent; canonical)</em></td><td><code>$HOME/.immortal</code></td></tr>
 </tbody></table>
-<p>Do not remove or move a runtime root to stop services; use <code>immortalctl halt --all</code>. When the directory of a running supervisor disappears, the supervisor stops its service within seconds and exits with <code>75</code>. <code>immortaldir</code> notices at its next scan, exits with <code>75</code> too, and starts every enabled service again once the init system has restarted it. On macOS, create the root again first. A service you started by hand stays down.</p>
+<p>Do not remove or move a runtime root to stop services; use <code>immortalctl halt --all</code>. When the directory of a running supervisor disappears, the supervisor stops its service within seconds and exits with <code>75</code>. If only one service's directory is gone, <code>immortaldir</code> starts that service again at its next scan. If the whole root is gone, <code>immortaldir</code> exits with <code>75</code> too, and starts every enabled service again once the init system has restarted it. On macOS, create the root again first. A service you started by hand stays down.</p>
 <p>Run the commands below as root from the unpacked release archive, after <a href="/install/#1-install-the-four-executables">installing the executables</a>. Put your definitions in place before starting the manager.</p>
 <h2 id="linux-systemd">Linux (systemd)</h2>
 <p>Install both units and create the definitions directory:</p>
