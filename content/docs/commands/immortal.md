@@ -86,7 +86,7 @@ Every executable in Immortal shares a `sysexits(3)`-style exit contract (`--help
 | `71` | Operating-system facility failure |
 | `73` | Runtime or output creation failure |
 | `74` | I/O failure |
-| `75` | Retryable generation conflict or timeout, or a supervisor already runs there |
+| `75` | Retryable generation conflict or timeout, a supervisor already runs there, or its runtime directory was removed or moved |
 | `77` | Permission or peer authorization failure |
 | `78` | Invalid service or runtime configuration, including an unknown account or program |
 | `79` | Partial multi-service failure |

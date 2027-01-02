@@ -25,7 +25,7 @@ immortalctl [GLOBAL OPTIONS] [SUBCOMMAND] [ARGS]...
 | `stop` | `SERVICE \| --all` | Stop a service while keeping its supervisor running; waits for `Down`. Sends `SIGTERM`, and `SIGKILL` after 5 seconds. |
 | `restart` | `SERVICE \| --all` | Restart a service without replacing its supervisor; waits for a new `Ready` generation. |
 | `once` | `SERVICE \| --all` | Start a service once without restarting after exit; waits until it has run and is `Down` again. |
-| `exit` | `SERVICE \| --all` | Exit the supervisor cleanly while detaching a foreground unlogged service. |
+| `exit` | `SERVICE \| --all` | Exit the supervisor cleanly while detaching a foreground unlogged service. Refused for a running service that `immortaldir` manages; use `stop` to keep it down. |
 | `halt` | `SERVICE \| --all` | Stop the service, drain its logging pipeline, and exit its supervisor; waits until the socket disappears. |
 | `signal` | `SIGNAL [--scope main\|group] (SERVICE \| --all)` | Deliver a named POSIX signal to the main process or its whole group (`alrm`, `cont`, `hup`, `int`, `kill`, `quit`, `stop`, `term`, `ttin`, `ttou`, `usr1`, `usr2`, `winch`). |
 
