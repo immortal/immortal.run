@@ -411,7 +411,7 @@
 <span class="giallo-l"><span class="z-15">ExecStart=</span><span>/usr/local/sbin/immortaldir --runtime-dir /run/immortal --supervisor-binary /usr/local/sbin/immortal /etc/immortal</span></span>
 <span class="giallo-l"><span class="z-15">Restart=</span><span>on-failure</span></span>
 <span class="giallo-l"><span class="z-15">RestartSec=</span><span>1s</span></span>
-<span class="giallo-l"><span class="z-15">TimeoutStopSec=</span><span>30s</span></span>
+<span class="giallo-l"><span class="z-15">TimeoutStopSec=</span><span>90s</span></span>
 <span class="giallo-l"><span class="z-15">KillMode=</span><span>process</span></span>
 <span class="giallo-l"></span>
 <span class="giallo-l"><span class="z-15">[</span><span class="z-25">Install</span><span class="z-15">]</span></span>
@@ -420,7 +420,7 @@
 <p>Enable the manager and its companion, so that a system shutdown halts every service in order:</p>
 <pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">systemctl</span><span class="z-20"> enable</span><span class="z-29"> --now</span><span class="z-20"> immortal-halt immortaldir</span></span>
 <span class="giallo-l"><span class="z-25">immortalctl</span><span class="z-20"> status</span></span></code></pre>
-<p>Services are halted one after another, and each may use up to <code>--timeout</code> (30 seconds) plus 5 seconds for its status probe. The default <code>TimeoutStopSec</code> of 180 seconds on <code>immortal-halt.service</code> therefore covers five services that use their whole budget; raise it for more. To opt out of shutdown halting, run <code>systemctl mask immortal-halt.service</code>.</p>
+<p>Services are halted one after another, and each may use up to <code>--timeout</code> (30 seconds) plus 6 seconds for its status probe. The default <code>TimeoutStopSec</code> of 180 seconds on <code>immortal-halt.service</code> therefore covers five services that use their whole budget; raise it for more. To opt out of shutdown halting, run <code>systemctl mask immortal-halt.service</code>.</p>
 <h2 id="freebsd-rc-d">FreeBSD (rc.d)</h2>
 <p>Install both <code>rc.d</code> scripts and create the definitions directory:</p>
 <pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">install</span><span class="z-29"> -d -m</span><span class="z-33"> 0755</span><span class="z-20"> /usr/local/etc/rc.d /usr/local/etc/immortal</span></span>
@@ -436,7 +436,7 @@
 <span class="giallo-l"><span class="z-25">sysrc</span><span class="z-20"> immortaldir_runtime_dir=/var/run/immortal</span></span>
 <span class="giallo-l"><span class="z-25">sysrc</span><span class="z-20"> immortaldir_supervisor=/usr/local/sbin/immortal</span></span></code></pre>
 <p>The <code>rc.d</code> script wraps <code>immortaldir</code> with FreeBSD <code>daemon(8)</code> and recreates <code>/var/run/immortal</code> (<code>0755</code>) in <code>start_precmd</code>.</p>
-<p>FreeBSD ends the whole shutdown sequence after <code>rcshutdown_timeout</code> (90 seconds by default), which covers two services that each use their full <code>immortal_halt_timeout</code> (30 seconds) plus the 5-second probe. Raise it in <code>rc.conf</code> to fit your service count. To opt out of shutdown halting, run <code>sysrc immortal_halt_enable=NO</code>.</p>
+<p>FreeBSD ends the whole shutdown sequence after <code>rcshutdown_timeout</code> (90 seconds by default), which covers two services that each use their full <code>immortal_halt_timeout</code> (30 seconds) plus the 6-second probe. Raise it in <code>rc.conf</code> to fit your service count. To opt out of shutdown halting, run <code>sysrc immortal_halt_enable=NO</code>.</p>
 <h2 id="macos-launchd">macOS (launchd)</h2>
 <p>macOS is supported as best effort and is not a server target. Become root with <code>sudo -i</code>; plain <code>sudo</code> works for a single command too.</p>
 <p>Create the directories once, because launchd has no pre-start hook, and install the LaunchDaemon. Keep the <code>/private/var</code> spelling: <code>/var</code> is a symlink on macOS, and runtime roots must be canonical:</p>

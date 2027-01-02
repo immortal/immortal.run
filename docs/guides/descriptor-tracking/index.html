@@ -416,8 +416,10 @@
 <li>Once the initial launcher exits, the broker reaps it and clears its PID while keeping the logical generation <code>Ready</code> until EOF arrives on fd <code>4</code>.</li>
 <li><code>immortalctl stop</code>, <code>restart</code>, and <code>halt</code> execute <code>descriptor_tracking.stop</code> and wait up to <code>lifetime_timeout_seconds</code> for fd <code>4</code> EOF.</li>
 <li><code>immortalctl signal hup</code> executes <code>descriptor_tracking.reload</code>. Other raw signals and live <code>exit</code> detach are rejected because no arbitrary PID is adopted.</li>
-<li>If a hook fails or times out without EOF, the supervisor restores the live generation state rather than pretending the service stopped.</li>
+<li>If a hook fails or times out without EOF, the supervisor restores the live generation state rather than pretending the service stopped. You may ask again. After a <code>TERM</code> or <code>INT</code> to the supervisor, it repeats the stop hook every 5 seconds until the service has ended.</li>
 <li>If the supervisor connection is lost unexpectedly, the broker retains a pre-runtime fallback copy of the stop command, executes it, and waits for fd <code>4</code> closure before exiting.</li>
+<li>While a stop or reload hook runs, every request but <code>status</code> is refused with exit status <code>75</code>.</li>
+<li>The end of such a service never counts as a success, because nothing shows how it ended. Under <code>restart.policy: on-failure</code> it is started again; use <code>never</code> for one that may simply finish.</li>
 </ol>
 
 

@@ -461,7 +461,7 @@
 <p>Watch out for two quoting rules when converting templates:</p>
 <ul>
 <li>Write numbers and booleans <strong>without quotes</strong> in typed fields (<code>start_delay_seconds: 2</code>, <code>enabled: true</code>).</li>
-<li>Quote values inside <code>environment</code> when exact text preservation matters (e.g., <code>BUILD: "0010"</code>).</li>
+<li>Values inside <code>environment</code> are kept exactly as written, quoted or not. Write an empty value as <code>''</code>.</li>
 </ul>
 <h3 id="safe-upgrade-checklist">Safe upgrade checklist</h3>
 <ol>

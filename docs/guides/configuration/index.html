@@ -495,6 +495,10 @@
 <li><code>burst</code> requires both <code>starts</code> and <code>window_seconds</code> to be nonzero; start history is bounded by <code>starts</code>.</li>
 <li>Exhausting a limit leaves the supervisor in <code>Failed</code> until an operator starts the service again.</li>
 <li><code>success_exit_codes</code> cannot be empty.</li>
+<li>One argument, or one <code>NAME=value</code> of <code>environment</code>, may hold at most 131,071 bytes, and all of them together must fit the system's limit (<code>getconf ARG_MAX</code>). A command may have 4,096 environment variables, inherited ones included.</li>
+<li>With <code>environment_mode: clear</code>, a program without a <code>/</code> needs a <code>PATH</code> in <code>environment</code>.</li>
+<li>A stop sends <code>SIGTERM</code> to the process group, and <code>SIGKILL</code> if the service has not ended after 5 seconds. That time is fixed. A service that needs longer, such as a database, needs <a href="/docs/guides/descriptor-tracking/">descriptor tracking</a> with its own stop command.</li>
+<li>With <code>enabled: false</code>, the account, the working directory, and these size limits are not checked, so a service can always be disabled.</li>
 <li>Lifecycle, readiness, and condition deadlines are capped at 24 hours; scheduled delays and backoffs are capped at one year.</li>
 <li>When <code>restart.policy</code> stops restarting a service (<code>never</code>, or a success exit code under <code>on-failure</code>), the supervisor stays running in <code>Down</code> unless <code>exit_when_done: true</code> is set, in which case it drains its log graph and exits: with <code>0</code> after success, or <code>75</code> after exhausting a limit. Use <code>exit_when_done</code> with <code>immortal</code> directly. <code>immortaldir</code> would find the supervisor missing and start the job again at its next scan.</li>
 </ul>

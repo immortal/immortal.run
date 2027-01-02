@@ -403,17 +403,29 @@
 <li>neither group- nor world-writable (mode <code>0755</code> or stricter).</li>
 </ul>
 <p>If a directory fails any of these checks, <code>immortaldir</code> refuses to start rather than treating it as a per-file warning.</p>
+<p>Only the directory itself must not be a symlink. A folder above it may be one, so you can deploy by switching a link such as <code>/srv/immortal/current</code>, with the definitions in <code>/srv/immortal/current/definitions</code>. The next complete scan follows the link, within 30 seconds by default.</p>
+<h3 id="when-the-directory-is-replaced">When the directory is replaced</h3>
+<p>If another directory appears at the path without any valid definition, as when its filesystem is not mounted, no service is stopped. Every scan reports it until you decide:</p>
+<ul>
+<li>To accept the new directory, put any valid definition into it. It may have <code>enabled: false</code>.</li>
+<li>To remove every service, delete the definitions from the directory itself.</li>
+</ul>
 <h2 id="reconciliation-semantics">Reconciliation semantics</h2>
 <ul>
 <li><strong>Hints plus full scans</strong>: Native filesystem watchers (<code>inotify</code> on Linux and FreeBSD 14.5+, <code>kqueue</code> on older FreeBSD, <code>FSEvents</code> on macOS) trigger a scan after a 250 ms debounce. Full scans still run on startup and every <code>--scan-interval</code> seconds so dropped events never cause drift.</li>
 <li><strong>Dependency waves</strong>: <code>requires: [database]</code> gates initial starts on the dependency reaching <code>Ready</code>, or, for a job, having completed successfully. Missing, disabled, or cyclic dependencies isolate only the affected subtree; unrelated services reconcile normally.</li>
 <li><strong>Operator intent preserved</strong>: Stopping a service via <code>immortalctl stop</code> keeps it <code>Down</code> across scans. Pending configuration edits apply once the service runs again or after its supervisor is halted.</li>
 <li><strong>Invalid edits are safe</strong>: Replacing a valid definition with malformed YAML reports the error and leaves the existing running supervisor intact.</li>
+<li><strong>Checked before a service is stopped</strong>: A changed definition is applied only if its program, account, and PID-file directories exist and its snapshot could be written. With a missing program or a full disk, the service keeps running as it was. Replacements are made one after the other, and there is no automatic return to the old definition if the new one then fails.</li>
+<li><strong>Edits that restart nothing</strong>: A change of only <code>requires</code> or <code>exit_when_done</code> does not restart the service.</li>
 <li><strong>Two-scan confirmed deletion</strong>: A removed definition must stay missing across two complete scans (persisted in an owner-only ledger) before its supervisor is halted.</li>
+<li><strong>Renames</strong>: A renamed file is a deletion and a new service. When the command is unchanged, the new name starts once the deletion of the old one is confirmed, so the service does not run twice. Do not change the requirements together with the name. With <code>--once</code>, a rename therefore needs two passes, and the first exits <code>79</code>.</li>
 <li><strong>Finished jobs</strong>: A service that its restart policy does not restart stays <code>Down</code> and is not started again by a scan. <code>exit_when_done</code> has no effect here: the supervisor stays as the record that the job ran.</li>
 <li><strong>Killed supervisors</strong>: If a supervisor is killed, for example by the out-of-memory killer, its process broker ends the service and the next scan starts both again, with the current definition.</li>
-<li><strong>Supervisors you started by hand</strong>: A supervisor under the name of a definition is kept when it runs the same command. Otherwise it is replaced, or stopped when the definition is disabled.</li>
-<li><strong>Independent supervisors</strong>: Stopping or restarting <code>immortaldir</code> shuts down only its own launcher broker; running service supervisors keep running uninterrupted.</li>
+<li><strong>Disabled services</strong>: Disabling a definition stops its service. If you then start it by hand with <code>immortalctl</code>, it stays up until you stop it or its supervisor ends.</li>
+<li><strong>Supervisors you started by hand</strong>: A supervisor under the name of a definition is kept when it runs the same command. Otherwise it is replaced, or stopped when the definition is disabled. Start one by hand only while <code>immortaldir</code> is stopped or the definition is disabled.</li>
+<li><strong>One manager per runtime root</strong>: A second <code>immortaldir</code> on the same runtime root, also with <code>--once</code>, exits <code>75</code>.</li>
+<li><strong>Independent supervisors</strong>: Stopping or restarting <code>immortaldir</code> shuts down only its own launcher broker; running service supervisors keep running uninterrupted. A replacement in progress is finished first, so give the init system's stop timeout at least 90 seconds, as the shipped units do.</li>
 </ul>
 <h2 id="resolving-requires">Resolving <code>requires</code></h2>
 <p>Service names come from top-level <code>*.yml</code> filename stems — there is no <code>name:</code> key inside a YAML file. Given two files in <code>/etc/immortal</code>:</p>
@@ -437,6 +449,7 @@
 <h2 id="examples">Examples</h2>
 <p>Preview a directory plan without touching runtime state:</p>
 <pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-25">immortaldir</span><span class="z-29"> --once --dry-run</span><span class="z-20"> /etc/immortal</span></span></code></pre>
+<p>A dry run does not check whether the programs exist.</p>
 <p>In <code>--once</code> mode (real or dry-run), <code>immortaldir</code> exits <code>0</code> when every definition is valid and scheduled, <code>79</code> when a service could not be scheduled or applied, and <code>78</code> when an invalid definition was skipped.</p>
 <p>The plan lists each action and service in name order. Dependency waves decide the real start order:</p>
 <pre class="giallo z-code" ><code data-lang="plain"><span class="giallo-l"><span>START	api</span></span>
@@ -481,6 +494,12 @@
           
           <li>
             <a href="#directory-trust-boundary">Directory trust boundary</a>
+            
+            <ol>
+              
+              <li><a href="#when-the-directory-is-replaced">When the directory is replaced</a></li>
+              
+            </ol>
             
           </li>
           
