@@ -59,6 +59,7 @@ The table is tab-separated so that `cut` and `awk` can read it. `--output json` 
 | `SCOPE`, `SERVICE` | `scope`, `service` | `system`, `user`, or `custom` runtime root, and the service name. |
 | `RESULT` | `result` | `ok`, `timeout` for an operation still under way at `--timeout`, or why this service could not be read or changed. |
 | `SUPERVISOR`, `MAIN` | `supervisor_pid`, `main_pid` | Process identifiers of the supervisor and the service. |
+| — | `ownership` | Who decides about the service: `operator` when its supervisor was started by hand, `manager` when `immortaldir` launched it, `disabled` once its definition was disabled, `released` when somebody started it after that. |
 | `GENERATION` | `generation` | Increases each time the service is started. |
 | `DESIRED`, `STATE` | `desired`, `state` | What was asked for, and the current state, such as `ready`, `backoff`, `down`, or `failed`. |
 | `READINESS` | `readiness` | Readiness of the current generation. |

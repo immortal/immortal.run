@@ -25,6 +25,7 @@ Place every `immortal` option before the child command. Arguments after `<COMMAN
 | `--check-config` | — | Validate `--config FILE`, print the canonical schema, and exit without creating runtime state. |
 | `-f`, `--foreground` | — | Stay in the foreground instead of performing checked double-fork daemonization. |
 | `--control-dir` | `DIR` | Own `DIR` as this service's exact runtime directory and serve `immortal.sock` there. |
+| `--managed` | — | Added by `immortaldir` to what it launches, so that it may stop the service when its definition is disabled. Needs `--config` and `--control-dir`. Not meant for operators. |
 | `-n`, `--name` | `SERVICE` | Service name under `$HOME/.immortal`. Required for direct commands unless `--control-dir` is set. |
 | `-r`, `--retries` | `COUNT` | Restarts allowed after the initial start (default `-1`, unlimited). When they are used up, the supervisor stays available in `Failed`. |
 | `-w`, `--wait` | `SECONDS` | Delay only the first start by `SECONDS` (up to one year). |
