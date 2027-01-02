@@ -10,6 +10,8 @@ eyebrow = "Guide"
 
 Supervisors run independently of `immortaldir`. Replacing the executables and restarting the manager interrupts no service: each running supervisor keeps the program it was started with, and the new `immortalctl` controls it.
 
+That holds within one `0.x` series, such as from `0.25.0` to `0.25.1`. Between series, as from `0.25.x` to `0.26.0`, the new `immortalctl` may not control the old supervisors. Unless the changelog says otherwise, stop the manager and halt every service with the installed `immortalctl` **before** you replace the executables.
+
 Read the [changelog](https://github.com/immortal/immortal/blob/develop/CHANGELOG.md), then [install the new executables](/install/#1-install-the-four-executables) and the files from `contrib` over the old ones, and restart the manager:
 
 ```sh
