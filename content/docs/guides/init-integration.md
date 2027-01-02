@@ -46,7 +46,7 @@ ExecStartPre=/usr/bin/install -d -m 0755 /run/immortal
 ExecStart=/usr/local/sbin/immortaldir --runtime-dir /run/immortal --supervisor-binary /usr/local/sbin/immortal /etc/immortal
 Restart=on-failure
 RestartSec=1s
-TimeoutStopSec=30s
+TimeoutStopSec=90s
 KillMode=process
 
 [Install]
@@ -62,7 +62,7 @@ systemctl enable --now immortal-halt immortaldir
 immortalctl status
 ```
 
-Services are halted one after another, and each may use up to `--timeout` (30 seconds) plus 5 seconds for its status probe. The default `TimeoutStopSec` of 180 seconds on `immortal-halt.service` therefore covers five services that use their whole budget; raise it for more. To opt out of shutdown halting, run `systemctl mask immortal-halt.service`.
+Services are halted one after another, and each may use up to `--timeout` (30 seconds) plus 6 seconds for its status probe. The default `TimeoutStopSec` of 180 seconds on `immortal-halt.service` therefore covers five services that use their whole budget; raise it for more. To opt out of shutdown halting, run `systemctl mask immortal-halt.service`.
 
 ## FreeBSD (rc.d)
 
@@ -93,7 +93,7 @@ sysrc immortaldir_supervisor=/usr/local/sbin/immortal
 
 The `rc.d` script wraps `immortaldir` with FreeBSD `daemon(8)` and recreates `/var/run/immortal` (`0755`) in `start_precmd`.
 
-FreeBSD ends the whole shutdown sequence after `rcshutdown_timeout` (90 seconds by default), which covers two services that each use their full `immortal_halt_timeout` (30 seconds) plus the 5-second probe. Raise it in `rc.conf` to fit your service count. To opt out of shutdown halting, run `sysrc immortal_halt_enable=NO`.
+FreeBSD ends the whole shutdown sequence after `rcshutdown_timeout` (90 seconds by default), which covers two services that each use their full `immortal_halt_timeout` (30 seconds) plus the 6-second probe. Raise it in `rc.conf` to fit your service count. To opt out of shutdown halting, run `sysrc immortal_halt_enable=NO`.
 
 ## macOS (launchd)
 

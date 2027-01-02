@@ -22,7 +22,7 @@ immortalctl [GLOBAL OPTIONS] [SUBCOMMAND] [ARGS]...
 |---|---|---|
 | `status` | `[SERVICE \| --all]` | Show status for one service or all discovered services (default when omitted). |
 | `start` | `SERVICE \| --all` | Start a stopped or failed service; waits for `Ready`. |
-| `stop` | `SERVICE \| --all` | Stop a service while keeping its supervisor running; waits for `Down`. |
+| `stop` | `SERVICE \| --all` | Stop a service while keeping its supervisor running; waits for `Down`. Sends `SIGTERM`, and `SIGKILL` after 5 seconds. |
 | `restart` | `SERVICE \| --all` | Restart a service without replacing its supervisor; waits for a new `Ready` generation. |
 | `once` | `SERVICE \| --all` | Start a service once without restarting after exit; waits until it has run and is `Down` again. |
 | `exit` | `SERVICE \| --all` | Exit the supervisor cleanly while detaching a foreground unlogged service. |
@@ -38,7 +38,7 @@ immortalctl [GLOBAL OPTIONS] [SUBCOMMAND] [ARGS]...
 | `-o`, `--output FORMAT` | `table` | Output format: `table` or `json`. |
 | `--color WHEN` | `auto` | Color the state and the result in the table: `auto` (on a terminal, unless `NO_COLOR` is set), `always`, or `never`. |
 | `--no-header` | `false` | Omit the table header row. Conflicts with `--output`. |
-| `--timeout SECONDS` | `30` | Maximum seconds to wait for lifecycle completion. |
+| `--timeout SECONDS` | `30` | Maximum seconds to wait for lifecycle completion, for each service. Its status probe may add up to 6 seconds. |
 | `--no-wait` | `false` | Return as soon as the supervisor accepts the request without waiting for completion. |
 
 ## Runtime discovery and scopes
@@ -68,7 +68,7 @@ The table is tab-separated so that `cut` and `awk` can read it. `--output json` 
 | — | `completed` | `true` when a job ended successfully and its policy, not an operator, left it down. |
 | `BACKOFF` | `backoff_seconds` | Delay before the next start. |
 | `LOGGER`, `LOGGER_LAST` | `logger`, `logger_last_result` | Health of the logging processes and their latest failure. |
-| `COMMAND`, `MESSAGE` | `command`, `message` | The argv, cut with a final `…` beyond 1,024 arguments or 32 KiB, and the state or failure in words. |
+| `COMMAND`, `MESSAGE` | `command`, `message` | The argv, cut beyond 1,024 arguments or 32 KiB with a final `…` and a checksum of the whole command, and the state or failure in words. |
 
 ### When a service is not running
 
@@ -88,6 +88,19 @@ immortalctl --output json status api | jq -r '.[] | .last_result, .logger_last_r
 - `stop` and `halt` work in every state, also before the first start.
 - Once a `halt`, an `exit`, or a `TERM` to the supervisor has begun, every other lifecycle request is refused with exit status `75`.
 - Every start you ask for gives the service a fresh restart budget.
+
+### Exit status
+
+`immortalctl` uses the [shared exit codes](/docs/commands/immortal/#exit-status). In scripts, these matter most:
+
+| Code | Meaning |
+|---:|---|
+| `0` | The operation reached its goal for every service, or was accepted with `--no-wait`. |
+| `66` | No such service, or nothing is supervised. `status` without a name then exits `0`. |
+| `69` | The supervisor is gone, or the service settled in `failed`. |
+| `74` | The output could not be written, for example because the reader closed the pipe. |
+| `75` | Still under way at `--timeout`; the request may yet complete. |
+| `79` | With several services, at least one failed. Each row's `RESULT` says which. |
 
 ## Shorthand signal aliases
 

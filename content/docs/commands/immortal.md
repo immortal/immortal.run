@@ -79,14 +79,14 @@ Every executable in Immortal shares a `sysexits(3)`-style exit contract (`--help
 |---:|---|
 | `0` | Success |
 | `64` | Wrong command line |
-| `65` | Malformed data or protocol |
+| `65` | Malformed data or protocol, or a request that the service does not allow in its state or mode |
 | `66` | Missing `--config` file or service |
 | `69` | Unavailable capability or supervisor |
 | `70` | Internal invariant or software failure |
 | `71` | Operating-system facility failure |
 | `73` | Runtime or output creation failure |
 | `74` | I/O failure |
-| `75` | Retryable generation conflict or timeout |
+| `75` | Retryable generation conflict or timeout, or a supervisor already runs there |
 | `77` | Permission or peer authorization failure |
-| `78` | Invalid service or runtime configuration |
+| `78` | Invalid service or runtime configuration, including an unknown account or program |
 | `79` | Partial multi-service failure |

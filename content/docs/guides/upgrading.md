@@ -117,7 +117,7 @@ log:
 Watch out for two quoting rules when converting templates:
 
 - Write numbers and booleans **without quotes** in typed fields (`start_delay_seconds: 2`, `enabled: true`).
-- Quote values inside `environment` when exact text preservation matters (e.g., `BUILD: "0010"`).
+- Values inside `environment` are kept exactly as written, quoted or not. Write an empty value as `''`.
 
 ### Safe upgrade checklist
 

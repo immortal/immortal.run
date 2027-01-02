@@ -77,7 +77,10 @@ Without a writable directory the service still starts, but its log adapter keeps
 - **`keep`**: Counts rotated archives in addition to the live file. Defaults to `7` whenever `age` or `size` is set; specifying `keep` without a rotation trigger is rejected.
 - **Whole lines**: Files are divided between lines, and a line no longer than `size` is never split. A longer one is split only once the file is well past its limit.
 - **Failed rotation**: If the file cannot be rotated, logging goes on in the same file. It gets one line `immortallog: log rotation failed and will be retried: …`, and the adapter tries again every 30 seconds. If only the cleanup afterwards fails, such as removing an old archive, the line says so once, the other archives are still removed, and the next rotation is not delayed.
-- **Moved or removed file**: If you move or remove the live file, the adapter creates a new one at the configured path.
+- **Full disk**: The adapter keeps what it could not write and tries again twice a second, while the pipe holds the service back, so no line is lost. After one minute without space it exits with `74`, which `LOGGER_LAST` shows, and is started again. Each such exit loses at most 64 KiB.
+- **Moved or removed file**: If you move or remove the live file, the adapter creates a new one at the configured path at the next write. If that path cannot be opened, as when its directory is gone, output waits as on a full disk.
+- **Mode and owner kept**: A new file takes over the mode of the one before it, and its owner and group where the adapter may set them, so a log created as `0640` stays private.
+- **Regular files only**: A FIFO or device is refused. A symlink is followed when the log is opened, and the file it names is rotated.
 - **Different files**: `log.stdout` and `log.stderr` must name different files.
 - **Archive names**: `<live-file>.@<epoch-nanoseconds>.<adapter-pid>.<sequence>`, inspectable with [`immortallog archives`](/docs/commands/immortallog/#inspecting-archives).
 
@@ -87,6 +90,7 @@ Without a writable directory the service still starts, but its log adapter keeps
 2. Service restarts receive duplicated endpoints of the same pipes, preserving buffered bytes and lossless kernel backpressure.
 3. `logger_restart` controls retry limits and backoff for the external `logger`; local file adapters remain independently supervised.
 4. On shutdown, file adapters drain first; once all upstream writers close, the shared pipe signals EOF to the external logger so it drains cleanly before bounded `TERM`/`KILL` escalation.
+5. Output that no logger has read by the end of a shutdown is lost. A supervisor in the foreground then writes `logging ended with N bytes of output that the logger had not read` to standard error.
 
 ## Custom `log_adapter`
 

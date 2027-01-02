@@ -132,5 +132,9 @@ How `requires` is enforced at runtime:
 - `burst` requires both `starts` and `window_seconds` to be nonzero; start history is bounded by `starts`.
 - Exhausting a limit leaves the supervisor in `Failed` until an operator starts the service again.
 - `success_exit_codes` cannot be empty.
+- One argument, or one `NAME=value` of `environment`, may hold at most 131,071 bytes, and all of them together must fit the system's limit (`getconf ARG_MAX`). A command may have 4,096 environment variables, inherited ones included.
+- With `environment_mode: clear`, a program without a `/` needs a `PATH` in `environment`.
+- A stop sends `SIGTERM` to the process group, and `SIGKILL` if the service has not ended after 5 seconds. That time is fixed. A service that needs longer, such as a database, needs [descriptor tracking](/docs/guides/descriptor-tracking/) with its own stop command.
+- With `enabled: false`, the account, the working directory, and these size limits are not checked, so a service can always be disabled.
 - Lifecycle, readiness, and condition deadlines are capped at 24 hours; scheduled delays and backoffs are capped at one year.
 - When `restart.policy` stops restarting a service (`never`, or a success exit code under `on-failure`), the supervisor stays running in `Down` unless `exit_when_done: true` is set, in which case it drains its log graph and exits: with `0` after success, or `75` after exhausting a limit. Use `exit_when_done` with `immortal` directly. `immortaldir` would find the supervisor missing and start the job again at its next scan.
