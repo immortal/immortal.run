@@ -393,7 +393,7 @@
 <tr><td><code>stop</code></td><td><code>SERVICE | --all</code></td><td>Stop a service while keeping its supervisor running; waits for <code>Down</code>. Sends <code>SIGTERM</code>, and <code>SIGKILL</code> after 5 seconds.</td></tr>
 <tr><td><code>restart</code></td><td><code>SERVICE | --all</code></td><td>Restart a service without replacing its supervisor; waits for a new <code>Ready</code> generation.</td></tr>
 <tr><td><code>once</code></td><td><code>SERVICE | --all</code></td><td>Start a service once without restarting after exit; waits until it has run and is <code>Down</code> again.</td></tr>
-<tr><td><code>exit</code></td><td><code>SERVICE | --all</code></td><td>Exit the supervisor cleanly while detaching a foreground unlogged service.</td></tr>
+<tr><td><code>exit</code></td><td><code>SERVICE | --all</code></td><td>Exit the supervisor cleanly while detaching a foreground unlogged service. Refused for a running service that <code>immortaldir</code> manages; use <code>stop</code> to keep it down.</td></tr>
 <tr><td><code>halt</code></td><td><code>SERVICE | --all</code></td><td>Stop the service, drain its logging pipeline, and exit its supervisor; waits until the socket disappears.</td></tr>
 <tr><td><code>signal</code></td><td><code>SIGNAL [--scope main|group] (SERVICE | --all)</code></td><td>Deliver a named POSIX signal to the main process or its whole group (<code>alrm</code>, <code>cont</code>, <code>hup</code>, <code>int</code>, <code>kill</code>, <code>quit</code>, <code>stop</code>, <code>term</code>, <code>ttin</code>, <code>ttou</code>, <code>usr1</code>, <code>usr2</code>, <code>winch</code>).</td></tr>
 </tbody></table>
