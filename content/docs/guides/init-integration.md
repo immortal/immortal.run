@@ -18,7 +18,7 @@ Because stopping or restarting `immortaldir` intentionally leaves running servic
 | FreeBSD | `/var/run/immortal` | `$HOME/.immortal` |
 | macOS | `/private/var/db/immortal/run` *(persistent; canonical)* | `$HOME/.immortal` |
 
-Do not remove or move a runtime root to stop services; use `immortalctl halt --all`. When the directory of a running supervisor disappears, the supervisor stops its service within seconds and exits with `75`. `immortaldir` notices at its next scan, exits with `75` too, and starts every enabled service again once the init system has restarted it. On macOS, create the root again first. A service you started by hand stays down.
+Do not remove or move a runtime root to stop services; use `immortalctl halt --all`. When the directory of a running supervisor disappears, the supervisor stops its service within seconds and exits with `75`. If only one service's directory is gone, `immortaldir` starts that service again at its next scan. If the whole root is gone, `immortaldir` exits with `75` too, and starts every enabled service again once the init system has restarted it. On macOS, create the root again first. A service you started by hand stays down.
 
 Run the commands below as root from the unpacked release archive, after [installing the executables](/install/#1-install-the-four-executables). Put your definitions in place before starting the manager.
 
