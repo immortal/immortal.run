@@ -385,6 +385,7 @@
 
       <h2 id="upgrade-between-releases">Upgrade between releases</h2>
 <p>Supervisors run independently of <code>immortaldir</code>. Replacing the executables and restarting the manager interrupts no service: each running supervisor keeps the program it was started with, and the new <code>immortalctl</code> controls it.</p>
+<p>That holds within one <code>0.x</code> series, such as from <code>0.25.0</code> to <code>0.25.1</code>. Between series, as from <code>0.25.x</code> to <code>0.26.0</code>, the new <code>immortalctl</code> may not control the old supervisors. Unless the changelog says otherwise, stop the manager and halt every service with the installed <code>immortalctl</code> <strong>before</strong> you replace the executables.</p>
 <p>Read the <a rel="external" href="https://github.com/immortal/immortal/blob/develop/CHANGELOG.md">changelog</a>, then <a href="/install/#1-install-the-four-executables">install the new executables</a> and the files from <code>contrib</code> over the old ones, and restart the manager:</p>
 <pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-5 z-i"># Linux</span></span>
 <span class="giallo-l"><span class="z-25">systemctl</span><span class="z-20"> daemon-reload</span></span>
