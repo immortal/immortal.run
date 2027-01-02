@@ -394,6 +394,7 @@
 <tr><td><code>--check-config</code></td><td>—</td><td>Validate <code>--config FILE</code>, print the canonical schema, and exit without creating runtime state.</td></tr>
 <tr><td><code>-f</code>, <code>--foreground</code></td><td>—</td><td>Stay in the foreground instead of performing checked double-fork daemonization.</td></tr>
 <tr><td><code>--control-dir</code></td><td><code>DIR</code></td><td>Own <code>DIR</code> as this service's exact runtime directory and serve <code>immortal.sock</code> there.</td></tr>
+<tr><td><code>--managed</code></td><td>—</td><td>Added by <code>immortaldir</code> to what it launches, so that it may stop the service when its definition is disabled. Needs <code>--config</code> and <code>--control-dir</code>. Not meant for operators.</td></tr>
 <tr><td><code>-n</code>, <code>--name</code></td><td><code>SERVICE</code></td><td>Service name under <code>$HOME/.immortal</code>. Required for direct commands unless <code>--control-dir</code> is set.</td></tr>
 <tr><td><code>-r</code>, <code>--retries</code></td><td><code>COUNT</code></td><td>Restarts allowed after the initial start (default <code>-1</code>, unlimited). When they are used up, the supervisor stays available in <code>Failed</code>.</td></tr>
 <tr><td><code>-w</code>, <code>--wait</code></td><td><code>SECONDS</code></td><td>Delay only the first start by <code>SECONDS</code> (up to one year).</td></tr>

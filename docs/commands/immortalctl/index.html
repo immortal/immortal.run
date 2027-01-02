@@ -420,6 +420,7 @@
 <tr><td><code>SCOPE</code>, <code>SERVICE</code></td><td><code>scope</code>, <code>service</code></td><td><code>system</code>, <code>user</code>, or <code>custom</code> runtime root, and the service name.</td></tr>
 <tr><td><code>RESULT</code></td><td><code>result</code></td><td><code>ok</code>, <code>timeout</code> for an operation still under way at <code>--timeout</code>, or why this service could not be read or changed.</td></tr>
 <tr><td><code>SUPERVISOR</code>, <code>MAIN</code></td><td><code>supervisor_pid</code>, <code>main_pid</code></td><td>Process identifiers of the supervisor and the service.</td></tr>
+<tr><td>—</td><td><code>ownership</code></td><td>Who decides about the service: <code>operator</code> when its supervisor was started by hand, <code>manager</code> when <code>immortaldir</code> launched it, <code>disabled</code> once its definition was disabled, <code>released</code> when somebody started it after that.</td></tr>
 <tr><td><code>GENERATION</code></td><td><code>generation</code></td><td>Increases each time the service is started.</td></tr>
 <tr><td><code>DESIRED</code>, <code>STATE</code></td><td><code>desired</code>, <code>state</code></td><td>What was asked for, and the current state, such as <code>ready</code>, <code>backoff</code>, <code>down</code>, or <code>failed</code>.</td></tr>
 <tr><td><code>READINESS</code></td><td><code>readiness</code></td><td>Readiness of the current generation.</td></tr>
